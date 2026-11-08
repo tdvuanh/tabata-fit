@@ -5,6 +5,7 @@ import { Home } from './screens/Home';
 import { Run } from './screens/Run';
 import { Builder } from './screens/Builder';
 import { Sets } from './screens/Sets';
+import { ExerciseDetail, Library } from './screens/Library';
 // Tạm ẩn hẹn giờ tập: Schedule.tsx + lib/ics.ts vẫn giữ, gắn lại route ở đây để bật.
 import { SettingsPage } from './screens/Settings';
 
@@ -34,6 +35,7 @@ export function App() {
     page === 'run' && id ? <Run key={id} setId={id} />
     : page === 'edit' ? <Builder key={id ?? 'new'} setId={id} />
     : page === 'sets' ? <Sets />
+    : page === 'library' ? (id ? <ExerciseDetail key={id} slug={id} /> : <Library />)
     : page === 'settings' ? <SettingsPage />
     : <Home />;
   return (

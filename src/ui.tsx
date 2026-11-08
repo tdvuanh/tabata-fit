@@ -21,6 +21,8 @@ const P = {
   sound: 'M11 5L6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13',
   mute: 'M11 5L6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+  dumbbell: 'M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11',
+  book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M19 19v2H6',
 };
 export function Icon({ name, size = 20 }: { name: keyof typeof P; size?: number }) {
   return (
@@ -34,7 +36,7 @@ export const Play = ({ size = 16 }: { size?: number }) => (
 );
 
 /* ---------- layout ---------- */
-export function Screen({ children, nav, footer }: { children: ReactNode; nav?: 'home' | 'schedule' | 'sets'; footer?: ReactNode }) {
+export function Screen({ children, nav, footer }: { children: ReactNode; nav?: 'home' | 'schedule' | 'sets' | 'library'; footer?: ReactNode }) {
   return (
     <div className="mx-auto flex h-full max-w-md flex-col">
       <main className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 pt-[calc(env(safe-area-inset-top)+20px)] pb-6">{children}</main>
@@ -48,9 +50,10 @@ function NavBar({ active }: { active: string }) {
   const items = [
     ['home', '#/', 'home', 'Hôm nay'],
     ['sets', '#/sets', 'layers', 'Mẫu'],
+    ['library', '#/library', 'dumbbell', 'Bài tập'],
   ] as const;
   return (
-    <nav aria-label="Điều hướng chính" className="grid shrink-0 grid-cols-2 border-t border-[#22252a] bg-bar pb-[max(8px,calc(env(safe-area-inset-bottom)-16px))]">
+    <nav aria-label="Điều hướng chính" className="grid shrink-0 grid-cols-3 border-t border-[#22252a] bg-bar pb-[max(8px,calc(env(safe-area-inset-bottom)-16px))]">
       {items.map(([k, href, icon, label]) => (
         <a key={k} href={href} data-tour={`nav-${k}`} aria-current={active === k ? 'page' : undefined}
           className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-semibold ${active === k ? 'text-work' : 'text-ink-3'}`}>

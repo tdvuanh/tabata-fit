@@ -8,6 +8,7 @@ const TOUR = [
   { target: 'week', text: 'Tập xong buổi nào, ngày đó trong tuần sẽ được tô màu. Nhìn vào là biết tuần này tập đều chưa.' },
   { target: 'nav-sets', text: 'Tất cả set nằm ở tab Mẫu. Ở đây có thể sửa, xoá hoặc bấm Tập.' },
   { target: 'settings', text: 'Chỉnh tiếng bíp, giọng đọc, âm lượng, rung và sao lưu dữ liệu trong Cài đặt.' },
+  { target: 'settings', text: 'Nên cài app ra màn hình chính để mở nhanh và tập được cả khi không có mạng — vào Cài đặt để xem hướng dẫn.' },
 ];
 import { WeekStrip } from './WeekStrip';
 

@@ -97,7 +97,10 @@ export function SettingsPage() {
           ) : canInstall ? (
             <button className={primary} onClick={() => installEvent?.prompt()}>Cài app</button>
           ) : (
-            <p className="text-[13px] text-ink-2">Mở menu trình duyệt và chọn "Cài đặt ứng dụng" hoặc "Thêm vào màn hình chính".</p>
+            <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-[13px] text-ink-2">
+              <li>Mở menu trình duyệt (icon ⋮ ở góc trên)</li>
+              <li>Chọn "Cài đặt ứng dụng" hoặc "Thêm vào màn hình chính"</li>
+            </ol>
           )}
         </section>
       )}

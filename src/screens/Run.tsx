@@ -3,6 +3,8 @@ import { actions, findSet, getData, uid } from '../lib/store';
 import { buildTimeline, roundsDone, segmentAt, fmt, type Phase } from '../lib/timeline';
 import { beep, buzz, say, unlockAudio } from '../lib/audio';
 import { Icon, go, primary } from '../ui';
+import { findExercise } from '../lib/exercises';
+import { Art } from './Library';
 
 const LOOK: Record<Phase, { bg: string; label: string }> = {
   prep: { bg: '#FFB547', label: 'Sẵn sàng' },
@@ -130,6 +132,8 @@ export function Run({ setId }: { setId: string }) {
   const look = state === 'done' ? { bg: '#C6F432', label: 'Xong!' } : LOOK[seg.phase];
   const prevStart = e - seg.start > 2 ? seg.start : tl[Math.max(0, k - 1)].start;
   const nextSeg = tl[k + 1];
+  const moveName = seg.phase === 'work' ? seg.move : seg.next;
+  const ex = moveName ? findExercise(moveName) : undefined;
 
   return (
     <div className="mx-auto flex h-full max-w-md flex-col gap-5 px-5 pt-[calc(env(safe-area-inset-top)+20px)] pb-[max(32px,env(safe-area-inset-bottom))] text-bg transition-colors duration-300"
@@ -171,11 +175,12 @@ export function Run({ setId }: { setId: string }) {
       ) : (
         <>
           <div className="flex items-center justify-between gap-3 rounded-[22px] bg-bg px-4.5 py-4 text-ink">
-            <div className="min-w-0">
+            {ex && <Art slug={ex.slug} play={state === 'running'} className="-my-2 size-18 shrink-0 text-ink" />}
+            <div className="min-w-0 flex-1">
               <p className="text-xs text-ink-3">{seg.phase === 'work' ? 'Đang làm' : 'Tiếp theo'}</p>
-              <p className="truncate text-[22px] font-bold">{(seg.phase === 'work' ? seg.move : seg.next) ?? (seg.phase === 'work' ? 'Tập hết sức' : 'Tập')}</p>
+              <p className="truncate text-[22px] font-bold">{moveName ?? (seg.phase === 'work' ? 'Tập hết sức' : 'Tập')}</p>
             </div>
-            {nextSeg && <span className="shrink-0 text-[13px] text-ink-3">Sau đó: {LOOK[nextSeg.phase].label} {nextSeg.sec}s</span>}
+            {nextSeg && <span className="shrink-0 text-right text-[13px] text-ink-3">Sau đó:<br />{LOOK[nextSeg.phase].label} {nextSeg.sec}s</span>}
           </div>
           <div className="flex items-center justify-center gap-7">
             <button aria-label="Lùi lại" onClick={() => jump(prevStart)} disabled={state === 'ready'}
