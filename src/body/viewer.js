@@ -216,7 +216,7 @@ function fit(){
   const P=POSES[cur.slug],b=new T.Box3(),r=V(Math.cos(P.v*D),0,-Math.sin(P.v*D));let w=0,pts=[];
   for(let i=0;i<=8;i++){const W=at(i/8);for(const k in rig.p)pts.push(W[k].o.clone());pts.push(W.pt('H',V(0,1.76,0)),W.grip(''),W.grip('r'))}
   pts.forEach(p=>b.expandByPoint(p));const c=b.getCenter(V(0,0,0));pts.forEach(p=>w=Math.max(w,Math.abs(p.clone().sub(c).dot(r))));
-  const h=(b.max.y-b.min.y)*1.18+.25;view(P.v,c.y-h*.045,0,w*2+.2,h,P.near?null:c);if(P.near)view(P.v,1.45,1.7)}
+  const h=(b.max.y-b.min.y)*1.12+.1;view(P.v,c.y-h*.045,0,w*2+.2,h,P.near?null:c);if(P.near)view(P.v,1.45,1.7)}
 // ---------- vẽ: bóng đổ dẹt xuống sàn, phần đặc, rồi phần trong suốt
 const pass=k=>{for(const L of [body,skin])if(L.mesh){L.mesh.visible=!!L.on;L.mesh.material=L.m[k]}rd.render(scene,cam)};
 function draw(){U.cam.value.copy(cam.position);rd.clear();pass(3);pass(0);if(!body.on)pass(4);if(props.length||gear.children.length>2)rd.render(gear,cam);if(ghosts)pass(1)}
