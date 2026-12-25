@@ -23,7 +23,7 @@ export const MUSCLE: Record<string, string> = {
 };
 
 export const EQUIPMENT: Record<string, string> = {
-  Bodyweight: 'Không dụng cụ', Dumbbell: 'Tạ đơn', Barbell: 'Tạ đòn', 'Resistance Band': 'Dây kháng lực', 'Pull-up Bar': 'Xà đơn', Towel: 'Khăn',
+  Bodyweight: 'Không dụng cụ', Dumbbell: 'Tạ đơn', Barbell: 'Tạ đòn', Machine: 'Máy tập', Cable: 'Máy cáp', 'Resistance Band': 'Dây kháng lực', 'Pull-up Bar': 'Xà đơn', Towel: 'Khăn',
   Wall: 'Tường', Cardio: 'Dây / thừng', Kettlebell: 'Tạ ấm', Box: 'Bục', Chair: 'Ghế', Bench: 'Ghế dài', Doorway: 'Khung cửa',
   'Stability Ball': 'Bóng tập',
 };

@@ -15,10 +15,10 @@ const manifest = JSON.parse(readFileSync(join(pkg, 'manifest.json'), 'utf8'));
 const RENAME = { squat: 'Barbell Squat', 'hip-thrust': 'Barbell Hip Thrust', 'skull-crusher': 'Barbell Skull Crusher' };
 const all = manifest.map((e) => (RENAME[e.slug] ? { ...e, slug: `barbell-${e.slug}`, name: RENAME[e.slug] } : e));
 
-// Chỉ giữ bài tập được ở nhà: bỏ máy tập, cáp, bánh tạ rời, bài giãn cơ, bài tính quãng đường.
-const SKIP_EQUIP = new Set(['Machine', 'Cable', 'Plate']);
+// Bỏ bánh tạ rời, bài giãn cơ, bài tính quãng đường. "Leg Curl" của nguồn trùng cả hình lẫn cách tập với "Lying Leg Curl".
+const SKIP_EQUIP = new Set(['Plate']), SKIP = new Set(['leg-curl']);
 const CARDIO_OK = new Set(['jump-rope', 'battle-ropes']);
-const keep = (e) => !e.isStretch && e.exerciseType !== 'distance_duration' && !SKIP_EQUIP.has(e.equipment)
+const keep = (e) => !e.isStretch && e.exerciseType !== 'distance_duration' && !SKIP_EQUIP.has(e.equipment) && !SKIP.has(e.slug)
   && (e.equipment !== 'Cardio' || CARDIO_OK.has(e.slug));
 
 // Bài đốt mỡ / toàn thân, xếp vào nhóm "Toàn thân" dù cơ chính ghi là chân hay bụng
