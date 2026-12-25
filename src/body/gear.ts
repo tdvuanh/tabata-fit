@@ -13,6 +13,7 @@ const paint = (hex: number) => new MeshLambertMaterial({ color: color(hex) });
 const MATERIAL = { iron: paint(0x39424a), pad: paint(0x2b3a42), wood: paint(0xb9c7c5), band: paint(0xf2c230), ball: paint(0x6fb7c9) };
 const v = (x: number, y: number, z: number) => new Vector3(x, y, z);
 const UP = v(0, 1, 0);
+const PLATE = 0.19, BAR_HALF = 0.72;
 
 /** Chỗ buộc dây trên người: tay, cổ chân, trên gối. */
 const ANCHOR: Record<string, (p: Solved) => Vector3> = {
@@ -24,6 +25,7 @@ const ANCHOR: Record<string, (p: Solved) => Vector3> = {
   Kr: (p) => p.bones.Gr.o.clone().lerp(p.bones.Sr.o, 0.82),
 };
 const midGrip = (p: Solved) => p.grip('').add(p.grip('r')).multiplyScalar(0.5);
+const barDir = (p: Solved) => p.grip('').sub(p.grip('r')).normalize();
 const gripDir = (p: Solved) => p.dir('').add(p.dir('r')).normalize();
 
 /** Bộ dựng khối vào một nhóm; mỗi dụng cụ chỉ cần biết các hàm này. */
@@ -53,7 +55,16 @@ function builder(group: Group) {
       right(at(-0.055), at(-0.12));
     };
   };
-  return { add, rod, dumbbell };
+  /** Bánh tạ lồng vào đòn, từ `from` tới `to` dọc theo đòn. */
+  const plate = (radius: number) => {
+    const disc = rod('iron', radius), hub = rod('wood', 0.03);
+    return (center: Vector3, dir: Vector3, from: number, to: number) => {
+      const at = (t: number) => center.clone().addScaledVector(dir, t);
+      disc(at(from), at(to));
+      hub(at(from - Math.sign(to) * 0.012), at(to + Math.sign(to) * 0.012));
+    };
+  };
+  return { add, rod, dumbbell, plate };
 }
 type Build = ReturnType<typeof builder>;
 // tham số đến từ moves.js, mỗi loại dụng cụ một kiểu
@@ -76,6 +87,55 @@ const MAKERS: Record<string, Maker> = {
   one({ dumbbell }, upright?: number) {
     const bell = dumbbell();
     return ({ pose }) => bell(midGrip(pose), upright ? UP.clone().applyQuaternion(pose.bones.T.q) : gripDir(pose));
+  },
+  barbell({ rod, plate }) {
+    const bar = rod('wood', 0.014), left = plate(PLATE), right = plate(PLATE);
+    return ({ pose }) => {
+      const c = midGrip(pose), d = barDir(pose);
+      bar(c.clone().addScaledVector(d, -BAR_HALF), c.clone().addScaledVector(d, BAR_HALF));
+      left(c, d, 0.58, 0.64);
+      right(c, d, -0.58, -0.64);
+    };
+  },
+  /** Đòn EZ: ngắn, chỗ cầm gấp khúc. */
+  ezbar({ rod, plate }) {
+    const bends = [-0.55, -0.24, -0.16, -0.07, 0.07, 0.16, 0.24, 0.55], drop = [0, 0, 0.035, 0, 0, 0.035, 0, 0];
+    const pieces = bends.slice(1).map(() => rod('wood', 0.013)), left = plate(0.12), right = plate(0.12);
+    return ({ pose }) => {
+      const d = barDir(pose), g = gripDir(pose), c = midGrip(pose).addScaledVector(g, -0.0175);
+      const at = (i: number) => c.clone().addScaledVector(d, bends[i]).addScaledVector(g, drop[i]);
+      pieces.forEach((piece, i) => piece(at(i), at(i + 1)));
+      left(c, d, 0.42, 0.48);
+      right(c, d, -0.42, -0.48);
+    };
+  },
+  /** Đòn lục giác: người đứng trong khung, tay cầm hai bên. */
+  trapbar({ rod, plate }) {
+    const frame = Array.from({ length: 6 }, () => rod('wood', 0.014)), handles = [rod('iron', 0.014), rod('iron', 0.014)];
+    const sleeves = [rod('wood', 0.016), rod('wood', 0.016)], left = plate(PLATE), right = plate(PLATE);
+    return ({ pose }) => {
+      const c = midGrip(pose), X = v(1, 0, 0), x = Math.abs(pose.grip('').x);
+      const p = (a: number, b: number) => c.clone().add(v(a, 0, b));
+      const ring = [p(0.45, 0), p(x, 0.32), p(-x, 0.32), p(-0.45, 0), p(-x, -0.32), p(x, -0.32)];
+      frame.forEach((side, i) => side(ring[i], ring[(i + 1) % 6]));
+      [1, -1].forEach((s, i) => {
+        handles[i](p(s * x, -0.32), p(s * x, 0.32));
+        sleeves[i](p(s * 0.45, 0), p(s * BAR_HALF, 0));
+      });
+      left(c, X, 0.56, 0.62);
+      right(c, X, -0.56, -0.62);
+    };
+  },
+  /** Một đầu đòn tì xuống sàn cách người z mét, đầu kia có bánh tạ và nằm trong tay (hand: chỉ tay trái). */
+  landmine({ add, rod, plate }, z: number, hand?: number) {
+    const bar = rod('wood', 0.014), weight = plate(0.14), base = add('box', 'iron', [0.16, 0.04, 0.16]);
+    return ({ pose }) => {
+      const end = hand ? pose.grip('') : midGrip(pose), pivot = v(hand ? end.x : 0, 0.04, z);
+      const d = end.clone().sub(pivot).normalize();
+      bar(pivot, end.clone().addScaledVector(d, 0.06));
+      weight(end, d, -0.2, -0.15);
+      base.position.copy(pivot).setY(0.02);
+    };
   },
   kb({ add }) {
     const ball = add('ball', 'iron', [0.085, 0.085, 0.085]), handle = add('ring', 'iron');
@@ -183,6 +243,14 @@ const MAKERS: Record<string, Maker> = {
     rod('iron', 0.03)(c, v(0, 0, c.z));
   },
 };
+
+/** Mép hai đầu tạ, thò xa hơn tay chân nên khung nhìn phải tính cả. */
+export const barEnds = (specs: GearSpec[] = [], pose: Solved): Vector3[] =>
+  specs.flatMap(([kind, z]) => {
+    if (kind === 'landmine') return [v(0, 0, z as number)];
+    if (kind !== 'barbell' && kind !== 'trapbar') return [];
+    return [1, -1].flatMap((s) => [PLATE, -PLATE].map((y) => midGrip(pose).add(v(s * BAR_HALF, y, 0))));
+  });
 
 /** Dụng cụ của bài đang tập, đặt theo tay chân ở mỗi khung hình. */
 export class Gear {

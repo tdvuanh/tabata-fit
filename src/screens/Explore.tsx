@@ -2,7 +2,7 @@ import { EXERCISES } from '../lib/exercises';
 import { Icon, Screen } from '../ui';
 
 const PLACES = [
-  ['#/library', 'dumbbell', 'Bài tập', `${EXERCISES.length} bài tập ở nhà, có mô hình 3D làm mẫu`],
+  ['#/library', 'dumbbell', 'Bài tập', `${EXERCISES.length} bài tập, có mô hình 3D làm mẫu`],
   ['#/body', 'body', 'Cơ thể', 'Chạm vào một cơ để xem cơ đó làm việc gì và tập bằng bài nào'],
   ['#/sets', 'timer', 'Tabata', 'Hẹn giờ tập ngắn, nghỉ ngắn. Có set mẫu và set bạn tự tạo'],
 ] as const;
