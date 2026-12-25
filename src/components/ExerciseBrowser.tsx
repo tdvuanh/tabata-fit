@@ -4,7 +4,7 @@ import { GROUPS, type Group } from '../lib/timeline';
 import { Icon, field } from '../ui';
 import { ExerciseRow } from './ExerciseRow';
 
-/* ---------- danh sách có tìm kiếm + lọc, dùng chung cho tab Bài tập và ô chọn trong Tạo set ---------- */
+/* ---------- danh sách có tìm kiếm + lọc, dùng chung cho trang Bài tập và ô chọn trong Tạo set ---------- */
 export function ExerciseBrowser({ onPick, picked }: { onPick: (e: Exercise) => void; picked?: string[] }) {
   const [q, setQ] = useState('');
   const [group, setGroup] = useState<Group | undefined>();

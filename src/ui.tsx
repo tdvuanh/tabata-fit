@@ -1,4 +1,4 @@
-import { useSyncExternalStore, type ReactNode } from 'react';
+import { useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 
 /* ---------- hash router: #/run/abc → ['run', 'abc'] ---------- */
 const sub = (l: () => void) => (addEventListener('hashchange', l), () => removeEventListener('hashchange', l));
@@ -24,6 +24,8 @@ const P = {
   dumbbell: 'M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11',
   body: 'M12 7a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM5 10h14M12 10v5M9 22v-6.5h6V22',
   timer: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M9.5 2h5',
+  compass: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z',
+  next: 'M9 6l6 6-6 6',
   book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M19 19v2H6',
 };
 export function Icon({ name, size = 20 }: { name: keyof typeof P; size?: number }) {
@@ -38,7 +40,7 @@ export const Play = ({ size = 16 }: { size?: number }) => (
 );
 
 /* ---------- layout ---------- */
-export function Screen({ children, nav, footer }: { children: ReactNode; nav?: 'home' | 'schedule' | 'sets' | 'library' | 'body'; footer?: ReactNode }) {
+export function Screen({ children, nav, footer }: { children: ReactNode; nav?: 'home' | 'program' | 'explore'; footer?: ReactNode }) {
   return (
     <div className="mx-auto flex h-full max-w-md flex-col">
       <main className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 pt-[calc(env(safe-area-inset-top)+20px)] pb-6">{children}</main>
@@ -56,15 +58,14 @@ export function Footer({ children, className = '' }: { children: ReactNode; clas
 function NavBar({ active }: { active: string }) {
   const items = [
     ['home', '#/', 'home', 'Hôm nay'],
-    ['library', '#/library', 'dumbbell', 'Bài tập'],
-    ['body', '#/body', 'body', 'Cơ thể'],
-    ['sets', '#/sets', 'timer', 'Tabata'],
+    ['program', '#/program', 'cal', 'Giáo án'],
+    ['explore', '#/explore', 'compass', 'Khám phá'],
   ] as const;
   return (
-    <nav aria-label="Điều hướng chính" className="grid shrink-0 grid-cols-4 border-t border-surface-2 bg-bar pb-[max(8px,calc(env(safe-area-inset-bottom)-16px))]">
+    <nav aria-label="Điều hướng chính" className="grid shrink-0 grid-cols-3 border-t border-surface-2 bg-bar pb-[max(8px,calc(env(safe-area-inset-bottom)-16px))]">
       {items.map(([k, href, icon, label]) => (
         <a key={k} href={href} data-tour={`nav-${k}`} aria-current={active === k ? 'page' : undefined}
-          className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-semibold ${active === k ? 'text-work' : 'text-ink-3'}`}>
+          className={`flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold ${active === k ? 'text-work' : 'text-ink-3'}`}>
           <Icon name={icon} size={22} />{label}
         </a>
       ))}
@@ -72,10 +73,12 @@ function NavBar({ active }: { active: string }) {
   );
 }
 
-export function TopBar({ title, back, right }: { title: string; back: string; right?: ReactNode }) {
+/** back: trang cha. prev: trang mở được từ nhiều chỗ thì quay về đúng chỗ vừa đứng. */
+export function TopBar({ title, back, prev, right }: { title: string; back: string; prev?: boolean; right?: ReactNode }) {
+  const goPrev = (e: MouseEvent) => { if (history.length > 1) { e.preventDefault(); history.back(); } };
   return (
     <div className="flex items-center justify-between">
-      <a href={back} aria-label="Quay lại" className="flex size-11 items-center justify-center rounded-full bg-surface"><Icon name="back" /></a>
+      <a href={back} onClick={prev ? goPrev : undefined} aria-label="Quay lại" className="flex size-11 items-center justify-center rounded-full bg-surface"><Icon name="back" /></a>
       <h1 className="text-[17px] font-bold">{title}</h1>
       <div className="flex min-w-11 justify-end">{right}</div>
     </div>

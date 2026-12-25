@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { actions, useData } from '../lib/store';
 import { GROUPS, totalSec, fmt, type Group } from '../lib/timeline';
-import { Icon, Play, Screen } from '../ui';
+import { Icon, Play, Screen, TopBar } from '../ui';
 import { Tour } from '../components/Tour';
 
 const TOUR = [
@@ -24,11 +24,9 @@ export function Sets() {
   const chips: [Group | 'all', string][] = [['all', 'Tất cả'], ...(Object.entries(GROUPS) as [Group, string][])];
 
   return (
-    <Screen nav="sets">
-      <div className="flex items-center justify-between">
-        <h1 className="text-[26px] font-bold">Tabata</h1>
-        <a href="#/edit" data-tour="add" aria-label="Tạo set mới" className="flex size-11 items-center justify-center rounded-full bg-work text-bg"><Icon name="plus" /></a>
-      </div>
+    <Screen nav="explore">
+      <TopBar title="Tabata" back="#/explore" right={
+        <a href="#/edit" data-tour="add" aria-label="Tạo set mới" className="flex size-11 items-center justify-center rounded-full bg-work text-bg"><Icon name="plus" /></a>} />
       <div data-tour="filter" className="flex flex-wrap gap-2">
         {chips.map(([k, label]) => (
           <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}
@@ -58,7 +56,7 @@ export function Sets() {
           </article>
         ))}
       </div>
-      {!data.settings.setsTourDone && <Tour steps={TOUR} onDone={() => actions.setSettings({ setsTourDone: true })} />}
+      <Tour name="setsTourDone" steps={TOUR} />
     </Screen>
   );
 }

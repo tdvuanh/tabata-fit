@@ -1,10 +1,12 @@
 import { POSES, type Move } from './moves.js';
+import { WARMUP_POSES } from './warmup';
 import { between, type Pose, type Rig, type Solved } from './rig.js';
 
+const ALL: Record<string, Move | undefined> = { ...POSES, ...WARMUP_POSES };
 const REST: Pose = { p: [0, 0.8603, -0.0049], l: { G: [0, 0, 0], O: 0 }, a: { U: [0, 0, 0], F: 2, t: 75, g: 0.15 } };
 
 /** Bài giữ yên tư thế thì chỉ có một mốc, không có gì để chạy. */
-export const hasMotion = (slug: string) => (POSES[slug]?.k.length ?? 0) > 1;
+export const hasMotion = (slug: string) => (ALL[slug]?.k.length ?? 0) > 1;
 
 export function solve(rig: Rig, pose: Pose): Solved {
   const raw = rig.solve(pose);
@@ -31,7 +33,7 @@ export class Motion {
   constructor(rig: Rig) { this.rig = rig; }
 
   set(slug: string | undefined) {
-    this.move = (slug && POSES[slug]) || null;
+    this.move = (slug && ALL[slug]) || null;
     this.clock = this.amount = 0;
   }
 

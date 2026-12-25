@@ -1,20 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useRoute } from './ui';
+import { useData } from './lib/store';
+import { Intro } from './screens/Intro';
 import { Home } from './screens/Home';
 import { Run } from './screens/Run';
 import { Builder } from './screens/Builder';
 import { Sets } from './screens/Sets';
 import { ExerciseDetail, Library } from './screens/Library';
-// Tạm ẩn hẹn giờ tập: Schedule.tsx + lib/ics.ts vẫn giữ, gắn lại route ở đây để bật.
+// Hẹn giờ cho từng set Tabata vẫn ẩn (Schedule.tsx). Nhắc giờ tập kháng lực ở Remind.tsx.
+import { Explore } from './screens/Explore';
+import { Remind } from './screens/Remind';
 import { SettingsPage } from './screens/Settings';
 import { BodyPage } from './screens/BodyPage';
+import { ProgramList } from './screens/program/ProgramList';
+import { PickProgram } from './screens/program/PickProgram';
+import { ProgramDetail } from './screens/program/ProgramDetail';
+import { ProgramEditor } from './screens/program/ProgramEditor';
 import { PlanPage } from './screens/PlanPage';
 import { Workout } from './screens/workout/Workout';
 import { Progress } from './screens/Progress';
 
 export function App() {
   const [page, id] = useRoute();
+  const { profile, settings } = useData();
   const reg = useRef<ServiceWorkerRegistration>(undefined);
   const [latest, setLatest] = useState<string>();
   const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({ onRegisteredSW: (_, r) => { reg.current = r; } });
@@ -40,8 +49,14 @@ export function App() {
     : page === 'edit' ? <Builder key={id ?? 'new'} setId={id} />
     : page === 'sets' ? <Sets />
     : page === 'library' ? (id ? <ExerciseDetail key={id} slug={id} /> : <Library />)
+    : page === 'intro' || (!page && !profile && !settings.introDone) ? <Intro />
+    : page === 'explore' ? <Explore />
+    : page === 'remind' ? <Remind />
     : page === 'body' ? <BodyPage />
+    : page === 'program' ? (id ? <ProgramDetail key={id} id={id} /> : <ProgramList />)
+    : page === 'program-edit' ? <ProgramEditor key={id ?? 'new'} id={id} />
     : page === 'plan' ? <PlanPage />
+    : page === 'pick' ? <PickProgram />
     : page === 'workout' ? <Workout />
     : page === 'progress' ? <Progress />
     : page === 'settings' ? <SettingsPage />

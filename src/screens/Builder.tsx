@@ -117,7 +117,7 @@ export function Builder({ setId }: { setId?: string }) {
         {isEdit && (
           <button className="flex h-11 items-center justify-center gap-2 text-sm font-semibold text-[#ff8a80]" onClick={del}><Icon name="trash" size={18} />Xoá set</button>
         )}
-        {picking && <ExercisePicker moves={s.moves} onAdd={addMove} onClose={() => setPicking(false)} />}
+        {picking && <ExercisePicker moves={s.moves} onAdd={(e) => addMove(e.name)} onClose={() => setPicking(false)} />}
     </Screen>
   );
 }

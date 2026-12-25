@@ -1,7 +1,9 @@
+import { BodyCredit } from '../components/Credits';
+import { replayTours } from '../components/Tour';
 import { useEffect, useRef, useState } from 'react';
 import { actions, useData } from '../lib/store';
 import { beep, canVibrate, say, unlockAudio } from '../lib/audio';
-import { Icon, Stepper, Toggle, TopBar, Screen, ghost, primary } from '../ui';
+import { Icon, Stepper, Toggle, TopBar, Screen, ghost, go, primary } from '../ui';
 
 type InstallEvent = Event & { prompt: () => Promise<void> };
 let installEvent: InstallEvent | null = null;
@@ -118,6 +120,14 @@ export function SettingsPage() {
             {msg || (daysSince === null ? 'Chưa sao lưu lần nào' : `Sao lưu gần nhất: ${daysSince === 0 ? 'hôm nay' : daysSince + ' ngày trước'}`)}
           </p>
         </div>
+      </section>
+      <div className="flex shrink-0 gap-2">
+        <a href="#/intro" className={ghost + ' h-13 flex-1'}>Giới thiệu app</a>
+        <button className={ghost + ' h-13 flex-1'} onClick={() => { replayTours(); go('#/'); }}>Xem lại hướng dẫn</button>
+      </div>
+      <section className="flex flex-col gap-2">
+        <H>Nguồn mô hình 3D</H>
+        <BodyCredit />
       </section>
       <p className="text-center text-xs text-ink-3">Phiên bản {__APP_VERSION__}</p>
     </Screen>

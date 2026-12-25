@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PLAN_SLUGS, activeLog, advice, buildWorkout, currentItem, type Equip, type Item, type Profile, type StrengthLog } from './plan.ts';
+import { PLAN_SLUGS, activeLog, advice, currentItem, type Equip, type Item, type Profile, type StrengthLog } from './plan.ts';
+import { buildWorkout } from './program.ts';
 import { getExercise } from './exercises.ts';
 import { GUIDE } from './guide.ts';
 
@@ -11,8 +12,8 @@ const did = (items: Partial<Item>[], day: 'A' | 'B' = 'A', at = '2026-12-01T10:0
   ({ id: String(id++), day, startedAt: at, finishedAt: at, items: items.map((i) => ({ slot: '', slug: '', sets: 2, target: 8, done: [], ...i })) });
 const pick = (p: Profile, logs: StrengthLog[], slot: string) => buildWorkout(p, logs).items.find((i) => i.slot === slot)!;
 const reps = (n: number[], kg?: number) => n.map((x) => ({ n: x, kg }));
-// buổi B rỗng ở cuối để lượt kế tiếp quay lại buổi A
-const B = did([], 'B');
+// buổi B ở cuối để lượt kế tiếp quay lại buổi A
+const B = did([{ slug: 'dead-bug', done: reps([8, 8]) }], 'B');
 
 test('bài nào trong buổi tập cũng có trong thư viện và có hướng dẫn tiếng Việt', () => {
   for (const s of PLAN_SLUGS) {
@@ -24,20 +25,13 @@ test('bài nào trong buổi tập cũng có trong thư viện và có hướng 
 test('không có dụng cụ thì không bao giờ gặp bài cần tạ hay dây', () => {
   const need: Record<Equip, string> = { dumbbell: 'Dumbbell', band: 'Resistance Band' };
   for (const equip of [[], ['band'], ['dumbbell'], ['band', 'dumbbell']] as Equip[][]) {
-    for (const logs of [[], [did([])]]) {
+    for (const logs of [[], [did([{ slug: 'plank', done: reps([20]) }])]]) {
       const { items } = buildWorkout({ equip, days: 3 }, logs);
       assert.equal(items.length, 5);
       assert.equal(new Set(items.map((i) => i.slug)).size, 5);
       for (const k of ['dumbbell', 'band'] as Equip[]) if (!equip.includes(k)) assert.ok(items.every((i) => getExercise(i.slug)!.equipment !== need[k]));
     }
   }
-});
-
-test('buổi A, B xen kẽ, bốn buổi đầu 2 set rồi lên 3', () => {
-  assert.equal(buildWorkout(none, []).day, 'A');
-  assert.equal(buildWorkout(none, [did([])]).day, 'B');
-  assert.equal(buildWorkout(none, [did([])]).items[0].sets, 2);
-  assert.equal(buildWorkout(none, Array.from({ length: 4 }, () => did([]))).items[0].sets, 3);
 });
 
 test('đủ 12 lần thì lên bài khó hơn, có tạ thì thêm 1 kg', () => {

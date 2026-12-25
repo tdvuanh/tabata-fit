@@ -2,12 +2,11 @@ import { useState } from 'react';
 import type { BodyViewer, Depth, Selection } from '../body/viewer';
 import type { Part } from '../body/model';
 import { AnatomyModel } from '../components/body/AnatomyModel';
-import { BodyCredit } from '../components/Credits';
 import { ExerciseRow } from '../components/ExerciseRow';
 import { useBodyViewer } from '../hooks/useBodyViewer';
 import { EXERCISES, type Exercise } from '../lib/exercises';
 import { GUIDE } from '../lib/guide';
-import { Icon, Screen, go } from '../ui';
+import { Icon, Screen, TopBar, go } from '../ui';
 
 const LAYERS: [Depth, string][] = [[0, 'Khối cơ'], [1, 'Chi tiết'], [2, 'Cơ sâu'], [4, 'Xương']];
 const DEPTH = ['', 'lớp nông', 'lớp giữa', 'lớp sâu'];
@@ -27,8 +26,8 @@ export function BodyPage() {
   const part = sel?.i === undefined ? undefined : viewer?.model.parts[sel.i];
 
   return (
-    <Screen nav="body">
-      <h1 className="text-[26px] font-bold">Cơ thể</h1>
+    <Screen nav="explore">
+      <TopBar title="Cơ thể" back="#/explore" />
       <AnatomyModel state={state} selection={sel} depth={depth} onPick={(i) => setSel(i === null ? null : { i })} className="h-[50vh] shrink-0" />
       <LayerTabs value={depth} onChange={setDepth} />
       {viewer && <GroupChips groups={viewer.groups} active={part?.g ?? sel?.g} onPick={(g) => setSel(sel?.g === g ? null : { g })} />}
@@ -38,7 +37,6 @@ export function BodyPage() {
           : <p className="text-sm text-ink-3">Chạm vào một cơ trên mô hình, hoặc chọn nhóm cơ ở trên, để xem cơ đó làm việc gì và tập bằng bài nào.</p>}
       </div>
       {viewer && sel && <MatchingExercises key={sel.g ?? sel.i} list={exercisesFor(viewer, sel)} target={part ? 'cơ này' : 'nhóm này'} />}
-      <BodyCredit />
     </Screen>
   );
 }

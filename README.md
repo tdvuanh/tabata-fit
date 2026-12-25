@@ -1,6 +1,6 @@
 # Tabata Fit
 
-App tập kháng lực tại nhà cho người mới: tự lên buổi tập, mô hình 3D làm mẫu, ghi số lần và số kg, buổi sau tự chỉnh độ khó. Vẫn có bộ đếm giờ Tabata. Chạy offline, dữ liệu lưu trên máy.
+App tập kháng lực tại nhà cho người mới: tự lên buổi tập, mô hình 3D làm mẫu, ghi số lần và số kg, buổi sau tự chỉnh độ khó. Bộ đếm giờ Tabata nằm trong tab Khám phá. Chạy offline, dữ liệu lưu trên máy.
 
 Thiết kế: canvas "Tabata PWA" trang MVP. Tài liệu bàn giao: "Tabata PWA · Tài liệu bàn giao MVP".
 
@@ -18,9 +18,13 @@ PWA cần HTTPS (localhost thì không cần). Muốn thử trên điện thoạ
 
 ## Buổi tập kháng lực
 
-`src/lib/plan.ts` lên hai buổi toàn thân A, B xen kẽ theo dụng cụ người tập chọn ở `#/plan`. Mỗi nhóm động tác là một bậc thang từ dễ tới khó (`SLOTS`). Làm đủ 12 lần ở mọi set thì buổi sau thêm 1 kg hoặc lên bài khó hơn, dưới 6 lần thì lùi lại. Bốn buổi đầu 2 set, sau đó 3 set, nghỉ 90 giây. Mức 8-12 lần, 2-3 buổi/tuần theo [ACSM 2009](https://pubmed.ncbi.nlm.nih.gov/19204579/).
+`src/lib/program.ts` giữ các giáo án: các giáo án có sẵn (`BUILT_IN`: toàn thân, Upper/Lower, PPL, Arnold), cộng giáo án người tập tự soạn ở `#/program-edit`, lưu ở `programs` trong localStorage. Mỗi giáo án có vài buổi A, B, C xoay vòng trong một số tuần.
+
+`src/lib/plan.ts` chọn bài và mức tập theo dụng cụ người tập chọn ở `#/plan`. Mỗi nhóm động tác là một bậc thang từ dễ tới khó (`SLOTS`). Làm đủ 12 lần ở mọi set thì buổi sau thêm 1 kg hoặc lên bài khó hơn, dưới 6 lần thì lùi lại. Giáo án toàn thân tập 2 set trong hai tuần đầu, sau đó 3 set, nghỉ 90 giây. Bài tự soạn giữ số set đã ghi, mức đã ghi làm mốc thấp nhất rồi tăng dần. Mức 8-12 lần, 2-3 buổi/tuần theo [ACSM 2009](https://pubmed.ncbi.nlm.nih.gov/19204579/).
 
 Tên và cách làm tiếng Việt của các bài này ở `src/lib/guide.ts`. Kết quả ghi vào `strength` trong localStorage sau mỗi set, nên thoát giữa chừng không mất.
+
+Trước bài đầu tiên có 5 phút khởi động (`src/lib/warmup.ts`, động tác 3D ở `src/body/warmup.ts`), bỏ qua được. Cuối buổi, `src/lib/report.ts` soạn tin tóm tắt để gửi qua bảng chia sẻ của máy. Giờ nhắc tập (`#/remind`) đi qua lịch điện thoại bằng file .ics hoặc link Google Calendar, app không tự đẩy thông báo.
 
 ## Mô hình 3D
 
@@ -33,11 +37,11 @@ Tên và cách làm tiếng Việt của các bài này ở `src/lib/guide.ts`. 
 - `src/components/`: phần dùng ở nhiều màn.
 - `src/screens/`: mỗi màn một file, màn tập kháng lực ở `workout/`. Màn này không import từ màn khác.
 
-Lưới theo giấy phép CC BY-SA 4.0, xem `public/body/LICENSE-ASSETS.txt`. Giữ phần ghi nguồn (`BodyCredit`) ở tab Cơ thể và trang chi tiết bài tập.
+Lưới theo giấy phép CC BY-SA 4.0, xem `public/body/LICENSE-ASSETS.txt`. Giữ phần ghi nguồn (`BodyCredit`) ở trang Cài đặt.
 
 ## Thư viện bài tập
 
-Tab **Bài tập** (`#/library`) có 184 bài tập được ở nhà, mỗi bài 3 khung hình chuyển động. Tìm theo tên tiếng Anh, tên quen gọi tiếng Việt (hít đất, leo núi…), nhóm cơ hoặc dụng cụ, lọc theo nhóm và "Không dụng cụ". Bấm vào bài để xem chi tiết và thêm vào set. Trong Tạo set có nút "Chọn từ thư viện bài tập", và màn Đang tập hiện hình động tác đang làm hoặc sắp làm.
+Trang **Bài tập** (`#/library`, trong tab Khám phá) có 184 bài tập được ở nhà, mỗi bài 3 khung hình chuyển động. Tìm theo tên tiếng Anh, tên quen gọi tiếng Việt (hít đất, leo núi…), nhóm cơ hoặc dụng cụ, lọc theo nhóm và "Không dụng cụ". Bấm vào bài để xem chi tiết và thêm vào set. Trong Tạo set có nút "Chọn từ thư viện bài tập", và màn Đang tập hiện hình động tác đang làm hoặc sắp làm.
 
 Động tác trong set vẫn là chuỗi tên như cũ, app tự khớp tên với thư viện (`findExercise` trong `src/lib/exercises.ts`), nên dữ liệu và file sao lưu cũ không phải đổi gì. Tên không khớp thì chỉ hiện chữ, không có hình.
 
@@ -48,7 +52,7 @@ git clone --depth 1 https://github.com/bryllim/workout-guide /tmp/wg
 node scripts/import-exercises.mjs /tmp/wg   # ghi đè public/exercises/ và src/lib/exercises.json
 ```
 
-Hình minh hoạ theo giấy phép CC BY-SA 4.0 (Bryl Lim, dựa trên Everkinetic), ghi công ở cuối tab Bài tập và trang chi tiết. Giữ dòng ghi công này khi sửa giao diện.
+Hình minh hoạ theo giấy phép CC BY-SA 4.0 (Bryl Lim, dựa trên Everkinetic), ghi công ở cuối trang Bài tập và trang chi tiết. Giữ dòng ghi công này khi sửa giao diện.
 
 ## Còn để sau
 
