@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { actions, findSet, getData, uid } from '../lib/store';
 import { buildTimeline, roundsDone, segmentAt, fmt, type Phase } from '../lib/timeline';
 import { beep, buzz, say, unlockAudio } from '../lib/audio';
-import { Icon, go, primary } from '../ui';
+import { Icon, go, primary, useWakeLock } from '../ui';
 import { findExercise } from '../lib/exercises';
 import { Art } from './Library';
 
@@ -67,19 +67,7 @@ export function Run({ setId }: { setId: string }) {
     return () => cancelAnimationFrame(raf);
   }, [state, muted, tl]);
 
-  // keep the screen on while running
-  useEffect(() => {
-    if (state !== 'running' || !getData().settings.wakeLock || !('wakeLock' in navigator)) return;
-    let lock: WakeLockSentinel | null = null;
-    const get = () => navigator.wakeLock.request('screen').then((l) => (lock = l)).catch(() => {});
-    const onVis = () => document.visibilityState === 'visible' && get();
-    get();
-    document.addEventListener('visibilitychange', onVis);
-    return () => {
-      document.removeEventListener('visibilitychange', onVis);
-      void lock?.release();
-    };
-  }, [state]);
+  useWakeLock(state === 'running' && getData().settings.wakeLock);
 
   if (!set) {
     return (
@@ -119,7 +107,7 @@ export function Run({ setId }: { setId: string }) {
     setState('done');
   }
   // "Chạy thử" came from the builder: go back in history so the unsaved form is restored
-  const leave = () => (setId === 'draft' ? history.back() : go('#/'));
+  const leave = () => (setId === 'draft' ? history.back() : go('#/sets'));
   function exit() {
     if (state === 'done' || state === 'ready' || confirm('Dừng buổi tập? Buổi này sẽ không được ghi lại.')) leave();
   }
@@ -170,7 +158,7 @@ export function Run({ setId }: { setId: string }) {
         <div className="flex flex-col gap-3 rounded-3xl bg-bg p-5 text-ink">
           <p className="font-num text-3xl font-extrabold uppercase">Xong buổi!</p>
           <p className="text-sm text-ink-2">{set.name} · {fmt(total)} · {clock.current.done}/{set.rounds * set.sets} hiệp</p>
-          <button className={primary} onClick={leave}>Về trang chính</button>
+          <button className={primary} onClick={leave}>Về các set Tabata</button>
         </div>
       ) : (
         <>

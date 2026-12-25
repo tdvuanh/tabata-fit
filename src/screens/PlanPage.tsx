@@ -1,0 +1,54 @@
+import { useState } from 'react';
+import { actions, useData } from '../lib/store';
+import type { Equip } from '../lib/plan';
+import { Screen, TopBar, go, primary } from '../ui';
+
+const EQUIP: [Equip, string, string][] = [
+  ['dumbbell', 'Tạ đơn', 'Một đôi tạ nhẹ, hoặc hai chai nước lớn để bắt đầu'],
+  ['band', 'Dây kháng lực', 'Dây dài hoặc dây vòng'],
+];
+
+/* ---------- #/plan: hai câu hỏi để lên buổi tập ---------- */
+export function PlanPage() {
+  const { profile } = useData();
+  const [equip, setEquip] = useState<Equip[]>(profile?.equip ?? []);
+  const [days, setDays] = useState(profile?.days ?? 3);
+  const opt = (on: boolean) => `rounded-2xl border p-4 text-left ${on ? 'border-work bg-work/10' : 'border-line bg-surface'}`;
+  const toggle = (e: Equip) => setEquip((l) => (l.includes(e) ? l.filter((x) => x !== e) : [...l, e]));
+
+  return (
+    <Screen footer={
+      <div className="shrink-0 border-t border-[#22252a] bg-bar px-5 pt-3.5 pb-[max(20px,env(safe-area-inset-bottom))]">
+        <button className={primary + ' w-full'} onClick={() => { actions.setProfile({ equip, days }); go('#/'); }}>{profile ? 'Lưu' : 'Lên buổi tập cho mình'}</button>
+      </div>}>
+      <TopBar title="Lịch tập của bạn" back="#/" />
+      <section className="flex flex-col gap-2.5">
+        <h2 className="text-[17px] font-bold">Ở nhà bạn có gì?</h2>
+        <button aria-pressed={!equip.length} className={opt(!equip.length)} onClick={() => setEquip([])}>
+          <span className="block font-semibold">Chưa có gì</span>
+          <span className="text-[13px] text-ink-3">Tập bằng trọng lượng cơ thể, tường, khăn, khung cửa</span>
+        </button>
+        {EQUIP.map(([k, t, hint]) => (
+          <button key={k} aria-pressed={equip.includes(k)} className={opt(equip.includes(k))} onClick={() => toggle(k)}>
+            <span className="block font-semibold">{t}</span>
+            <span className="text-[13px] text-ink-3">{hint}</span>
+          </button>
+        ))}
+      </section>
+      <section className="flex flex-col gap-2.5">
+        <h2 className="text-[17px] font-bold">Mỗi tuần tập mấy buổi?</h2>
+        <div className="grid grid-cols-2 gap-2.5">
+          {[2, 3].map((n) => (
+            <button key={n} aria-pressed={days === n} className={opt(days === n)} onClick={() => setDays(n)}>
+              <span className="block font-num text-[28px] leading-none font-bold">{n} buổi</span>
+            </button>
+          ))}
+        </div>
+        <p className="text-[13px] leading-relaxed text-ink-3">Mỗi buổi tập toàn thân, cách nhau ít nhất một ngày để cơ kịp hồi.</p>
+      </section>
+      <p className="rounded-2xl bg-surface p-4 text-[13px] leading-relaxed text-ink-2">
+        Bạn có bệnh tim, huyết áp cao, đang mang thai, mới mổ hoặc hay đau ngực, chóng mặt khi vận động thì hỏi bác sĩ trước khi tập. Đang tập mà đau nhói ở khớp thì dừng bài đó lại.
+      </p>
+    </Screen>
+  );
+}

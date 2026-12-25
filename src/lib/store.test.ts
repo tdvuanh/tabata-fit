@@ -28,3 +28,16 @@ test('import rejects a set with no work time or unknown group', async () => {
   actions.importBackup(JSON.stringify({ ...good, settings: { ...good.settings, volume: 'to' } }));
   assert.equal(getData().settings.volume, 0.8); // wrong-typed setting falls back to default
 });
+
+test('dữ liệu cũ chưa có buổi kháng lực vẫn mở được, buổi hỏng thì từ chối', async () => {
+  const { actions, getData } = await import('./store.ts?e');
+  const { strength: _, ...old } = getData();
+  actions.importBackup(JSON.stringify(old));
+  assert.deepEqual(getData().strength, []);
+  assert.equal(getData().sets.length, old.sets.length);
+  const log = { id: 'a', day: 'A' as const, startedAt: '2026-12-25T10:00:00Z', items: [{ slot: 'squat', slug: 'goblet-squat', sets: 2, target: 8, done: [{ n: 8, kg: 5 }] }] };
+  actions.saveStrength(log);
+  actions.saveStrength({ ...log, finishedAt: '2026-12-25T10:30:00Z' });
+  assert.equal(getData().strength.length, 1);
+  assert.throws(() => actions.importBackup(JSON.stringify({ ...getData(), strength: [{ ...log, items: [{}] }] })), /không phải bản sao lưu/);
+});

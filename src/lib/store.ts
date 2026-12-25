@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { GROUPS, type WorkoutSet } from './timeline.ts';
+import type { Profile, StrengthLog } from './plan.ts';
 
 export interface Schedule {
   id: string;
@@ -39,6 +40,9 @@ export interface Data {
   schedules: Schedule[];
   logs: SessionLog[];
   settings: Settings;
+  /** Hai trường dưới có từ bản tập kháng lực; dữ liệu và file sao lưu cũ không có. */
+  profile?: Profile;
+  strength: StrengthLog[];
 }
 
 const KEY = 'tabata:v1';
@@ -56,6 +60,7 @@ const seed = (): Data => ({
   ],
   schedules: [],
   logs: [],
+  strength: [],
   settings: { beep: true, voice: true, voiceLang: 'vi-VN', volume: 0.8, vibrate: true, wakeLock: true, defaultPrepSec: 10, remindBeforeMin: 15, tourDone: false, setsTourDone: false },
 });
 
@@ -65,7 +70,7 @@ function load(): Data {
     raw = localStorage.getItem(KEY);
     if (raw) {
       const d = JSON.parse(raw);
-      if (isData(d)) return { ...d, settings: mergeSettings(d.settings) };
+      if (isData(d)) return { ...d, strength: d.strength ?? [], settings: mergeSettings(d.settings) };
     }
   } catch {
     /* fall through to seed */
@@ -138,6 +143,13 @@ export const actions = {
   log(l: SessionLog) {
     commit({ ...data, logs: [...data.logs, l].slice(-500) });
   },
+  setProfile(profile: Profile) {
+    commit({ ...data, profile });
+  },
+  /** Ghi sau mỗi set, nên thoát giữa chừng không mất phần đã tập. */
+  saveStrength(l: StrengthLog) {
+    commit({ ...data, strength: [...data.strength.filter((x) => x.id !== l.id), l].slice(-500) });
+  },
   setSettings(p: Partial<Settings>) {
     commit({ ...data, settings: { ...data.settings, ...p } });
   },
@@ -154,7 +166,7 @@ export const actions = {
       throw new Error('File không phải JSON.');
     }
     if (!isData(d)) throw new Error('File không phải bản sao lưu Tabata hợp lệ.');
-    commit({ ...d, settings: mergeSettings(d.settings) });
+    commit({ ...d, strength: d.strength ?? [], settings: mergeSettings(d.settings) });
   },
 };
 
@@ -170,9 +182,19 @@ function isSchedule(s: any): s is Schedule {
   return s && typeof s.id === 'string' && typeof s.setId === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.startDate)
     && /^\d{2}:\d{2}$/.test(s.time) && num(s.remindBeforeMin) && Array.isArray(s.repeatDays) && s.repeatDays.every((n: unknown) => typeof n === 'number' && n >= 1 && n <= 7);
 }
+function isProfile(p: any): p is Profile {
+  return p && Array.isArray(p.equip) && p.equip.every((e: unknown) => e === 'band' || e === 'dumbbell') && num(p.days);
+}
+function isStrength(l: any): l is StrengthLog {
+  const kg = (v: unknown) => v === undefined || num(v);
+  return l && typeof l.id === 'string' && (l.day === 'A' || l.day === 'B') && !Number.isNaN(Date.parse(l.startedAt)) && Array.isArray(l.items)
+    && l.items.every((i: any) => i && typeof i.slot === 'string' && typeof i.slug === 'string' && num(i.sets) && num(i.target) && kg(i.kg)
+      && Array.isArray(i.done) && i.done.every((d: any) => d && num(d.n) && kg(d.kg)));
+}
 function isData(d: any): d is Data {
   return d && d.version === 1 && Array.isArray(d.sets) && d.sets.every(isSet) && Array.isArray(d.schedules) && d.schedules.every(isSchedule)
-    && Array.isArray(d.logs) && typeof d.settings === 'object' && d.settings !== null;
+    && Array.isArray(d.logs) && typeof d.settings === 'object' && d.settings !== null
+    && (d.profile === undefined || isProfile(d.profile)) && (d.strength === undefined || (Array.isArray(d.strength) && d.strength.every(isStrength)));
 }
 
 /** Unsaved builder form used by "Chạy thử" (route #/run/draft), keyed by the builder route so going back restores it. */

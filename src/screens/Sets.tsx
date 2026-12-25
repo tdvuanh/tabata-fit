@@ -25,7 +25,7 @@ export function Sets() {
   return (
     <Screen nav="sets">
       <div className="flex items-center justify-between">
-        <h1 className="text-[26px] font-bold">Set của tôi</h1>
+        <h1 className="text-[26px] font-bold">Tabata</h1>
         <a href="#/edit" data-tour="add" aria-label="Tạo set mới" className="flex size-11 items-center justify-center rounded-full bg-work text-bg"><Icon name="plus" /></a>
       </div>
       <div data-tour="filter" className="flex flex-wrap gap-2">

@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { findSet, getData, setDraft, uid, useData } from '../lib/store';
+import { GUIDE } from '../lib/guide';
 import { equipVi, frameUrl, getExercise, muscleVi, searchExercises, type Exercise } from '../lib/exercises';
 import { GROUPS, type Group, type WorkoutSet } from '../lib/timeline';
 import { Icon, Screen, TopBar, field, go, primary } from '../ui';
+import { Body3D, BodyCredit } from './Body3D';
 
 /* ---------- hình minh hoạ: 3 khung SVG trắng dùng làm mask, tô bằng currentColor nên đổi màu theo nền ---------- */
 const SEQ = [1, 2, 3, 2] as const;
@@ -25,6 +27,22 @@ export function Art({ slug, play = true, className = '' }: { slug: string; play?
 }
 
 const sub = (e: Exercise) => `${muscleVi(e.muscle)} · ${equipVi(e.equipment)}`;
+
+export function ExerciseRow({ e, onClick, right }: { e: Exercise; onClick: () => void; right?: ReactNode }) {
+  const vi = GUIDE[e.slug]?.vi;
+  return (
+    <li className="[contain-intrinsic-size:auto_76px] [content-visibility:auto]">
+      <button onClick={onClick} className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-2 pr-3 text-left">
+        <Art slug={e.slug} play={false} className="size-15 shrink-0 rounded-xl bg-surface-2 text-ink" />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate font-semibold">{vi ?? e.name}</span>
+          <span className="truncate text-xs text-ink-3">{vi ? `${e.name} · ` : ''}{sub(e)}</span>
+        </span>
+        {right || <span className="rotate-180 text-ink-3"><Icon name="back" size={18} /></span>}
+      </button>
+    </li>
+  );
+}
 
 /* ---------- danh sách có tìm kiếm + lọc, dùng chung cho tab Bài tập và ô chọn trong Tạo set ---------- */
 function Browser({ onPick, picked }: { onPick: (e: Exercise) => void; picked?: string[] }) {
@@ -51,18 +69,8 @@ function Browser({ onPick, picked }: { onPick: (e: Exercise) => void; picked?: s
         {list.map((e) => {
           const n = picked?.filter((m) => m === e.name).length ?? 0;
           return (
-            <li key={e.slug} className="[contain-intrinsic-size:auto_76px] [content-visibility:auto]">
-              <button onClick={() => onPick(e)} className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-2 pr-3 text-left">
-                <Art slug={e.slug} play={false} className="size-15 shrink-0 rounded-xl bg-surface-2 text-ink" />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-semibold">{e.name}</span>
-                  <span className="truncate text-xs text-ink-3">{sub(e)}</span>
-                </span>
-                {picked
-                  ? <span className={`flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-sm font-bold ${n ? 'bg-work text-bg' : 'bg-surface-2 text-work'}`}>{n ? `×${n}` : <Icon name="plus" size={18} />}</span>
-                  : <span className="rotate-180 text-ink-3"><Icon name="back" size={18} /></span>}
-              </button>
-            </li>
+            <ExerciseRow key={e.slug} e={e} onClick={() => onPick(e)} right={picked
+                  && <span className={`flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-sm font-bold ${n ? 'bg-work text-bg' : 'bg-surface-2 text-work'}`}>{n ? `×${n}` : <Icon name="plus" size={18} />}</span>} />
           );
         })}
       </ul>
@@ -84,6 +92,7 @@ export function Library() {
 /* ---------- #/library/:slug ---------- */
 export function ExerciseDetail({ slug }: { slug: string }) {
   const e = getExercise(slug);
+  const guide = GUIDE[slug];
   const [choose, setChoose] = useState(false);
   if (!e) {
     return (
@@ -103,26 +112,20 @@ export function ExerciseDetail({ slug }: { slug: string }) {
   return (
     <Screen footer={
       <div className="shrink-0 border-t border-[#22252a] bg-bar px-5 pt-3.5 pb-[max(20px,env(safe-area-inset-bottom))]">
-        <button className={primary + ' w-full'} onClick={() => setChoose(true)}><Icon name="plus" />Thêm vào set</button>
+        <button className={primary + ' w-full'} onClick={() => setChoose(true)}><Icon name="plus" />Thêm vào set Tabata</button>
       </div>}>
       <TopBar title="Bài tập" back="#/library" />
-      <div className="flex shrink-0 gap-2">
-        {([1, 2, 3] as const).map((i) => {
-          const m = `url(${frameUrl(e.slug, i)}) center / contain no-repeat`;
-          return (
-            <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
-              <div className="aspect-square w-full rounded-2xl border border-line bg-surface p-2">
-                <div className="size-full bg-current text-ink" style={{ mask: m, WebkitMask: m }} aria-hidden="true" />
-              </div>
-              <span className="text-xs text-ink-3">Bước {i}</span>
-            </div>
-          );
-        })}
-      </div>
+      <Body3D ex={e} scroll controls className="h-[46vh] shrink-0" />
       <div>
         <p className="text-[11px] font-bold tracking-wide text-work uppercase">{GROUPS[e.group]}</p>
-        <h1 className="text-[26px] leading-tight font-bold">{e.name}</h1>
+        <h1 className="text-[26px] leading-tight font-bold">{guide?.vi ?? e.name}</h1>
+        {guide && <p className="text-sm text-ink-3">{e.name}</p>}
       </div>
+      {guide && (
+        <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-[15px] leading-relaxed text-ink-2">
+          {guide.how.map((h) => <li key={h}>{h}</li>)}
+        </ol>
+      )}
       <dl className="flex shrink-0 flex-col rounded-2xl border border-line bg-surface">
         {rows.map(([k, v]) => (
           <div key={k} className="flex gap-3 border-b border-[#22252a] px-4 py-3 last:border-0">
@@ -132,6 +135,7 @@ export function ExerciseDetail({ slug }: { slug: string }) {
         ))}
       </dl>
       <Credit />
+      <BodyCredit />
       {choose && <AddToSet ex={e} onClose={() => setChoose(false)} />}
     </Screen>
   );

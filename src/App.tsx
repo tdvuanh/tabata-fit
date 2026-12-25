@@ -8,6 +8,10 @@ import { Sets } from './screens/Sets';
 import { ExerciseDetail, Library } from './screens/Library';
 // Tạm ẩn hẹn giờ tập: Schedule.tsx + lib/ics.ts vẫn giữ, gắn lại route ở đây để bật.
 import { SettingsPage } from './screens/Settings';
+import { BodyPage } from './screens/BodyPage';
+import { PlanPage } from './screens/PlanPage';
+import { Workout } from './screens/Workout';
+import { Progress } from './screens/Progress';
 
 export function App() {
   const [page, id] = useRoute();
@@ -36,12 +40,16 @@ export function App() {
     : page === 'edit' ? <Builder key={id ?? 'new'} setId={id} />
     : page === 'sets' ? <Sets />
     : page === 'library' ? (id ? <ExerciseDetail key={id} slug={id} /> : <Library />)
+    : page === 'body' ? <BodyPage />
+    : page === 'plan' ? <PlanPage />
+    : page === 'workout' ? <Workout />
+    : page === 'progress' ? <Progress />
     : page === 'settings' ? <SettingsPage />
     : <Home />;
   return (
     <>
       {view}
-      {(needRefresh || latest) && page !== 'run' && (
+      {(needRefresh || latest) && page !== 'run' && page !== 'workout' && (
         <div role="status" className="fixed inset-x-4 bottom-24 mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-lg">
           <span className="flex-1 text-sm">Có bản mới{latest ? ` v${latest}` : ''} của app. Bạn đang dùng v{__APP_VERSION__}.</span>
           <button className="h-11 rounded-full bg-work px-4 text-sm font-bold text-bg disabled:opacity-50" disabled={!ready} onClick={() => (needRefresh ? updateServiceWorker(true) : location.reload())}>

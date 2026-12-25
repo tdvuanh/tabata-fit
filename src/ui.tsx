@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 /* ---------- hash router: #/run/abc → ['run', 'abc'] ---------- */
 const sub = (l: () => void) => (addEventListener('hashchange', l), () => removeEventListener('hashchange', l));
@@ -22,6 +22,8 @@ const P = {
   mute: 'M11 5L6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
   dumbbell: 'M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11',
+  body: 'M12 7a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM5 10h14M12 10v5M9 22v-6.5h6V22',
+  timer: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M9.5 2h5',
   book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M19 19v2H6',
 };
 export function Icon({ name, size = 20 }: { name: keyof typeof P; size?: number }) {
@@ -36,7 +38,7 @@ export const Play = ({ size = 16 }: { size?: number }) => (
 );
 
 /* ---------- layout ---------- */
-export function Screen({ children, nav, footer }: { children: ReactNode; nav?: 'home' | 'schedule' | 'sets' | 'library'; footer?: ReactNode }) {
+export function Screen({ children, nav, footer }: { children: ReactNode; nav?: 'home' | 'schedule' | 'sets' | 'library' | 'body'; footer?: ReactNode }) {
   return (
     <div className="mx-auto flex h-full max-w-md flex-col">
       <main className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 pt-[calc(env(safe-area-inset-top)+20px)] pb-6">{children}</main>
@@ -49,11 +51,12 @@ export function Screen({ children, nav, footer }: { children: ReactNode; nav?: '
 function NavBar({ active }: { active: string }) {
   const items = [
     ['home', '#/', 'home', 'Hôm nay'],
-    ['sets', '#/sets', 'layers', 'Mẫu'],
     ['library', '#/library', 'dumbbell', 'Bài tập'],
+    ['body', '#/body', 'body', 'Cơ thể'],
+    ['sets', '#/sets', 'timer', 'Tabata'],
   ] as const;
   return (
-    <nav aria-label="Điều hướng chính" className="grid shrink-0 grid-cols-3 border-t border-[#22252a] bg-bar pb-[max(8px,calc(env(safe-area-inset-bottom)-16px))]">
+    <nav aria-label="Điều hướng chính" className="grid shrink-0 grid-cols-4 border-t border-[#22252a] bg-bar pb-[max(8px,calc(env(safe-area-inset-bottom)-16px))]">
       {items.map(([k, href, icon, label]) => (
         <a key={k} href={href} data-tour={`nav-${k}`} aria-current={active === k ? 'page' : undefined}
           className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-semibold ${active === k ? 'text-work' : 'text-ink-3'}`}>
@@ -102,6 +105,22 @@ export function Toggle({ label, hint, checked, onChange, disabled }: { label: st
   );
 }
 
+/** Giữ màn hình sáng khi `on`, xin lại khi quay về từ nền. */
+export function useWakeLock(on: boolean) {
+  useEffect(() => {
+    if (!on || !('wakeLock' in navigator)) return;
+    let lock: WakeLockSentinel | null = null;
+    const get = () => navigator.wakeLock.request('screen').then((l) => (lock = l)).catch(() => {});
+    const onVis = () => document.visibilityState === 'visible' && get();
+    get();
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      void lock?.release();
+    };
+  }, [on]);
+}
+
 export const DOW = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 export const field = 'h-12 w-full min-w-0 rounded-xl border border-line bg-surface px-3 text-base text-ink';
 export const primary = 'flex h-13 items-center justify-center gap-2 rounded-full bg-work px-5 font-bold text-bg';
@@ -121,6 +140,7 @@ export function Tour({ steps, onDone }: { steps: TourStep[]; onDone: () => void 
     el.scrollIntoView({ block: 'center' });
     const measure = () => setR(el.getBoundingClientRect());
     measure();
+    void document.fonts?.ready.then(measure); // font tải xong chữ đổi chỗ
     addEventListener('resize', measure);
     nextBtn.current?.focus();
     return () => removeEventListener('resize', measure);
