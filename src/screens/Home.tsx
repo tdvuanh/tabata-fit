@@ -5,10 +5,7 @@ import { DOW, Icon, Play, Screen, ghost, primary } from '../ui';
 import { Tour } from '../components/Tour';
 import { WeekStrip } from '../components/WeekStrip';
 
-const START_TOUR = [
-  { target: 'today', text: 'Bấm Bắt đầu, trả lời hai câu: nhà bạn có đồ tập gì, mỗi tuần tập mấy buổi. App lên sẵn giáo án cho bạn.' },
-];
-const HOME_TOUR = [
+const TOUR = [
   { target: 'today', text: 'Mở app ra, nhìn thẻ này là biết hôm nay tập gì hay nên nghỉ. Bấm Vào tập, app dẫn bạn từ khởi động tới bài cuối.' },
   { target: 'week', text: 'Tập xong ngày nào, ngày đó được tô màu. Bấm nút bên dưới để đặt giờ, điện thoại sẽ nhắc bạn tập.' },
   { target: 'nav-program', text: 'Giáo án: xem trước từng buổi, đổi giáo án khác hoặc tự soạn.' },
@@ -63,7 +60,7 @@ export function Home() {
           <a href={`#/program/${program.id}`} className={ghost + ' h-13'}>Xem giáo án</a>
         </div>
       )}
-      {profile ? <Tour key="home" name="tourHome" steps={HOME_TOUR} /> : <Tour key="start" name="tourStart" steps={START_TOUR} />}
+      {profile && <Tour name="tourHome" steps={TOUR} />}
     </Screen>
   );
 }

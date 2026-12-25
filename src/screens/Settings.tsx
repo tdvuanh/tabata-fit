@@ -121,7 +121,10 @@ export function SettingsPage() {
           </p>
         </div>
       </section>
-      <button className={ghost + ' h-13 shrink-0'} onClick={() => { replayTours(); go('#/'); }}>Xem lại hướng dẫn dùng app</button>
+      <div className="flex shrink-0 gap-2">
+        <a href="#/intro" className={ghost + ' h-13 flex-1'}>Giới thiệu app</a>
+        <button className={ghost + ' h-13 flex-1'} onClick={() => { replayTours(); go('#/'); }}>Xem lại hướng dẫn</button>
+      </div>
       <section className="flex flex-col gap-2">
         <H>Nguồn mô hình 3D</H>
         <BodyCredit />

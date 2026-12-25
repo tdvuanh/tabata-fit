@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useRoute } from './ui';
+import { useData } from './lib/store';
+import { Intro } from './screens/Intro';
 import { Home } from './screens/Home';
 import { Run } from './screens/Run';
 import { Builder } from './screens/Builder';
@@ -20,6 +22,7 @@ import { Progress } from './screens/Progress';
 
 export function App() {
   const [page, id] = useRoute();
+  const { profile, settings } = useData();
   const reg = useRef<ServiceWorkerRegistration>(undefined);
   const [latest, setLatest] = useState<string>();
   const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({ onRegisteredSW: (_, r) => { reg.current = r; } });
@@ -45,6 +48,7 @@ export function App() {
     : page === 'edit' ? <Builder key={id ?? 'new'} setId={id} />
     : page === 'sets' ? <Sets />
     : page === 'library' ? (id ? <ExerciseDetail key={id} slug={id} /> : <Library />)
+    : page === 'intro' || (!page && !profile && !settings.introDone) ? <Intro />
     : page === 'explore' ? <Explore />
     : page === 'remind' ? <Remind />
     : page === 'body' ? <BodyPage />

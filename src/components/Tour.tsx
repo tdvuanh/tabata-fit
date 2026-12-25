@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { actions, useData, type Settings } from '../lib/store';
 
 export type TourStep = { target: string; text: string };
-const TOURS = ['tourStart', 'tourHome', 'tourSession', 'tourSend', 'setsTourDone'] as const satisfies (keyof Settings)[];
+const TOURS = ['tourHome', 'tourSession', 'tourSend', 'setsTourDone'] as const satisfies (keyof Settings)[];
 type TourName = (typeof TOURS)[number];
 
 const mark = (names: readonly TourName[], seen: boolean) => actions.setSettings(Object.fromEntries(names.map((n) => [n, seen])));
