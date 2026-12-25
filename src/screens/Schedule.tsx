@@ -43,9 +43,9 @@ export function SchedulePage({ setId }: { setId?: string }) {
       {upcoming.length > 0 && (
         <ul className="flex flex-col gap-2.5">
           {upcoming.map(({ s, at, set }) => (
-            <li key={s.id} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3">
+            <li key={s.id} className="flex items-center gap-3 rounded-2xl bg-surface shadow-card p-3">
               <div className="flex w-14 flex-col items-center">
-                <span className="font-num text-[26px] leading-none font-bold">{s.time}</span>
+                <span className="tracking-tight text-[26px] leading-none font-bold">{s.time}</span>
                 <span className="text-[11px] text-ink-3">{at ? at.toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit' }) : 'đã qua'}</span>
               </div>
               <div className="min-w-0 flex-1">
@@ -55,7 +55,7 @@ export function SchedulePage({ setId }: { setId?: string }) {
               <button aria-label={`Thêm lại ${set!.name} vào lịch điện thoại`} onClick={() => exportIcs(s)} className="flex size-11 items-center justify-center rounded-full border border-line"><Icon name="cal" size={18} /></button>
               <button aria-label={`Xoá lịch ${set!.name}`} onClick={() => confirm('Xoá lịch này? Sự kiện đã thêm vào lịch điện thoại cần xoá riêng.') && actions.deleteSchedule(s.id)}
                 className="flex size-11 items-center justify-center rounded-full border border-line text-ink-3"><Icon name="trash" size={18} /></button>
-              <a href={`#/run/${s.setId}`} aria-label={`Tập ${set!.name}`} className="flex size-11 items-center justify-center rounded-full bg-work text-bg"><Play /></a>
+              <a href={`#/run/${s.setId}`} aria-label={`Tập ${set!.name}`} className="flex size-11 items-center justify-center rounded-full bg-work text-white"><Play /></a>
             </li>
           ))}
         </ul>

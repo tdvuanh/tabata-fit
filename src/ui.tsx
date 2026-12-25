@@ -52,7 +52,7 @@ export function Screen({ children, nav, footer }: { children: ReactNode; nav?: '
 
 /** Thanh nút cố định dưới cùng, chừa vùng an toàn của iPhone. */
 export function Footer({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`shrink-0 border-t border-surface-2 bg-bar px-5 pt-3.5 pb-[max(20px,env(safe-area-inset-bottom))] ${className}`}>{children}</div>;
+  return <div className={`shrink-0 border-t border-line bg-bar px-5 pt-3.5 pb-[max(20px,env(safe-area-inset-bottom))] ${className}`}>{children}</div>;
 }
 
 function NavBar({ active }: { active: string }) {
@@ -62,7 +62,7 @@ function NavBar({ active }: { active: string }) {
     ['explore', '#/explore', 'compass', 'Khám phá'],
   ] as const;
   return (
-    <nav aria-label="Điều hướng chính" className="grid shrink-0 grid-cols-3 border-t border-surface-2 bg-bar pb-[max(8px,calc(env(safe-area-inset-bottom)-16px))]">
+    <nav aria-label="Điều hướng chính" className="grid shrink-0 grid-cols-3 border-t border-line bg-bar pb-[max(8px,calc(env(safe-area-inset-bottom)-16px))]">
       {items.map(([k, href, icon, label]) => (
         <a key={k} href={href} data-tour={`nav-${k}`} aria-current={active === k ? 'page' : undefined}
           className={`flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold ${active === k ? 'text-work' : 'text-ink-3'}`}>
@@ -78,7 +78,7 @@ export function TopBar({ title, back, prev, right }: { title: string; back: stri
   const goPrev = (e: MouseEvent) => { if (history.length > 1) { e.preventDefault(); history.back(); } };
   return (
     <div className="flex items-center justify-between">
-      <a href={back} onClick={prev ? goPrev : undefined} aria-label="Quay lại" className="flex size-11 items-center justify-center rounded-full bg-surface"><Icon name="back" /></a>
+      <a href={back} onClick={prev ? goPrev : undefined} aria-label="Quay lại" className="flex size-11 items-center justify-center rounded-full bg-surface shadow-card"><Icon name="back" /></a>
       <h1 className="text-[17px] font-bold">{title}</h1>
       <div className="flex min-w-11 justify-end">{right}</div>
     </div>
@@ -90,11 +90,11 @@ export function Stepper({ label, value, onChange, step = 1, min = 0, max = 600, 
 }) {
   const btn = 'size-11 rounded-xl bg-surface-2 text-xl disabled:opacity-30';
   return (
-    <div className="flex flex-col gap-1.5 rounded-2xl border border-line bg-surface px-3 py-2.5">
+    <div className="flex flex-col gap-1.5 rounded-2xl bg-surface shadow-card px-3 py-2.5">
       <span className="flex items-center gap-1.5 text-xs text-ink-3"><span className="size-2 rounded-full" style={{ background: dot }} />{label}</span>
       <div className="flex items-center justify-between">
         <button type="button" className={btn} aria-label={`Giảm ${label}`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}>−</button>
-        <span className="font-num text-[28px] font-bold" aria-live="polite">{value}{unit}</span>
+        <span className="tracking-tight text-2xl font-bold" aria-live="polite">{value}{unit}</span>
         <button type="button" className={btn} aria-label={`Tăng ${label}`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))}>+</button>
       </div>
     </div>
@@ -114,6 +114,6 @@ export function Toggle({ label, hint, checked, onChange, disabled }: { label: st
 }
 
 export const DOW = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-export const field = 'h-12 w-full min-w-0 rounded-xl border border-line bg-surface px-3 text-base text-ink';
-export const primary = 'flex h-13 items-center justify-center gap-2 rounded-full bg-work px-5 font-bold text-bg';
-export const ghost = 'flex h-11 items-center justify-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold';
+export const field = 'h-12 w-full min-w-0 rounded-xl border border-line-strong bg-surface px-3 text-base text-ink';
+export const primary = 'flex h-13 items-center justify-center gap-2 rounded-xl bg-cta px-5 font-bold text-white';
+export const ghost = 'flex h-11 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-4 text-sm font-semibold';

@@ -8,10 +8,10 @@ import { findExercise } from '../lib/exercises';
 import { ExerciseArt } from '../components/ExerciseArt';
 
 const LOOK: Record<Phase, { bg: string; label: string }> = {
-  prep: { bg: '#FFB547', label: 'Sẵn sàng' },
-  work: { bg: '#C6F432', label: 'Tập' },
-  rest: { bg: '#5AB4FF', label: 'Nghỉ' },
-  setRest: { bg: '#5AB4FF', label: 'Nghỉ set' },
+  prep: { bg: '#FFD257', label: 'Sẵn sàng' },
+  work: { bg: '#8FD180', label: 'Tập' },
+  rest: { bg: '#A6D8F3', label: 'Nghỉ' },
+  setRest: { bg: '#A6D8F3', label: 'Nghỉ set' },
 };
 const R = 138, C = 2 * Math.PI * R;
 
@@ -118,52 +118,52 @@ export function Run({ setId }: { setId: string }) {
   const seg = tl[k];
   const left = state === 'done' ? 0 : Math.ceil(seg.start + seg.sec - e);
   const frac = state === 'done' ? 1 : (e - seg.start) / seg.sec;
-  const look = state === 'done' ? { bg: '#C6F432', label: 'Xong!' } : LOOK[seg.phase];
+  const look = state === 'done' ? { bg: '#8FD180', label: 'Xong!' } : LOOK[seg.phase];
   const prevStart = e - seg.start > 2 ? seg.start : tl[Math.max(0, k - 1)].start;
   const nextSeg = tl[k + 1];
   const moveName = seg.phase === 'work' ? seg.move : seg.next;
   const ex = moveName ? findExercise(moveName) : undefined;
 
   return (
-    <div className="mx-auto flex h-full max-w-md flex-col gap-5 px-5 pt-[calc(env(safe-area-inset-top)+20px)] pb-[max(32px,env(safe-area-inset-bottom))] text-bg transition-colors duration-300"
+    <div className="mx-auto flex h-full max-w-md flex-col gap-5 px-5 pt-[calc(env(safe-area-inset-top)+20px)] pb-[max(32px,env(safe-area-inset-bottom))] text-ink transition-colors duration-300"
       style={{ background: look.bg }}>
       <div className="flex items-center justify-between">
-        <button aria-label="Thoát buổi tập" onClick={exit} className="flex size-11 items-center justify-center rounded-full bg-bg/10"><Icon name="close" /></button>
+        <button aria-label="Thoát buổi tập" onClick={exit} className="flex size-11 items-center justify-center rounded-full bg-ink/10"><Icon name="close" /></button>
         <div className="text-center">
-          <p className="text-xs font-semibold tracking-wider uppercase">Set {seg.set} / {set.sets}</p>
+          <p className="text-xs font-semibold ">Set {seg.set} / {set.sets}</p>
           <p className="text-[13px] font-medium">còn {fmt(total - e)}</p>
         </div>
         <button aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'} aria-pressed={muted} onClick={() => setMuted(!muted)}
-          className="flex size-11 items-center justify-center rounded-full bg-bg/10"><Icon name={muted ? 'mute' : 'sound'} /></button>
+          className="flex size-11 items-center justify-center rounded-full bg-ink/10"><Icon name={muted ? 'mute' : 'sound'} /></button>
       </div>
 
       <div className="flex gap-1" role="img" aria-label={`Hiệp ${seg.round} trên ${set.rounds}`}>
         {Array.from({ length: set.rounds }, (_, i) => (
-          <div key={i} className="h-1.5 flex-1 rounded-full" style={{ background: i < seg.round - 1 || state === 'done' ? '#0E0F12' : i === seg.round - 1 ? 'rgba(14,15,18,.55)' : 'rgba(14,15,18,.15)' }} />
+          <div key={i} className="h-1.5 flex-1 rounded-full" style={{ background: i < seg.round - 1 || state === 'done' ? 'var(--color-ink)' : i === seg.round - 1 ? 'rgba(23,41,29,.55)' : 'rgba(23,41,29,.15)' }} />
         ))}
       </div>
 
       <div className="flex flex-1 flex-col items-center justify-center gap-2">
-        <p className="font-num text-[44px] font-extrabold tracking-[0.12em] uppercase" aria-live="assertive">{look.label}</p>
+        <p className="text-[32px] font-bold tracking-tight" aria-live="assertive">{look.label}</p>
         <div className="relative flex aspect-square w-full max-w-[300px] items-center justify-center">
           <svg viewBox="0 0 300 300" className="absolute inset-0 -rotate-90" aria-hidden="true">
-            <circle cx="150" cy="150" r={R} fill="none" stroke="rgba(14,15,18,.12)" strokeWidth="14" />
-            <circle cx="150" cy="150" r={R} fill="none" stroke="#0E0F12" strokeWidth="14" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - Math.min(1, frac))} />
+            <circle cx="150" cy="150" r={R} fill="none" stroke="rgba(23,41,29,.12)" strokeWidth="14" />
+            <circle cx="150" cy="150" r={R} fill="none" stroke="var(--color-ink)" strokeWidth="14" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - Math.min(1, frac))} />
           </svg>
-          <span className="font-num text-[clamp(110px,40vw,168px)] leading-none font-extrabold tabular-nums">{String(left).padStart(2, '0')}</span>
+          <span className="tracking-tight text-[clamp(100px,32vw,132px)] leading-none font-bold tabular-nums">{String(left).padStart(2, '0')}</span>
         </div>
         <p className="text-[15px] font-semibold">Hiệp {seg.round} / {set.rounds}</p>
       </div>
 
       {state === 'done' ? (
-        <div className="flex flex-col gap-3 rounded-3xl bg-bg p-5 text-ink">
-          <p className="font-num text-3xl font-extrabold uppercase">Xong buổi!</p>
+        <div className="flex flex-col gap-3 rounded-3xl bg-surface p-5 text-ink">
+          <p className="tracking-tight text-2xl font-bold">Xong buổi!</p>
           <p className="text-sm text-ink-2">{set.name} · {fmt(total)} · {clock.current.done}/{set.rounds * set.sets} hiệp</p>
           <button className={primary} onClick={leave}>Về các set Tabata</button>
         </div>
       ) : (
         <>
-          <div className="flex items-center justify-between gap-3 rounded-[22px] bg-bg px-4.5 py-4 text-ink">
+          <div className="flex items-center justify-between gap-3 rounded-[22px] bg-surface px-4.5 py-4 text-ink">
             {ex && <ExerciseArt slug={ex.slug} play={state === 'running'} className="-my-2 size-18 shrink-0 text-ink" />}
             <div className="min-w-0 flex-1">
               <p className="text-xs text-ink-3">{seg.phase === 'work' ? 'Đang làm' : 'Tiếp theo'}</p>
@@ -173,17 +173,17 @@ export function Run({ setId }: { setId: string }) {
           </div>
           <div className="flex items-center justify-center gap-7">
             <button aria-label="Lùi lại" onClick={() => jump(prevStart)} disabled={state === 'ready'}
-              className="flex size-15 items-center justify-center rounded-full border-2 border-bg disabled:opacity-30">
+              className="flex size-15 items-center justify-center rounded-full border-2 border-ink disabled:opacity-30">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 5v14L8 12zM6 5h2v14H6z" /></svg>
             </button>
             <button aria-label={state === 'running' ? 'Tạm dừng' : 'Bắt đầu'} onClick={state === 'running' ? pause : start}
-              className="flex size-22 items-center justify-center rounded-full bg-bg" style={{ color: look.bg }}>
+              className="flex size-22 items-center justify-center rounded-full bg-ink" style={{ color: look.bg }}>
               {state === 'running'
                 ? <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1" /><rect x="14" y="4" width="4" height="16" rx="1" /></svg>
                 : <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" /></svg>}
             </button>
             <button aria-label="Bỏ qua" onClick={() => (nextSeg ? jump(nextSeg.start) : finish())} disabled={state === 'ready'}
-              className="flex size-15 items-center justify-center rounded-full border-2 border-bg disabled:opacity-30">
+              className="flex size-15 items-center justify-center rounded-full border-2 border-ink disabled:opacity-30">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5v14l10-7zM16 5h2v14h-2z" /></svg>
             </button>
           </div>

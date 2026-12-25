@@ -42,9 +42,9 @@ function MoveEditor({ move, onChange, onUp, onRemove }: { move: OwnMove; onChang
   const name = nameVi(move.slug), timed = isTimed(move.slug);
   const btn = 'flex size-11 shrink-0 items-center justify-center text-ink-3';
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-2">
+    <li className="flex flex-col gap-2 rounded-2xl bg-surface shadow-card p-2">
       <div className="flex items-center gap-3">
-        <ExerciseArt slug={move.slug} play={false} className="size-12 shrink-0 rounded-xl bg-surface-2 text-ink" />
+        <ExerciseArt slug={move.slug} play={false} className="size-12 shrink-0 rounded-xl bg-leaf text-ink" />
         <span className="min-w-0 flex-1 font-semibold">{name}</span>
         {onUp && <button aria-label={`Đưa ${name} lên trên`} className={btn} onClick={onUp}><span className="rotate-90"><Icon name="back" size={18} /></span></button>}
         <button aria-label={`Bỏ ${name}`} className={btn} onClick={onRemove}><Icon name="close" size={16} /></button>

@@ -65,9 +65,9 @@ export function App() {
     <>
       {view}
       {(needRefresh || latest) && page !== 'run' && page !== 'workout' && (
-        <div role="status" className="fixed inset-x-4 bottom-24 mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-lg">
+        <div role="status" className="fixed inset-x-4 bottom-24 mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-surface shadow-card p-3 shadow-lg">
           <span className="flex-1 text-sm">Có bản mới{latest ? ` v${latest}` : ''} của app. Bạn đang dùng v{__APP_VERSION__}.</span>
-          <button className="h-11 rounded-full bg-work px-4 text-sm font-bold text-bg disabled:opacity-50" disabled={!ready} onClick={() => (needRefresh ? updateServiceWorker(true) : location.reload())}>
+          <button className="h-11 rounded-full bg-work px-4 text-sm font-bold text-white disabled:opacity-50" disabled={!ready} onClick={() => (needRefresh ? updateServiceWorker(true) : location.reload())}>
             {ready ? 'Cập nhật' : 'Đang tải…'}
           </button>
         </div>

@@ -33,12 +33,12 @@ export function ProgramDetail({ id }: { id: string }) {
       </Footer>}>
       <TopBar title="Giáo án" back="#/program" />
       <div className="flex flex-col gap-1.5">
-        <h2 className="font-num text-[32px] leading-tight font-bold">{program.name}</h2>
+        <h2 className="tracking-tight text-[26px] leading-tight font-bold">{program.name}</h2>
         {program.note && <p className="text-sm leading-relaxed text-ink-2">{program.note}</p>}
         <p className="text-[13px] text-ink-3">{program.weeks} tuần · {perWeek(program, p)} buổi/tuần</p>
       </div>
       {program.need && !p.equip.includes(program.need) && (
-        <p className="rounded-2xl bg-surface p-4 text-sm leading-relaxed text-ink-2">
+        <p className="rounded-2xl bg-surface shadow-card p-4 text-sm leading-relaxed text-ink-2">
           Giáo án này nên có tạ tay. Chưa có thì app thay bằng bài tay không, mỗi buổi ít bài hơn.
           {profile && <> Nhà có tạ rồi thì <a href="#/plan" className="font-semibold text-work underline">chọn lại dụng cụ</a>.</>}
         </p>
@@ -46,7 +46,7 @@ export function ProgramDetail({ id }: { id: string }) {
       <Weeks program={program} profile={p} active={active} />
       {program.days.map((d, i) => <DayCard key={i} name={dayName(i)} title={d.title} items={dayItems(program, i, p, strength)} />)}
       <a href={`#/program-edit/${id}`} className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl border border-line text-sm font-semibold"><Icon name="edit" size={18} />{builtIn ? 'Lấy bản này rồi sửa' : 'Sửa giáo án'}</a>
-      {!builtIn && <button className="flex h-11 shrink-0 items-center justify-center gap-2 text-sm font-semibold text-[#ff8a80]" onClick={remove}><Icon name="trash" size={18} />Xoá giáo án</button>}
+      {!builtIn && <button className="flex h-11 shrink-0 items-center justify-center gap-2 text-sm font-semibold text-danger" onClick={remove}><Icon name="trash" size={18} />Xoá giáo án</button>}
     </Screen>
   );
 }
@@ -55,13 +55,13 @@ function Weeks({ program, profile, active }: { program: Program; profile: Profil
   const { done, total, week, over } = progress(program, profile, useData().strength);
   const per = perWeek(program, profile);
   return (
-    <section className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4">
+    <section className="flex flex-col gap-2 rounded-2xl bg-surface shadow-card p-4">
       {(active || done > 0) && (
         <>
           <p className="font-semibold">{over ? `Đã xong ${program.weeks} tuần` : `Tuần ${week}/${program.weeks}`}<span className="font-normal text-ink-3"> · {done}/{total} buổi</span></p>
           <div className="flex gap-1" aria-hidden="true">
             {Array.from({ length: program.weeks }, (_, i) => (
-              <span key={i} className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
+              <span key={i} className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
                 <span className="block h-full bg-work" style={{ width: `${Math.max(0, Math.min(1, done / per - i)) * 100}%` }} />
               </span>
             ))}
@@ -85,11 +85,11 @@ function DayCard({ name, title, items }: { name: string; title: string; items: I
         <h3 className="font-bold">Buổi {name}{title && `, ${title.toLowerCase()}`}</h3>
         <span className="text-[13px] text-ink-3">{items.length} bài · chừng {minutes(items)} phút</span>
       </div>
-      <ul className="flex flex-col rounded-2xl border border-line bg-surface">
+      <ul className="flex flex-col rounded-2xl bg-surface shadow-card">
         {items.map((it) => (
           <li key={it.slot} className="border-b border-surface-2 last:border-0">
             <a href={`#/library/${it.slug}`} className="flex items-center gap-3 p-2 pr-3">
-              <ExerciseArt slug={it.slug} play={false} className="size-12 shrink-0 rounded-xl bg-surface-2 text-ink" />
+              <ExerciseArt slug={it.slug} play={false} className="size-12 shrink-0 rounded-xl bg-leaf text-ink" />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="font-semibold">{nameVi(it.slug)}</span>
                 <span className="text-[13px] text-ink-2">{itemLine(it)}</span>

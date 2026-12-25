@@ -18,7 +18,7 @@ export type { Depth, Selection };
 
 export interface HostEvents { onPick?: (part: number | null) => void; onBusy?: (busy: boolean) => void }
 
-const SHADOW = 0x0b0c0f;
+const SHADOW = 0xcbd5b4;
 const TAP = 6; // px, kéo xa hơn thì là xoay chứ không phải chạm
 
 /** Cả app dùng chung một bản: canvas được gắn vào màn đang mở, rời màn thì ngừng vẽ. */

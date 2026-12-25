@@ -49,14 +49,14 @@ export function Builder({ setId }: { setId?: string }) {
     <Screen footer={
       <Footer className="flex items-center gap-3">
         <div className="flex flex-col">
-          <span className="font-num text-3xl leading-none font-bold">{fmt(totalSec(s))}</span>
+          <span className="tracking-tight text-3xl leading-none font-bold">{fmt(totalSec(s))}</span>
           <span className="text-xs text-ink-3">tổng thời gian</span>
         </div>
         <button className={primary + ' flex-1'} onClick={save}>Lưu set</button>
       </Footer>}>
         <TopBar title={isEdit ? 'Sửa set' : original ? 'Sao chép set' : 'Tạo set'} back="#/sets"
           right={<button className="h-11 px-2 text-[15px] font-semibold text-work" onClick={tryRun}>Chạy thử</button>} />
-        {original?.builtIn && <p className="rounded-xl bg-surface p-3 text-[13px] text-ink-2">Set có sẵn không sửa trực tiếp. Lưu lại sẽ tạo bản sao của anh.</p>}
+        {original?.builtIn && <p className="rounded-xl bg-surface shadow-card p-3 text-[13px] text-ink-2">Set có sẵn không sửa trực tiếp. Lưu lại sẽ tạo bản sao của anh.</p>}
 
         <div className="flex gap-2.5">
           <label className="flex flex-[1.6] flex-col gap-1.5 text-xs text-ink-3">Tên set
@@ -88,7 +88,7 @@ export function Builder({ setId }: { setId?: string }) {
               {s.moves.map((m, i) => {
                 const ex = findExercise(m);
                 return (
-                <li key={i} className="flex h-10 items-center gap-1 rounded-full border border-line bg-surface pr-1 pl-3 text-sm font-semibold">
+                <li key={i} className="flex h-10 items-center gap-1 rounded-full bg-surface shadow-card pr-1 pl-3 text-sm font-semibold">
                   <span className="font-bold text-work">{String.fromCharCode(65 + (i % 26))}</span>
                   {ex && <ExerciseArt slug={ex.slug} play={false} className="size-7 text-ink-2" />}
                   {m}
@@ -115,7 +115,7 @@ export function Builder({ setId }: { setId?: string }) {
         </section>
 
         {isEdit && (
-          <button className="flex h-11 items-center justify-center gap-2 text-sm font-semibold text-[#ff8a80]" onClick={del}><Icon name="trash" size={18} />Xoá set</button>
+          <button className="flex h-11 items-center justify-center gap-2 text-sm font-semibold text-danger" onClick={del}><Icon name="trash" size={18} />Xoá set</button>
         )}
         {picking && <ExercisePicker moves={s.moves} onAdd={(e) => addMove(e.name)} onClose={() => setPicking(false)} />}
     </Screen>

@@ -24,7 +24,7 @@ export function Progress() {
       {grown.length > 0 && (
         <section className="flex flex-col gap-2">
           <h2 className="font-bold">Từ buổi đầu tới giờ</h2>
-          <ul className="flex flex-col rounded-2xl border border-line bg-surface">
+          <ul className="flex flex-col rounded-2xl bg-surface shadow-card">
             {grown.map(([slug, d]) => (
               <li key={slug} className="flex flex-col gap-0.5 border-b border-surface-2 px-4 py-3 last:border-0">
                 <span className="text-sm font-semibold">{nameVi(slug)}</span>

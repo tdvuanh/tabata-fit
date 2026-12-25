@@ -3,7 +3,7 @@ import { amount, nameVi, type StrengthLog } from '../lib/plan';
 /** Các bài đã làm trong một buổi. */
 export function LogItems({ log }: { log: StrengthLog }) {
   return (
-    <ul className="flex flex-col rounded-2xl border border-line bg-surface">
+    <ul className="flex flex-col rounded-2xl bg-surface shadow-card">
       {log.items.filter((i) => i.done.length).map((i) => {
         const kg = i.done.at(-1)!.kg;
         return (
