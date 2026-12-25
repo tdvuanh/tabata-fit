@@ -37,6 +37,12 @@ export function ProgramDetail({ id }: { id: string }) {
         {program.note && <p className="text-sm leading-relaxed text-ink-2">{program.note}</p>}
         <p className="text-[13px] text-ink-3">{program.weeks} tuần · {perWeek(program, p)} buổi/tuần</p>
       </div>
+      {program.need && !p.equip.includes(program.need) && (
+        <p className="rounded-2xl bg-surface p-4 text-sm leading-relaxed text-ink-2">
+          Giáo án này nên có tạ tay. Chưa có thì app thay bằng bài tay không, mỗi buổi ít bài hơn.
+          {profile && <> Nhà có tạ rồi thì <a href="#/plan" className="font-semibold text-work underline">chọn lại dụng cụ</a>.</>}
+        </p>
+      )}
       <Weeks program={program} profile={p} active={active} />
       {program.days.map((d, i) => <DayCard key={i} name={dayName(i)} title={d.title} items={dayItems(program, i, p, strength)} />)}
       <a href={`#/program-edit/${id}`} className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl border border-line text-sm font-semibold"><Icon name="edit" size={18} />{builtIn ? 'Lấy bản này rồi sửa' : 'Sửa giáo án'}</a>

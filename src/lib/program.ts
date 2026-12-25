@@ -1,5 +1,5 @@
 // Giáo án kháng lực: vài buổi xoay vòng trong nhiều tuần. Bài tự chọn theo nhóm động tác (slot) hoặc người tập tự soạn (slug).
-import { isTimed, nextItem, setsDone, type Item, type Profile, type StrengthLog } from './plan.ts';
+import { isTimed, nextItem, setsDone, type Equip, type Item, type Profile, type StrengthLog } from './plan.ts';
 
 /** `slot`: app chọn bài theo dụng cụ và lên bậc. Còn lại là bài tự soạn, giữ đúng bài và số set đã ghi. */
 export type Move = { slot: string } | { slug: string; sets: number; target: number };
@@ -12,16 +12,36 @@ export interface Program {
   days: ProgramDay[];
   /** Số set của bài theo slot: hai tuần đầu, rồi các tuần sau. */
   sets?: [number, number];
+  /** Hợp với người đã tập đều một thời gian. */
+  trained?: true;
+  /** Dụng cụ nên có; thiếu thì vẫn tập được nhưng ít bài hơn. */
+  need?: Equip;
 }
 
 const day = (title: string, ...slots: string[]): ProgramDay => ({ title, moves: slots.map((slot) => ({ slot })) });
+const UPPER = day('Thân trên', 'push', 'row', 'press', 'pull', 'coreA'), LOWER = day('Thân dưới', 'squat', 'hinge', 'lunge', 'glute', 'coreB');
+const PUSH = day('Đẩy: ngực và vai', 'push', 'shoulder', 'chest', 'side', 'triceps', 'coreA');
+const PULL = day('Kéo: lưng và tay', 'row', 'pull', 'rear', 'biceps', 'hammer', 'coreB');
+const LEGS = day('Chân và mông', 'squat', 'hinge', 'lunge', 'calf', 'coreB');
+/**
+ * Cách chia buổi theo các giáo án phổ biến: https://griptapp.com/guides/workout-splits, https://www.hevyapp.com/push-pull-legs-ultimate-guide/
+ * Cùng tổng số set thì chia nhóm cơ và tập toàn thân cho kết quả ngang nhau: https://pubmed.ncbi.nlm.nih.gov/38595233/
+ */
 export const BUILT_IN: Program[] = [
   { id: 'fullbody', name: 'Toàn thân cho người mới', note: 'Mỗi buổi năm bài, tập đủ chân, ngực, lưng, mông và bụng. Chưa tập bao giờ thì bắt đầu từ đây.',
     weeks: 8, sets: [2, 3], days: [day('Toàn thân', 'squat', 'push', 'row', 'hinge', 'coreA'), day('Toàn thân', 'lunge', 'press', 'pull', 'glute', 'coreB')] },
   { id: 'short', name: 'Toàn thân gọn', note: 'Mỗi buổi ba bài cho ngày bận, vẫn đủ chân, đẩy và kéo.',
     weeks: 8, sets: [2, 3], days: [day('Toàn thân', 'squat', 'push', 'row'), day('Toàn thân', 'hinge', 'press', 'pull')] },
-  { id: 'split', name: 'Thân trên, thân dưới', note: 'Bốn buổi một tuần, mỗi nhóm cơ hai buổi. Hợp khi đã quen giáo án toàn thân.',
-    weeks: 8, perWeek: 4, sets: [3, 3], days: [day('Thân trên', 'push', 'row', 'press', 'pull', 'coreA'), day('Thân dưới', 'squat', 'hinge', 'lunge', 'glute', 'coreB')] },
+  { id: 'split', name: 'Upper/Lower: thân trên, thân dưới', note: 'Một buổi thân trên, một buổi thân dưới, mỗi nhóm cơ hai buổi một tuần. Bước tiếp theo dễ nhất sau giáo án toàn thân.',
+    weeks: 8, perWeek: 4, sets: [3, 3], trained: true, days: [UPPER, LOWER] },
+  { id: 'ppl', name: 'PPL: đẩy, kéo, chân', note: 'Push, Pull, Legs. Mỗi buổi tập kỹ một phần rồi nghỉ, nên mỗi nhóm cơ chỉ được tập một buổi một tuần.',
+    weeks: 8, perWeek: 3, sets: [2, 3], trained: true, need: 'dumbbell', days: [PUSH, PULL, LEGS] },
+  { id: 'ulppl', name: 'Upper/Lower + PPL', note: 'Hai buổi thân trên, thân dưới rồi ba buổi đẩy, kéo, chân. Mỗi nhóm cơ hai buổi một tuần.',
+    weeks: 8, perWeek: 5, sets: [2, 3], trained: true, need: 'dumbbell', days: [UPPER, LOWER, PUSH, PULL, LEGS] },
+  { id: 'ppl6', name: 'PPL 6 buổi', note: 'Đẩy, kéo, chân tập hai vòng một tuần, nghỉ một ngày. Khá nặng, tập đều vài tháng rồi hãy chọn.',
+    weeks: 8, perWeek: 6, sets: [2, 3], trained: true, need: 'dumbbell', days: [PUSH, PULL, LEGS] },
+  { id: 'arnold', name: 'Arnold: ngực lưng, vai tay, chân', note: 'Kiểu chia của Arnold Schwarzenegger, ba buổi tập hai vòng một tuần, vai và tay được tập riêng. Khá nặng, tập đều vài tháng rồi hãy chọn.',
+    weeks: 8, perWeek: 6, sets: [2, 3], trained: true, need: 'dumbbell', days: [day('Ngực và lưng', 'push', 'row', 'chest', 'pull', 'coreA'), day('Vai và tay', 'shoulder', 'side', 'rear', 'biceps', 'triceps', 'coreB'), LEGS] },
 ];
 
 export const MAX_DAYS = 6;

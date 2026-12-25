@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { advice, type Equip, type Profile, type StrengthLog } from './plan.ts';
+import { getExercise } from './exercises.ts';
 import { BUILT_IN, activeProgram, buildWorkout, dayItems, progress, toCustom, type Program } from './program.ts';
 
 const p: Profile = { equip: [], days: 3 };
@@ -36,6 +37,8 @@ test('giáo án có sẵn không trùng bài trong một buổi, với mọi d�
     const slugs = dayItems(g, i, { equip, days: 3 }, []).map((x) => x.slug);
     assert.equal(new Set(slugs).size, slugs.length);
     assert.ok(slugs.length >= Math.min(4, g.days[i].moves.length), `${g.id} ${i}`);
+    for (const [k, name] of [['dumbbell', 'Dumbbell'], ['band', 'Resistance Band']] as [Equip, string][])
+      if (!equip.includes(k)) assert.ok(slugs.every((x) => getExercise(x)!.equipment !== name), `${g.id} ${i} cần ${k}`);
   }
 });
 

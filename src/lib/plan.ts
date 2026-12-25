@@ -27,6 +27,13 @@ const range = (slug: string) => (isTimed(slug) ? { lo: 20, hi: 40, step: 5, max:
 /** Bậc thang của một nhóm động tác, từ dễ tới khó; người mới bắt đầu ở bậc `start`. */
 interface Ladder { need?: Equip; start: number; slugs: string[] }
 const PUSH: Ladder = { start: 1, slugs: ['wall-push-up', 'incline-push-up', 'knee-push-up', 'push-up', 'diamond-push-up'] };
+const PRESS: Ladder = { need: 'dumbbell', start: 0, slugs: ['seated-dumbbell-press', 'standing-dumbbell-press'] };
+const PIKE: Ladder = { start: 0, slugs: ['pike-push-up'] };
+const ROW: Ladder[] = [
+  { need: 'dumbbell', start: 1, slugs: ['reverse-snow-angel', 'one-arm-dumbbell-row'] },
+  { need: 'band', start: 1, slugs: ['reverse-snow-angel', 'banded-row'] },
+  { start: 1, slugs: ['reverse-snow-angel', 'towel-row'] },
+];
 /** Mỗi nhóm xếp theo dụng cụ ưu tiên, dòng cuối luôn là không dụng cụ. */
 const SLOTS: Record<string, Ladder[]> = {
   squat: [
@@ -35,11 +42,7 @@ const SLOTS: Record<string, Ladder[]> = {
     { start: 1, slugs: ['wall-sit', 'bodyweight-squat', 'lateral-lunge', 'cossack-squat'] },
   ],
   push: [PUSH],
-  row: [
-    { need: 'dumbbell', start: 1, slugs: ['reverse-snow-angel', 'one-arm-dumbbell-row'] },
-    { need: 'band', start: 1, slugs: ['reverse-snow-angel', 'banded-row'] },
-    { start: 1, slugs: ['reverse-snow-angel', 'towel-row'] },
-  ],
+  row: ROW,
   hinge: [
     { need: 'dumbbell', start: 0, slugs: ['glute-bridge', 'dumbbell-romanian-deadlift'] },
     { start: 0, slugs: ['glute-bridge', 'glute-bridge-march', 'single-leg-glute-bridge'] },
@@ -49,7 +52,7 @@ const SLOTS: Record<string, Ladder[]> = {
     { need: 'dumbbell', start: 1, slugs: ['bodyweight-squat', 'split-squat', 'reverse-lunge', 'bulgarian-split-squat'] },
     { start: 1, slugs: ['bodyweight-squat', 'forward-lunge', 'cossack-squat'] },
   ],
-  press: [{ need: 'dumbbell', start: 0, slugs: ['seated-dumbbell-press', 'standing-dumbbell-press'] }, PUSH],
+  press: [PRESS, PUSH],
   pull: [
     { need: 'band', start: 1, slugs: ['band-pull-apart', 'banded-lat-pulldown'] },
     { need: 'dumbbell', start: 1, slugs: ['prone-t-raise', 'dumbbell-bent-over-row'] },
@@ -61,6 +64,19 @@ const SLOTS: Record<string, Ladder[]> = {
     { start: 0, slugs: ['clamshell', 'side-lying-hip-abduction', 'fire-hydrant'] },
   ],
   coreB: [{ start: 1, slugs: ['bird-dog', 'dead-bug', 'reverse-crunch'] }],
+  // Bài phụ của các giáo án chia nhóm cơ. Không có tạ thì vài nhóm dùng chung bậc thang với nhóm chính, bài trùng tự bỏ.
+  shoulder: [PRESS, PIKE],
+  chest: [{ need: 'dumbbell', start: 0, slugs: ['dumbbell-bench-press'] }, PUSH],
+  side: [{ need: 'dumbbell', start: 0, slugs: ['lateral-raise'] }, PIKE],
+  rear: [
+    { need: 'band', start: 0, slugs: ['banded-face-pull'] },
+    { need: 'dumbbell', start: 0, slugs: ['bent-over-rear-delt-raise'] },
+    { start: 0, slugs: ['prone-y-raise'] },
+  ],
+  triceps: [{ need: 'dumbbell', start: 1, slugs: ['tricep-kickback', 'dumbbell-overhead-tricep-extension'] }, { start: 0, slugs: ['chair-dip'] }],
+  biceps: [{ need: 'dumbbell', start: 0, slugs: ['bicep-curl'] }, ...ROW.slice(1)],
+  hammer: [{ need: 'dumbbell', start: 0, slugs: ['hammer-curl'] }, ...ROW.slice(1)],
+  calf: [{ start: 0, slugs: ['calf-raise', 'single-leg-calf-raise'] }],
 };
 export const PLAN_SLUGS = [...new Set(Object.values(SLOTS).flat().flatMap((l) => l.slugs))];
 
