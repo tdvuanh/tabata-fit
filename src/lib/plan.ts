@@ -15,7 +15,10 @@ export interface StrengthLog { id: string; program?: string; day: string; starte
 
 export const REST_SEC = 90;
 export const isTimed = (slug: string) => !!getExercise(slug)?.timed;
-export const isWeighted = (slug: string) => ['Dumbbell', 'Kettlebell'].includes(getExercise(slug)?.equipment ?? '');
+export const isWeighted = (slug: string) => ['Dumbbell', 'Kettlebell', 'Barbell'].includes(getExercise(slug)?.equipment ?? '');
+export const isBarbell = (slug: string) => getExercise(slug)?.equipment === 'Barbell';
+/** Đòn phải lắp bánh đều hai bên, cặp nhỏ nhất hay có là 1,25 kg. */
+export const kgStep = (slug: string) => (isBarbell(slug) ? 2.5 : 1);
 export const nameVi = (slug: string) => GUIDE[slug]?.vi ?? getExercise(slug)?.name ?? slug;
 const unit = (slug: string) => (isTimed(slug) ? 'giây' : 'lần');
 export const sideNote = (slug: string) => (GUIDE[slug]?.side ? ' mỗi bên' : '');
@@ -106,16 +109,16 @@ export function nextItem(slot: string, p: Profile, logs: StrengthLog[], sets: nu
   const { slug } = last;
   const r = own ? rangeFrom(slug, own.target) : range(slug);
   const low = Math.min(...last.done.map((d) => d.n));
-  const kg = last.done.at(-1)!.kg;
+  const kg = last.done.at(-1)!.kg, step = kgStep(slug);
   const at = (target: number, why: string, w = kg): Item => ({ slot, slug, sets, target, kg: w, why, done: [] });
   if (low < r.fail) {
-    if (kg && kg > 1) return at(r.lo, 'Buổi trước hơi nặng, hôm nay bớt 1 kg', kg - 1);
+    if (kg && kg > step) return at(r.lo, `Buổi trước hơi nặng, hôm nay bớt ${step} kg`, kg - step);
     const down = neighbor(slot, slug, -1, p);
     return down ? fresh(slot, down, sets, 'Buổi trước hơi nặng, hôm nay lùi về bài dễ hơn') : at(r.lo, 'Làm lại mức cũ cho chắc');
   }
   if (last.skipped || last.done.length < last.sets) return at(Math.max(r.lo, last.target), 'Buổi trước chưa đủ set, làm lại mức cũ');
   if (low >= r.hi) {
-    if (isWeighted(slug)) return at(r.lo, `Buổi trước đủ ${r.hi} lần, hôm nay thêm 1 kg`, (kg ?? 0) + 1);
+    if (isWeighted(slug)) return at(r.lo, `Buổi trước đủ ${r.hi} lần, hôm nay thêm ${step} kg`, (kg ?? 0) + step);
     const up = neighbor(slot, slug, 1, p);
     if (up) return fresh(slot, up, sets, `Buổi trước đủ ${amount(slug, r.hi)}, hôm nay lên bài khó hơn`);
   }

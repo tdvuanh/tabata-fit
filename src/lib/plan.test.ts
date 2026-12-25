@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PLAN_SLUGS, activeLog, advice, currentItem, type Equip, type Item, type Profile, type StrengthLog } from './plan.ts';
+import { PLAN_SLUGS, activeLog, advice, currentItem, nextItem, type Equip, type Item, type Profile, type StrengthLog } from './plan.ts';
 import { buildWorkout } from './program.ts';
 import { getExercise } from './exercises.ts';
 import { GUIDE } from './guide.ts';
@@ -40,6 +40,8 @@ test('đủ 12 lần thì lên bài khó hơn, có tạ thì thêm 1 kg', () => 
   assert.equal(up.target, 8);
   const w = pick(db, [did([{ slug: 'goblet-squat', done: reps([12, 13], 6) }]), B], 'squat');
   assert.deepEqual([w.slug, w.kg, w.target], ['goblet-squat', 7, 8]);
+  const bar = nextItem('own', db, [did([{ slug: 'bench-press', done: reps([12, 12], 30) }])], 2, { slug: 'bench-press', target: 8 });
+  assert.equal(bar.kg, 32.5, 'tạ đòn tăng theo cặp bánh 1,25 kg');
 });
 
 test('chưa đủ thì thêm một lần, quá nặng thì lùi lại', () => {

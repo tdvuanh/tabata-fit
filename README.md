@@ -28,7 +28,7 @@ Trước bài đầu tiên có 5 phút khởi động (`src/lib/warmup.ts`, đ�
 
 ## Mô hình 3D
 
-`src/body/` là trình xem (three.js, chỉ tải khi cần), `public/body/` là lưới cơ thể. `rig.js`, `moves.js` và các file JSON chép nguyên từ trang mẫu "Mô hình cơ thể 3D", nên cập nhật động tác thì chép đè. Phần còn lại chia theo việc: `mesh` đọc lưới, `layer` và `shaders` vẽ, `motion` chạy động tác, `gear` dựng dụng cụ, `paint` tô màu cơ, `camera` lo góc nhìn, `viewer` ghép lại.
+`src/body/` là trình xem (three.js, chỉ tải khi cần), `public/body/` là lưới cơ thể. `rig.js`, `moves.js` và các file JSON chép nguyên từ trang mẫu "Mô hình cơ thể 3D", nên cập nhật động tác thì chép đè. Động tác tạ đòn nằm riêng ở `barbell.ts`, khởi động ở `warmup.ts`. Phần còn lại chia theo việc: `mesh` đọc lưới, `layer` và `shaders` vẽ, `motion` chạy động tác, `gear` dựng dụng cụ, `paint` tô màu cơ, `camera` lo góc nhìn, `viewer` ghép lại.
 
 ## Chia code
 
@@ -41,11 +41,11 @@ Lưới theo giấy phép CC BY-SA 4.0, xem `public/body/LICENSE-ASSETS.txt`. Gi
 
 ## Thư viện bài tập
 
-Trang **Bài tập** (`#/library`, trong tab Khám phá) có 184 bài tập được ở nhà, mỗi bài 3 khung hình chuyển động. Tìm theo tên tiếng Anh, tên quen gọi tiếng Việt (hít đất, leo núi…), nhóm cơ hoặc dụng cụ, lọc theo nhóm và "Không dụng cụ". Bấm vào bài để xem chi tiết và thêm vào set. Trong Tạo set có nút "Chọn từ thư viện bài tập", và màn Đang tập hiện hình động tác đang làm hoặc sắp làm.
+Trang **Bài tập** (`#/library`, trong tab Khám phá) có 213 bài, trong đó 29 bài tạ đòn, mỗi bài 3 khung hình chuyển động. Tìm theo tên tiếng Anh, tên quen gọi tiếng Việt (hít đất, leo núi…), nhóm cơ hoặc dụng cụ, lọc theo nhóm và "Không dụng cụ". Bấm vào bài để xem chi tiết và thêm vào set. Trong Tạo set có nút "Chọn từ thư viện bài tập", và màn Đang tập hiện hình động tác đang làm hoặc sắp làm.
 
 Động tác trong set vẫn là chuỗi tên như cũ, app tự khớp tên với thư viện (`findExercise` trong `src/lib/exercises.ts`), nên dữ liệu và file sao lưu cũ không phải đổi gì. Tên không khớp thì chỉ hiện chữ, không có hình.
 
-Dữ liệu và hình lấy từ [bryllim/workout-guide](https://github.com/bryllim/workout-guide), đã lọc bỏ bài dùng máy, cáp, đòn tạ, bài giãn cơ và bài tính quãng đường. SVG được nén còn khoảng 5 KB mỗi khung, tổng 3 MB, service worker cache hết nên xem được khi offline. Nhập lại hoặc đổi bộ lọc:
+Dữ liệu và hình lấy từ [bryllim/workout-guide](https://github.com/bryllim/workout-guide), đã lọc bỏ bài dùng máy, cáp, bánh tạ rời, bài giãn cơ và bài tính quãng đường. SVG được nén còn khoảng 5 KB mỗi khung, tổng 3,6 MB, service worker cache hết nên xem được khi offline. Nhập lại hoặc đổi bộ lọc:
 
 ```bash
 git clone --depth 1 https://github.com/bryllim/workout-guide /tmp/wg

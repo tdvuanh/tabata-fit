@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
+import { BARBELL_POSES } from '../body/barbell.ts';
+import { GUIDE } from './guide.ts';
 import { EXERCISES, findExercise, searchExercises, norm, frameUrl, muscleVi, equipVi } from './exercises.ts';
 
 test('mỗi bài có đủ 3 ảnh và nhãn tiếng Việt', () => {
@@ -10,6 +12,19 @@ test('mỗi bài có đủ 3 ảnh và nhãn tiếng Việt', () => {
     assert.notEqual(muscleVi(e.muscle), e.muscle, `chưa dịch cơ ${e.muscle}`);
     assert.notEqual(equipVi(e.equipment), e.equipment, `chưa dịch dụng cụ ${e.equipment}`);
   }
+});
+
+test('bài tạ đòn đủ động tác 3D và hướng dẫn, tìm "tạ đòn" không lẫn tạ đơn', () => {
+  const bars = EXERCISES.filter((e) => e.equipment === 'Barbell');
+  assert.equal(bars.length, 29);
+  for (const e of bars) {
+    assert.ok(BARBELL_POSES[e.slug], `${e.slug} thiếu động tác`);
+    assert.ok(GUIDE[e.slug], `${e.slug} thiếu hướng dẫn`);
+  }
+  assert.deepEqual(searchExercises('tạ đòn'), bars);
+  assert.ok(searchExercises('Tạ đơn').every((e) => e.equipment === 'Dumbbell'));
+  assert.ok(searchExercises('ta don').length > bars.length);
+  assert.equal(findExercise('Squat')?.slug, 'bodyweight-squat');
 });
 
 test('khớp tên động tác trong set với thư viện', () => {

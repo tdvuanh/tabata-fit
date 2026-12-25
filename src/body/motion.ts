@@ -1,8 +1,9 @@
 import { POSES, type Move } from './moves.js';
+import { BARBELL_POSES } from './barbell';
 import { WARMUP_POSES } from './warmup';
 import { between, type Pose, type Rig, type Solved } from './rig.js';
 
-const ALL: Record<string, Move | undefined> = { ...POSES, ...WARMUP_POSES };
+const ALL: Record<string, Move | undefined> = { ...POSES, ...WARMUP_POSES, ...BARBELL_POSES };
 const REST: Pose = { p: [0, 0.8603, -0.0049], l: { G: [0, 0, 0], O: 0 }, a: { U: [0, 0, 0], F: 2, t: 75, g: 0.15 } };
 
 /** Bài giữ yên tư thế thì chỉ có một mốc, không có gì để chạy. */

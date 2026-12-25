@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Stepper, ghost, primary } from '../../ui';
 import { useCountdown } from '../../hooks/useCountdown';
 import { unlockAudio } from '../../lib/audio';
-import { REST_SEC, amount, isWeighted, sideNote, type Item } from '../../lib/plan';
+import { REST_SEC, amount, isBarbell, isWeighted, kgStep, sideNote, type Item } from '../../lib/plan';
 import { nextEntry } from '../../lib/session';
 import { fmt } from '../../lib/timeline';
 
@@ -32,7 +32,7 @@ export function RepsPanel({ item, onSave }: { item: Item; onSave: (n: number, kg
       {editing && (
         <div data-tour={weighted ? 'weight' : undefined} className={weighted ? 'grid grid-cols-2 gap-2.5' : ''}>
           <Stepper label={`Số lần làm được${sideNote(item.slug)}`} value={entry.n} min={1} max={50} onChange={(n) => setEntry({ ...entry, n })} dot="var(--color-work)" />
-          {weighted && <Stepper label="Quả tạ nặng" unit="kg" value={entry.kg} max={60} onChange={(kg) => setEntry({ ...entry, kg })} dot="var(--color-ink)" />}
+          {weighted && <Stepper label={isBarbell(item.slug) ? 'Cả đòn lẫn tạ' : 'Quả tạ nặng'} unit="kg" value={entry.kg} step={kgStep(item.slug)} max={isBarbell(item.slug) ? 300 : 60} onChange={(kg) => setEntry({ ...entry, kg })} dot="var(--color-ink)" />}
         </div>
       )}
       <button data-tour="done" className={primary} onClick={() => { unlockAudio(); onSave(entry.n, entry.kg); }}>Xong {amount(item.slug, entry.n)}{sideNote(item.slug)}{weighted && entry.kg > 0 && `, ${entry.kg} kg`}</button>

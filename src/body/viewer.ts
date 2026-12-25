@@ -4,7 +4,7 @@ import { LinearSRGBColorSpace, Scene, Vector3, WebGLRenderer, WebGLRenderTarget 
 import type { Exercise } from '../lib/exercises';
 import { GROUPS, OrbitCamera } from './camera';
 import { color } from './color';
-import { Gear } from './gear';
+import { Gear, barEnds } from './gear';
 import { MeshLayer, PASS, type Pass } from './layer';
 import { buildGeometry } from './mesh';
 import { fetchMesh, type BodyModel } from './model';
@@ -147,7 +147,7 @@ export class BodyViewer {
     const points: Vector3[] = [];
     for (let i = 0; i <= 8; i++) {
       const { pose } = this.motion.sample(i / 8);
-      points.push(...Object.values(pose.bones).map((b) => b.o.clone()), pose.pt('H', new Vector3(0, 1.76, 0)), pose.grip(''), pose.grip('r'));
+      points.push(...Object.values(pose.bones).map((b) => b.o.clone()), pose.pt('H', new Vector3(0, 1.76, 0)), pose.grip(''), pose.grip('r'), ...barEnds(mv.x, pose));
     }
     this.orbit.frame(points, mv.v);
   }

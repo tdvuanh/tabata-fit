@@ -9,10 +9,14 @@ import { optimize } from 'svgo';
 const src = process.argv[2];
 if (!src) throw new Error('Thiếu đường dẫn tới repo workout-guide');
 const pkg = join(src, 'packages/workout-guide');
-const all = JSON.parse(readFileSync(join(pkg, 'manifest.json'), 'utf8'));
+const manifest = JSON.parse(readFileSync(join(pkg, 'manifest.json'), 'utf8'));
 
-// Chỉ giữ bài tập được ở nhà, hợp với Tabata: bỏ máy tập, cáp, đòn tạ, bài giãn cơ, bài tính quãng đường.
-const SKIP_EQUIP = new Set(['Machine', 'Cable', 'Barbell', 'Plate']);
+// Tên gốc trùng tên quen dùng cho bài không tạ ("Squat" trong set là squat tay không), nên bài tạ đòn mang tên riêng.
+const RENAME = { squat: 'Barbell Squat', 'hip-thrust': 'Barbell Hip Thrust', 'skull-crusher': 'Barbell Skull Crusher' };
+const all = manifest.map((e) => (RENAME[e.slug] ? { ...e, slug: `barbell-${e.slug}`, name: RENAME[e.slug] } : e));
+
+// Chỉ giữ bài tập được ở nhà: bỏ máy tập, cáp, bánh tạ rời, bài giãn cơ, bài tính quãng đường.
+const SKIP_EQUIP = new Set(['Machine', 'Cable', 'Plate']);
 const CARDIO_OK = new Set(['jump-rope', 'battle-ropes']);
 const keep = (e) => !e.isStretch && e.exerciseType !== 'distance_duration' && !SKIP_EQUIP.has(e.equipment)
   && (e.equipment !== 'Cardio' || CARDIO_OK.has(e.slug));

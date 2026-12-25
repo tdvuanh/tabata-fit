@@ -14,7 +14,7 @@ export function ExerciseBrowser({ onPick, picked }: { onPick: (e: Exercise) => v
   return (
     <>
       <label className="sr-only" htmlFor="ex-search">Tìm bài tập</label>
-      <input id="ex-search" type="search" className={field + ' shrink-0'} value={q} placeholder="Tìm: squat, hít đất, mông, tạ đơn…" onChange={(e) => setQ(e.target.value)} />
+      <input id="ex-search" type="search" className={field + ' shrink-0'} value={q} placeholder="Tìm: squat, hít đất, mông, tạ đòn…" onChange={(e) => setQ(e.target.value)} />
       <div className="-mx-5 flex shrink-0 gap-2 overflow-x-auto px-5 pb-1">
         <button aria-pressed={noEquip} className={chip(noEquip)} onClick={() => setNoEquip(!noEquip)}>Không dụng cụ</button>
         <span className="w-px shrink-0 bg-line" />

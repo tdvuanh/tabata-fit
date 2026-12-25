@@ -23,7 +23,7 @@ export const MUSCLE: Record<string, string> = {
 };
 
 export const EQUIPMENT: Record<string, string> = {
-  Bodyweight: 'Không dụng cụ', Dumbbell: 'Tạ đơn', 'Resistance Band': 'Dây kháng lực', 'Pull-up Bar': 'Xà đơn', Towel: 'Khăn',
+  Bodyweight: 'Không dụng cụ', Dumbbell: 'Tạ đơn', Barbell: 'Tạ đòn', 'Resistance Band': 'Dây kháng lực', 'Pull-up Bar': 'Xà đơn', Towel: 'Khăn',
   Wall: 'Tường', Cardio: 'Dây / thừng', Kettlebell: 'Tạ ấm', Box: 'Bục', Chair: 'Ghế', Bench: 'Ghế dài', Doorway: 'Khung cửa',
   'Stability Ball': 'Bóng tập',
 };
@@ -55,14 +55,16 @@ export function findExercise(move: string): Exercise | undefined {
 }
 
 export function searchExercises(q: string, f: { group?: Group; noEquip?: boolean } = {}): Exercise[] {
-  const words = norm(q).split(' ').filter(Boolean);
+  // Từ gõ có dấu thì so cả dấu, không thì "tạ đòn" ra luôn tạ đơn.
+  const words = q.normalize('NFC').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   const alias = ALIAS[norm(q)];
   return EXERCISES.filter((e) => {
     if (f.group && e.group !== f.group) return false;
     if (f.noEquip && e.equipment !== 'Bodyweight') return false;
     if (!words.length || e.slug === alias) return true;
-    const hay = norm([e.name, GUIDE[e.slug]?.vi ?? '', muscleVi(e.muscle), ...e.secondary.map(muscleVi), equipVi(e.equipment), e.muscle, e.equipment].join(' '));
-    return words.every((w) => hay.includes(w));
+    const text = [e.name, GUIDE[e.slug]?.vi ?? '', muscleVi(e.muscle), ...e.secondary.map(muscleVi), equipVi(e.equipment), e.muscle, e.equipment].join(' ').toLowerCase();
+    const plain = norm(text);
+    return words.every((w) => (norm(w) === w ? plain : text).includes(w));
   });
 }
 
