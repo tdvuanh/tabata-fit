@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { actions, useData, type Settings } from '../lib/store';
 
 export type TourStep = { target: string; text: string };
-const TOURS = ['tourHome', 'tourSession', 'tourSend', 'setsTourDone'] as const satisfies (keyof Settings)[];
+const TOURS = ['tourPlan', 'tourHome', 'tourSession', 'tourSend', 'setsTourDone'] as const satisfies (keyof Settings)[];
 type TourName = (typeof TOURS)[number];
 
 const mark = (names: readonly TourName[], seen: boolean) => actions.setSettings(Object.fromEntries(names.map((n) => [n, seen])));
@@ -18,11 +18,13 @@ export function Tour({ name, steps }: { name: TourName; steps: TourStep[] }) {
 const find = (s: TourStep) => document.querySelector(`[data-tour="${s.target}"]`);
 
 /* ---------- dims the screen, rings [data-tour=target], tooltip beside it ---------- */
-function TourSteps({ steps: all, onDone }: { steps: TourStep[]; onDone: () => void }) {
+function TourSteps({ steps: all, onDone: finish }: { steps: TourStep[]; onDone: () => void }) {
   const [steps, setSteps] = useState<TourStep[]>([]);
   const [i, setI] = useState(0);
   const [r, setR] = useState<DOMRect | null>(null);
   const nextBtn = useRef<HTMLButtonElement>(null);
+  // màn dài đã cuộn xuống theo các bước, xong thì về lại chỗ đầu
+  const onDone = () => { if (steps[0]) find(steps[0])?.scrollIntoView({ block: 'center' }); finish(); };
   const last = i === steps.length - 1;
   const next = () => (last ? onDone() : setI(i + 1));
   // chỉ giữ những bước có phần tử trên màn, để số thứ tự không nhảy
@@ -45,6 +47,7 @@ function TourSteps({ steps: all, onDone }: { steps: TourStep[]; onDone: () => vo
   if (!r) return null;
   const pad = 6;
   const below = r.bottom + 200 < innerHeight;
+  const above = r.top > 200;
   // keep the ring on screen for targets touching the edge (nav bar)
   const top = Math.max(2, r.top - pad), left = Math.max(2, r.left - pad);
   const ring = { top, left, width: Math.min(innerWidth - 2, r.right + pad) - left, height: Math.min(innerHeight - 2, r.bottom + pad) - top };
@@ -53,7 +56,7 @@ function TourSteps({ steps: all, onDone }: { steps: TourStep[]; onDone: () => vo
       <div className="pointer-events-none absolute rounded-2xl shadow-[0_0_0_9999px_rgba(0,0,0,0.72)] ring-2 ring-work transition-all duration-200"
         style={ring} />
       <div className="absolute inset-x-4 mx-auto max-w-sm rounded-2xl border border-line bg-surface p-4 shadow-lg"
-        style={below ? { top: r.bottom + pad + 12 } : { bottom: innerHeight - r.top + pad + 12 }}>
+        style={below ? { top: r.bottom + pad + 12 } : !above ? { bottom: 12 } : { bottom: innerHeight - r.top + pad + 12 }}>
         {steps.length > 1 && <p className="text-xs font-semibold text-ink-3">{i + 1}/{steps.length}</p>}
         <p aria-live="polite" className="mt-1 text-[15px] leading-relaxed">{steps[i].text}</p>
         <div className="mt-3 flex items-center justify-end gap-2">

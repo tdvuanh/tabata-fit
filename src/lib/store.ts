@@ -33,6 +33,7 @@ export interface Settings {
   remindBeforeMin: number;
   introDone: boolean;
   /** Hướng dẫn nào đã xem rồi, mỗi màn một cái, xem components/Tour.tsx. */
+  tourPlan: boolean;
   tourHome: boolean;
   tourSession: boolean;
   tourSend: boolean;
@@ -71,7 +72,7 @@ const seed = (): Data => ({
   logs: [],
   strength: [],
   programs: [],
-  settings: { beep: true, voice: true, voiceLang: 'vi-VN', volume: 0.8, vibrate: true, wakeLock: true, defaultPrepSec: 10, remindBeforeMin: 15, introDone: false, tourHome: false, tourSession: false, tourSend: false, setsTourDone: false },
+  settings: { beep: true, voice: true, voiceLang: 'vi-VN', volume: 0.8, vibrate: true, wakeLock: true, defaultPrepSec: 10, remindBeforeMin: 15, introDone: false, tourPlan: false, tourHome: false, tourSession: false, tourSend: false, setsTourDone: false },
 });
 
 function load(): Data {
