@@ -47,7 +47,8 @@ export interface Data {
 
 const KEY = 'tabata:v1';
 const now = () => new Date().toISOString();
-export const uid = () => crypto.randomUUID();
+/** randomUUID chỉ có trên HTTPS và localhost; mở bằng http://IP (dev --host, Tailscale) thì tự ghép. */
+export const uid = () => crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 
 const base = { builtIn: true, updatedAt: '' };
 const seed = (): Data => ({
