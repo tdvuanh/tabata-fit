@@ -1,0 +1,20 @@
+body.json, skin.json and mesh.json are licensed under the Creative Commons
+Attribution-ShareAlike 4.0 International license (CC BY-SA 4.0).
+
+Sources
+- Z-Anatomy, The libre 3D atlas of anatomy (CC BY-SA 4.0), https://github.com/Z-Anatomy
+  mostly based on BodyParts3D, (c) The Database Center for Life Science (CC BY 4.0)
+- Fascia layer from the Z-Anatomy copy in https://github.com/nqwrc/3d-anatomy
+  (its inner ear and kidney parts, which are non-commercial, are not used)
+- Face built from the MakeHuman base mesh and targets (CC0),
+  https://github.com/makehumancommunity/makehuman
+
+Changes: only bones, cartilage, muscles and main tendons are kept; meshes are
+simplified; muscles are merged into one skin with a new face; a patellar tendon,
+a skeleton rig and skinning weights are added.
+
+You may share and adapt these files for any purpose, including commercially,
+provided that you give appropriate credit, link to the license, indicate
+changes, and distribute adaptations under the same license.
+
+License text: https://creativecommons.org/licenses/by-sa/4.0/legalcode

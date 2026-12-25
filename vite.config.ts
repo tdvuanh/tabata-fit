@@ -15,7 +15,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'prompt',
-      workbox: { globPatterns: ['**/*.{js,css,html,woff2,png,svg}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2,png,svg}', 'body/*.json'] },
       manifest: {
         name: 'Tabata',
         short_name: 'Tabata',

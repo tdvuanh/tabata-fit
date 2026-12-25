@@ -1,6 +1,6 @@
-# Tabata PWA (MVP)
+# Tabata Fit
 
-Tạo set Tabata, hẹn lịch tập (xuất .ics vào lịch điện thoại), bộ đếm có bíp và giọng đọc. Chạy offline, dữ liệu lưu trên máy.
+App tập kháng lực tại nhà cho người mới: tự lên buổi tập, mô hình 3D làm mẫu, ghi số lần và số kg, buổi sau tự chỉnh độ khó. Vẫn có bộ đếm giờ Tabata. Chạy offline, dữ liệu lưu trên máy.
 
 Thiết kế: canvas "Tabata PWA" trang MVP. Tài liệu bàn giao: "Tabata PWA · Tài liệu bàn giao MVP".
 
@@ -15,6 +15,25 @@ npm run preview  # xem bản build, có service worker
 ```
 
 PWA cần HTTPS (localhost thì không cần). Muốn thử trên điện thoại khi dev: `npm run dev -- --host` rồi mở bằng IP máy tính, nhưng service worker và wake lock chỉ chạy đầy đủ trên HTTPS.
+
+## Buổi tập kháng lực
+
+`src/lib/plan.ts` lên hai buổi toàn thân A, B xen kẽ theo dụng cụ người tập chọn ở `#/plan`. Mỗi nhóm động tác là một bậc thang từ dễ tới khó (`SLOTS`). Làm đủ 12 lần ở mọi set thì buổi sau thêm 1 kg hoặc lên bài khó hơn, dưới 6 lần thì lùi lại. Bốn buổi đầu 2 set, sau đó 3 set, nghỉ 90 giây. Mức 8-12 lần, 2-3 buổi/tuần theo [ACSM 2009](https://pubmed.ncbi.nlm.nih.gov/19204579/).
+
+Tên và cách làm tiếng Việt của các bài này ở `src/lib/guide.ts`. Kết quả ghi vào `strength` trong localStorage sau mỗi set, nên thoát giữa chừng không mất.
+
+## Mô hình 3D
+
+`src/body/` là trình xem (three.js, chỉ tải khi cần), `public/body/` là lưới cơ thể. `rig.js`, `moves.js` và các file JSON chép nguyên từ trang mẫu "Mô hình cơ thể 3D", nên cập nhật động tác thì chép đè. Phần còn lại chia theo việc: `mesh` đọc lưới, `layer` và `shaders` vẽ, `motion` chạy động tác, `gear` dựng dụng cụ, `paint` tô màu cơ, `camera` lo góc nhìn, `viewer` ghép lại.
+
+## Chia code
+
+- `src/lib/`: tính toán và lưu trữ, không dính giao diện, có test.
+- `src/hooks/`: đếm ngược, giữ màn hình sáng, tải mô hình 3D.
+- `src/components/`: phần dùng ở nhiều màn.
+- `src/screens/`: mỗi màn một file, màn tập kháng lực ở `workout/`. Màn này không import từ màn khác.
+
+Lưới theo giấy phép CC BY-SA 4.0, xem `public/body/LICENSE-ASSETS.txt`. Giữ phần ghi nguồn (`BodyCredit`) ở tab Cơ thể và trang chi tiết bài tập.
 
 ## Thư viện bài tập
 
@@ -33,4 +52,4 @@ Hình minh hoạ theo giấy phép CC BY-SA 4.0 (Bryl Lim, dựa trên Everkinet
 
 ## Còn để sau
 
-Video bài tập, hướng dẫn kỹ thuật tiếng Việt cho từng bài, màn tiến độ, màn hoàn thành có thang cảm nhận, thông báo đẩy.
+Video bài tập, hướng dẫn tiếng Việt cho các bài ngoài buổi tập tự lên, liên hệ chuyên gia, màn hoàn thành có thang cảm nhận, thông báo đẩy.

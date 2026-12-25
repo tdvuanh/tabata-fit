@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { actions, useData } from '../lib/store';
 import { GROUPS, totalSec, fmt, type Group } from '../lib/timeline';
-import { Icon, Play, Screen, Tour } from '../ui';
+import { Icon, Play, Screen } from '../ui';
+import { Tour } from '../components/Tour';
 
 const TOUR = [
   { target: 'filter', text: 'Lọc set theo nhóm cơ: toàn thân, bụng, chân... để tìm nhanh bài muốn tập.' },
@@ -25,7 +26,7 @@ export function Sets() {
   return (
     <Screen nav="sets">
       <div className="flex items-center justify-between">
-        <h1 className="text-[26px] font-bold">Set của tôi</h1>
+        <h1 className="text-[26px] font-bold">Tabata</h1>
         <a href="#/edit" data-tour="add" aria-label="Tạo set mới" className="flex size-11 items-center justify-center rounded-full bg-work text-bg"><Icon name="plus" /></a>
       </div>
       <div data-tour="filter" className="flex flex-wrap gap-2">

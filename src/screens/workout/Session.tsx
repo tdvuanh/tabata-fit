@@ -1,0 +1,96 @@
+import { useState } from 'react';
+import { ExerciseModel } from '../../components/body/ExerciseModel';
+import { useWakeLock } from '../../hooks/useWakeLock';
+import { say } from '../../lib/audio';
+import { getExercise } from '../../lib/exercises';
+import { GUIDE } from '../../lib/guide';
+import { amount, currentItem, isTimed, nameVi, neighbor, setsDone, sideNote, type Item, type Profile, type StrengthLog } from '../../lib/plan';
+import { addSet, closeSession, isOver, skipExercise, swapExercise } from '../../lib/session';
+import { actions, getData } from '../../lib/store';
+import { Footer, Icon, ghost, go } from '../../ui';
+import { HoldPanel, RepsPanel, RestPanel } from './panels';
+
+/** Màn đang tập: nối các bước của buổi (lib/session) với phần lưu, tiếng nói và giao diện. */
+export function Session({ log, profile, onDone }: { log: StrengthLog; profile: Profile; onDone: () => void }) {
+  const [resting, setResting] = useState(false);
+  useWakeLock(getData().settings.wakeLock);
+  const index = currentItem(log);
+  const item = log.items.at(index);
+  if (index < 0 || !item) return null;
+
+  const update = (next: StrengthLog, rest: boolean) => {
+    const over = isOver(next);
+    // chưa làm set nào thì vẫn đóng buổi lại, nhưng không tính là một buổi tập
+    actions.saveStrength(over ? closeSession(next) : next);
+    setResting(rest);
+    if (over) {
+      say('Xong buổi tập');
+      onDone();
+    } else if (rest) say('Nghỉ');
+  };
+  const save = (n: number, kg?: number) => update(addSet(log, n, kg), true);
+  const exit = () => {
+    if (confirm('Thoát buổi tập? Các set đã xong vẫn được lưu, bạn có thể vào tập tiếp trong 3 tiếng.')) go('#/');
+  };
+
+  const Entry = isTimed(item.slug) ? HoldPanel : RepsPanel;
+  return (
+    <div className="mx-auto flex h-full max-w-md flex-col">
+      <main className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 pt-[calc(env(safe-area-inset-top)+16px)] pb-5">
+        <div className="flex items-center justify-between">
+          <button aria-label="Thoát buổi tập" onClick={exit} className="flex size-11 items-center justify-center rounded-full bg-surface"><Icon name="close" /></button>
+          <p className="text-sm font-semibold">Bài {index + 1}/{log.items.length} · Set {item.done.length + 1}/{item.sets}</p>
+          <button className="h-11 min-w-11 text-sm font-semibold text-ink-3" onClick={() => update(skipExercise(log), false)}>Bỏ bài</button>
+        </div>
+        <SessionProgress log={log} index={index} />
+        <ExerciseModel exercise={getExercise(item.slug)!} className="h-[38vh] shrink-0" />
+        <Instructions item={item} />
+        {!item.done.length && <SwapButtons item={item} profile={profile} onSwap={(slug) => update(swapExercise(log, slug), resting)} />}
+      </main>
+      <Footer className="flex flex-col gap-3">
+        {resting
+          ? <RestPanel onDone={() => { setResting(false); say(`Tập, ${nameVi(item.slug)}`); }} onSkip={() => setResting(false)} />
+          : <Entry key={`${index} ${item.slug}`} item={item} onSave={save} />}
+      </Footer>
+    </div>
+  );
+}
+
+function SessionProgress({ log, index }: { log: StrengthLog; index: number }) {
+  return (
+    <div className="flex shrink-0 gap-1" role="img" aria-label={`Đã xong ${setsDone(log)} set`}>
+      {log.items.map((x, i) => (
+        <span key={x.slot} className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
+          <span className="block h-full bg-work" style={{ width: `${i < index ? 100 : (x.done.length / x.sets) * 100}%` }} />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function Instructions({ item }: { item: Item }) {
+  return (
+    <>
+      <div>
+        <h1 className="text-[24px] leading-tight font-bold">{nameVi(item.slug)}</h1>
+        <p className="text-[15px] text-ink-2">Mục tiêu {amount(item.slug, item.target)}{sideNote(item.slug)}{item.kg ? `, ${item.kg} kg` : ''}</p>
+        {item.why && <p className="text-xs text-ink-3">{item.why}</p>}
+      </div>
+      <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm leading-relaxed text-ink-2">
+        {GUIDE[item.slug]?.how.map((h) => <li key={h}>{h}</li>)}
+      </ol>
+    </>
+  );
+}
+
+/** Đổi sang bài cùng nhóm dễ hơn hoặc khó hơn, chỉ khi chưa làm set nào. */
+function SwapButtons({ item, profile, onSwap }: { item: Item; profile: Profile; onSwap: (slug: string) => void }) {
+  const easier = neighbor(item.slot, item.slug, -1, profile), harder = neighbor(item.slot, item.slug, 1, profile);
+  if (!easier && !harder) return null;
+  return (
+    <div className="flex gap-2">
+      {easier && <button className={ghost + ' h-auto min-h-11 flex-1 py-2'} onClick={() => onSwap(easier)}>Dễ hơn: {nameVi(easier)}</button>}
+      {harder && <button className={ghost + ' h-auto min-h-11 flex-1 py-2'} onClick={() => onSwap(harder)}>Khó hơn: {nameVi(harder)}</button>}
+    </div>
+  );
+}

@@ -1,0 +1,59 @@
+import { useState } from 'react';
+import { Stepper, ghost, primary } from '../../ui';
+import { useCountdown } from '../../hooks/useCountdown';
+import { unlockAudio } from '../../lib/audio';
+import { REST_SEC, isWeighted, sideNote, type Item } from '../../lib/plan';
+import { nextEntry } from '../../lib/session';
+import { fmt } from '../../lib/timeline';
+
+// Phần dưới màn tập: mỗi lúc chỉ một bảng hiện ra. Bảng tự giữ số đang nhập, chỉ báo ra ngoài khi xong.
+
+export function RestPanel({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
+  const { left, extend } = useCountdown(REST_SEC, onDone);
+  return (
+    <>
+      <div className="flex items-center justify-between">
+        <span className="text-sm text-rest-ink">Nghỉ, lấy lại hơi</span>
+        <span className="font-num text-[44px] leading-none font-extrabold text-rest tabular-nums" role="timer">{fmt(left)}</span>
+        <button className={ghost} onClick={() => extend(15)}>+15s</button>
+      </div>
+      <button className="flex h-13 items-center justify-center rounded-full bg-rest px-5 font-bold text-bg" onClick={onSkip}>Tập luôn</button>
+    </>
+  );
+}
+
+/** Bài tính theo số lần, có tạ thì nhập thêm mức tạ. */
+export function RepsPanel({ item, onSave }: { item: Item; onSave: (n: number, kg: number) => void }) {
+  const [entry, setEntry] = useState(() => nextEntry(item));
+  const weighted = isWeighted(item.slug);
+  return (
+    <>
+      <div className={weighted ? 'grid grid-cols-2 gap-2.5' : ''}>
+        <Stepper label={`Số lần làm được${sideNote(item.slug)}`} value={entry.n} min={1} max={50} onChange={(n) => setEntry({ ...entry, n })} dot="var(--color-work)" />
+        {weighted && <Stepper label="Quả tạ nặng" unit="kg" value={entry.kg} max={60} onChange={(kg) => setEntry({ ...entry, kg })} dot="var(--color-ink)" />}
+      </div>
+      <button className={primary} onClick={() => { unlockAudio(); onSave(entry.n, entry.kg); }}>Xong set {item.done.length + 1}</button>
+    </>
+  );
+}
+
+/** Bài giữ tư thế, tính theo giây. */
+export function HoldPanel({ item, onSave }: { item: Item; onSave: (sec: number) => void }) {
+  const [holding, setHolding] = useState(false);
+  const stop = (sec: number) => {
+    setHolding(false);
+    if (sec > 0) onSave(sec);
+  };
+  if (holding) return <HoldTimer seconds={item.target} onStop={stop} />;
+  return <button className={primary} onClick={() => { unlockAudio(); setHolding(true); }}>Bắt đầu giữ {item.target} giây</button>;
+}
+
+function HoldTimer({ seconds, onStop }: { seconds: number; onStop: (sec: number) => void }) {
+  const { left } = useCountdown(seconds, () => onStop(seconds));
+  return (
+    <>
+      <p className="text-center font-num text-[56px] leading-none font-extrabold text-work tabular-nums" role="timer">{left}</p>
+      <button className={ghost + ' h-13'} onClick={() => onStop(seconds - left)}>Dừng ở đây</button>
+    </>
+  );
+}

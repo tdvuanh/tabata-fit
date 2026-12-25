@@ -1,5 +1,6 @@
 import list from './exercises.json' with { type: 'json' };
 import type { Group } from './timeline.ts';
+import { GUIDE } from './guide.ts';
 
 /** Bài tập trong thư viện, nhập từ bryllim/workout-guide bằng scripts/import-exercises.mjs. */
 export interface Exercise {
@@ -60,7 +61,7 @@ export function searchExercises(q: string, f: { group?: Group; noEquip?: boolean
     if (f.group && e.group !== f.group) return false;
     if (f.noEquip && e.equipment !== 'Bodyweight') return false;
     if (!words.length || e.slug === alias) return true;
-    const hay = norm([e.name, muscleVi(e.muscle), ...e.secondary.map(muscleVi), equipVi(e.equipment), e.muscle, e.equipment].join(' '));
+    const hay = norm([e.name, GUIDE[e.slug]?.vi ?? '', muscleVi(e.muscle), ...e.secondary.map(muscleVi), equipVi(e.equipment), e.muscle, e.equipment].join(' '));
     return words.every((w) => hay.includes(w));
   });
 }

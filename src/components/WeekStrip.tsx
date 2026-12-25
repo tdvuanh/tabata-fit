@@ -1,5 +1,6 @@
 import type { Data, Schedule } from '../lib/store';
 import { isoDow } from '../lib/ics';
+import { setsDone } from '../lib/plan';
 import { DOW } from '../ui';
 
 export const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -19,7 +20,7 @@ function week(today = new Date()) {
 
 export function WeekStrip({ data, dates = false }: { data: Data; dates?: boolean }) {
   const today = ymd(new Date());
-  const doneDays = new Set(data.logs.map((l) => ymd(new Date(l.startedAt))));
+  const doneDays = new Set([...data.logs, ...data.strength.filter((l) => setsDone(l) > 0)].map((l) => ymd(new Date(l.startedAt))));
   return (
     <div className="grid grid-cols-7 gap-1.5">
       {week().map((d, i) => {
