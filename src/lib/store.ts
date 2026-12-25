@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import { GROUPS, type WorkoutSet } from './timeline.ts';
 import type { Profile, StrengthLog } from './plan.ts';
+import type { Program } from './program.ts';
+import { getExercise } from './exercises.ts';
 
 export interface Schedule {
   id: string;
@@ -43,6 +45,8 @@ export interface Data {
   /** Hai trường dưới có từ bản tập kháng lực; dữ liệu và file sao lưu cũ không có. */
   profile?: Profile;
   strength: StrengthLog[];
+  /** Giáo án tự soạn; giáo án có sẵn nằm trong lib/program.ts. */
+  programs: Program[];
 }
 
 const KEY = 'tabata:v1';
@@ -62,6 +66,7 @@ const seed = (): Data => ({
   schedules: [],
   logs: [],
   strength: [],
+  programs: [],
   settings: { beep: true, voice: true, voiceLang: 'vi-VN', volume: 0.8, vibrate: true, wakeLock: true, defaultPrepSec: 10, remindBeforeMin: 15, tourDone: false, setsTourDone: false },
 });
 
@@ -71,7 +76,7 @@ function load(): Data {
     raw = localStorage.getItem(KEY);
     if (raw) {
       const d = JSON.parse(raw);
-      if (isData(d)) return { ...d, strength: d.strength ?? [], settings: mergeSettings(d.settings) };
+      if (isData(d)) return { ...d, strength: d.strength ?? [], programs: d.programs ?? [], settings: mergeSettings(d.settings) };
     }
   } catch {
     /* fall through to seed */
@@ -151,6 +156,12 @@ export const actions = {
   saveStrength(l: StrengthLog) {
     commit({ ...data, strength: [...data.strength.filter((x) => x.id !== l.id), l].slice(-500) });
   },
+  saveProgram(g: Program) {
+    commit({ ...data, programs: data.programs.some((x) => x.id === g.id) ? data.programs.map((x) => (x.id === g.id ? g : x)) : [...data.programs, g] });
+  },
+  deleteProgram(id: string) {
+    commit({ ...data, programs: data.programs.filter((x) => x.id !== id) });
+  },
   setSettings(p: Partial<Settings>) {
     commit({ ...data, settings: { ...data.settings, ...p } });
   },
@@ -167,7 +178,7 @@ export const actions = {
       throw new Error('File không phải JSON.');
     }
     if (!isData(d)) throw new Error('File không phải bản sao lưu Tabata hợp lệ.');
-    commit({ ...d, strength: d.strength ?? [], settings: mergeSettings(d.settings) });
+    commit({ ...d, strength: d.strength ?? [], programs: d.programs ?? [], settings: mergeSettings(d.settings) });
   },
 };
 
@@ -184,18 +195,26 @@ function isSchedule(s: any): s is Schedule {
     && /^\d{2}:\d{2}$/.test(s.time) && num(s.remindBeforeMin) && Array.isArray(s.repeatDays) && s.repeatDays.every((n: unknown) => typeof n === 'number' && n >= 1 && n <= 7);
 }
 function isProfile(p: any): p is Profile {
-  return p && Array.isArray(p.equip) && p.equip.every((e: unknown) => e === 'band' || e === 'dumbbell') && num(p.days);
+  return p && Array.isArray(p.equip) && p.equip.every((e: unknown) => e === 'band' || e === 'dumbbell') && num(p.days) && p.days >= 1 && (p.program === undefined || typeof p.program === 'string');
 }
 function isStrength(l: any): l is StrengthLog {
   const kg = (v: unknown) => v === undefined || num(v);
-  return l && typeof l.id === 'string' && (l.day === 'A' || l.day === 'B') && !Number.isNaN(Date.parse(l.startedAt)) && Array.isArray(l.items)
+  return l && typeof l.id === 'string' && typeof l.day === 'string' && /^[A-Z]$/.test(l.day) && (l.program === undefined || typeof l.program === 'string') && !Number.isNaN(Date.parse(l.startedAt)) && Array.isArray(l.items)
     && l.items.every((i: any) => i && typeof i.slot === 'string' && typeof i.slug === 'string' && num(i.sets) && num(i.target) && kg(i.kg)
       && Array.isArray(i.done) && i.done.every((d: any) => d && num(d.n) && kg(d.kg)));
+}
+function isProgram(g: any): g is Program {
+  const atLeast1 = (v: unknown) => num(v) && (v as number) >= 1;
+  return g && ['id', 'name', 'note'].every((k) => typeof g[k] === 'string') && atLeast1(g.weeks) && atLeast1(g.perWeek)
+    && Array.isArray(g.days) && g.days.length > 0
+    && g.days.every((d: any) => d && typeof d.title === 'string' && Array.isArray(d.moves) && d.moves.length > 0
+      && d.moves.every((m: any) => m && getExercise(m.slug) && atLeast1(m.sets) && atLeast1(m.target)));
 }
 function isData(d: any): d is Data {
   return d && d.version === 1 && Array.isArray(d.sets) && d.sets.every(isSet) && Array.isArray(d.schedules) && d.schedules.every(isSchedule)
     && Array.isArray(d.logs) && typeof d.settings === 'object' && d.settings !== null
-    && (d.profile === undefined || isProfile(d.profile)) && (d.strength === undefined || (Array.isArray(d.strength) && d.strength.every(isStrength)));
+    && (d.profile === undefined || isProfile(d.profile)) && (d.strength === undefined || (Array.isArray(d.strength) && d.strength.every(isStrength)))
+    && (d.programs === undefined || (Array.isArray(d.programs) && d.programs.every(isProgram)));
 }
 
 /** Unsaved builder form used by "Chạy thử" (route #/run/draft), keyed by the builder route so going back restores it. */

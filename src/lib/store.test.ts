@@ -41,3 +41,20 @@ test('dữ liệu cũ chưa có buổi kháng lực vẫn mở được, buổi 
   assert.equal(getData().strength.length, 1);
   assert.throws(() => actions.importBackup(JSON.stringify({ ...getData(), strength: [{ ...log, items: [{}] }] })), /không phải bản sao lưu/);
 });
+
+test('giáo án tự soạn lưu, sửa, xoá được và đi theo bản sao lưu, giáo án hỏng thì từ chối', async () => {
+  const { actions, getData } = await import('./store.ts?g');
+  const { programs, ...old } = getData();
+  assert.deepEqual(programs, []);
+  actions.importBackup(JSON.stringify(old)); // bản sao lưu từ trước khi có giáo án
+  const g = { id: 'g', name: 'Chân', note: '', weeks: 6, perWeek: 2, days: [{ title: '', moves: [{ slug: 'goblet-squat', sets: 3, target: 10 }] }] };
+  actions.saveProgram(g);
+  actions.saveProgram({ ...g, name: 'Mông' });
+  actions.importBackup(JSON.stringify(getData()));
+  assert.deepEqual(getData().programs.map((x) => x.name), ['Mông']);
+  for (const bad of [{ days: [] }, { perWeek: 0 }, { days: [{ title: '', moves: [{ slug: 'khong-co', sets: 3, target: 10 }] }] }]) {
+    assert.throws(() => actions.importBackup(JSON.stringify({ ...getData(), programs: [{ ...g, ...bad }] })), /không phải bản sao lưu/);
+  }
+  actions.deleteProgram('g');
+  assert.deepEqual(getData().programs, []);
+});

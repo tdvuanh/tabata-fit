@@ -57,7 +57,6 @@ function builder(group: Group) {
 }
 type Build = ReturnType<typeof builder>;
 // tham số đến từ moves.js, mỗi loại dụng cụ một kiểu
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Maker = (b: Build, ...args: any[]) => Update | void;
 
 /** Thêm dụng cụ mới: thêm một mục ở đây rồi gọi tên nó trong moves.js. */

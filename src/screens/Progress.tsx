@@ -1,5 +1,6 @@
 import { useData } from '../lib/store';
 import { amount, nameVi, setsDone, type SetDone } from '../lib/plan';
+import { BUILT_IN, findProgram } from '../lib/program';
 import { Screen, TopBar } from '../ui';
 import { LogItems } from '../components/LogItems';
 
@@ -10,7 +11,8 @@ const show = (slug: string, d: SetDone) => `${amount(slug, d.n)}${d.kg ? ` × ${
 
 /* ---------- #/progress ---------- */
 export function Progress() {
-  const logs = useData().strength.filter((l) => setsDone(l) > 0);
+  const { strength, programs } = useData();
+  const logs = strength.filter((l) => setsDone(l) > 0);
   const byEx = new Map<string, SetDone[]>();
   for (const it of logs.flatMap((l) => l.items)) if (it.done.length) byEx.set(it.slug, [...(byEx.get(it.slug) ?? []), best(it.done)]);
   const grown = [...byEx].filter(([, d]) => d.length > 1);
@@ -37,7 +39,7 @@ export function Progress() {
           <h2 className="font-bold">{logs.length} buổi đã tập</h2>
           {logs.slice(-30).reverse().map((l) => (
             <div key={l.id} className="flex flex-col gap-1.5">
-              <p className="text-[13px] text-ink-3">{day(l.startedAt)} · Buổi {l.day} · {setsDone(l)} set</p>
+              <p className="text-[13px] text-ink-3">{day(l.startedAt)} · {findProgram(l.program ?? BUILT_IN[0].id, programs)?.name ?? 'Giáo án đã xoá'}, buổi {l.day} · {setsDone(l)} set</p>
               <LogItems log={l} />
             </div>
           ))}

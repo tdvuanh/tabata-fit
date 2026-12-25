@@ -1,20 +1,21 @@
 import { ExerciseArt } from '../../components/ExerciseArt';
 import { unlockAudio } from '../../lib/audio';
-import { buildWorkout, itemLine, minutes, nameVi, type Item, type Profile, type StrengthLog } from '../../lib/plan';
+import { itemLine, minutes, nameVi, type Item, type Profile, type StrengthLog } from '../../lib/plan';
+import { buildWorkout, type Program } from '../../lib/program';
 import { actions, uid } from '../../lib/store';
 import { Footer, Screen, TopBar, primary } from '../../ui';
 
 /** Buổi hôm nay có những bài nào, vì sao; bấm bắt đầu thì tạo buổi mới. */
-export function Preview({ profile, logs }: { profile: Profile; logs: StrengthLog[] }) {
-  const { day, items } = buildWorkout(profile, logs);
+export function Preview({ program, profile, logs }: { program: Program; profile: Profile; logs: StrengthLog[] }) {
+  const { day, title, items } = buildWorkout(profile, logs, program);
   const start = () => {
     unlockAudio();
-    actions.saveStrength({ id: uid(), day, startedAt: new Date().toISOString(), items });
+    actions.saveStrength({ id: uid(), program: program.id, day, startedAt: new Date().toISOString(), items });
   };
   return (
     <Screen footer={<Footer><button className={primary + ' w-full'} onClick={start}>Bắt đầu tập</button></Footer>}>
-      <TopBar title={`Buổi ${day}`} back="#/" />
-      <p className="text-sm leading-relaxed text-ink-2">Toàn thân, chừng {minutes(items)} phút. Khởi động 5 phút trước: đi bộ tại chỗ, xoay vai, xoay hông, squat không tạ vài cái.</p>
+      <TopBar title={title ? `Buổi ${day}, ${title}` : `Buổi ${day}`} back="#/" />
+      <p className="text-sm leading-relaxed text-ink-2">Chừng {minutes(items)} phút. Khởi động 5 phút trước: đi bộ tại chỗ, xoay vai, xoay hông, squat không tạ vài cái.</p>
       <ul className="flex flex-col gap-2">{items.map((it) => <PreviewItem key={it.slot} item={it} />)}</ul>
     </Screen>
   );

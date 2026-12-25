@@ -9,6 +9,9 @@ import { ExerciseDetail, Library } from './screens/Library';
 // Tạm ẩn hẹn giờ tập: Schedule.tsx + lib/ics.ts vẫn giữ, gắn lại route ở đây để bật.
 import { SettingsPage } from './screens/Settings';
 import { BodyPage } from './screens/BodyPage';
+import { ProgramList } from './screens/program/ProgramList';
+import { ProgramDetail } from './screens/program/ProgramDetail';
+import { ProgramEditor } from './screens/program/ProgramEditor';
 import { PlanPage } from './screens/PlanPage';
 import { Workout } from './screens/workout/Workout';
 import { Progress } from './screens/Progress';
@@ -41,6 +44,8 @@ export function App() {
     : page === 'sets' ? <Sets />
     : page === 'library' ? (id ? <ExerciseDetail key={id} slug={id} /> : <Library />)
     : page === 'body' ? <BodyPage />
+    : page === 'program' ? (id ? <ProgramDetail key={id} id={id} /> : <ProgramList />)
+    : page === 'program-edit' ? <ProgramEditor key={id ?? 'new'} id={id} />
     : page === 'plan' ? <PlanPage />
     : page === 'workout' ? <Workout />
     : page === 'progress' ? <Progress />

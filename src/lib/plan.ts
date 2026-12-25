@@ -1,19 +1,19 @@
-// Lên buổi tập kháng lực cho người mới: hai buổi toàn thân A, B xen kẽ, buổi sau dựa vào kết quả buổi trước.
+// Chọn bài và mức tập kháng lực cho người mới, buổi sau dựa vào kết quả buổi trước. Buổi nào gồm bài gì thì xem program.ts.
 // Mức 8-12 lần, 2-3 buổi/tuần, nghỉ 1-2 phút và tăng tạ khi vượt số lần: ACSM 2009, https://pubmed.ncbi.nlm.nih.gov/19204579/
 import { getExercise } from './exercises.ts';
 import { GUIDE } from './guide.ts';
 
 export type Equip = 'band' | 'dumbbell';
-export type Day = 'A' | 'B';
-export interface Profile { equip: Equip[]; days: number }
+/** program: giáo án đang theo, xem program.ts. */
+export interface Profile { equip: Equip[]; days: number; program?: string }
 /** n là số lần, hoặc số giây với bài giữ tư thế. */
 export interface SetDone { n: number; kg?: number }
 export interface Item { slot: string; slug: string; sets: number; target: number; kg?: number; why?: string; skipped?: boolean; done: SetDone[] }
-export interface StrengthLog { id: string; day: Day; startedAt: string; finishedAt?: string; items: Item[] }
+export interface StrengthLog { id: string; program?: string; day: string; startedAt: string; finishedAt?: string; items: Item[] }
 
 export const REST_SEC = 90;
 export const isTimed = (slug: string) => !!getExercise(slug)?.timed;
-export const isWeighted = (slug: string) => getExercise(slug)?.equipment === 'Dumbbell';
+export const isWeighted = (slug: string) => ['Dumbbell', 'Kettlebell'].includes(getExercise(slug)?.equipment ?? '');
 export const nameVi = (slug: string) => GUIDE[slug]?.vi ?? getExercise(slug)?.name ?? slug;
 const unit = (slug: string) => (isTimed(slug) ? 'giây' : 'lần');
 export const sideNote = (slug: string) => (GUIDE[slug]?.side ? ' mỗi bên' : '');
@@ -60,7 +60,6 @@ const SLOTS: Record<string, Ladder[]> = {
   ],
   coreB: [{ start: 1, slugs: ['bird-dog', 'dead-bug', 'reverse-crunch'] }],
 };
-const DAYS: Record<Day, string[]> = { A: ['squat', 'push', 'row', 'hinge', 'coreA'], B: ['lunge', 'press', 'pull', 'glute', 'coreB'] };
 export const PLAN_SLUGS = [...new Set(Object.values(SLOTS).flat().flatMap((l) => l.slugs))];
 
 const ladder = (slot: string, p: Profile) => SLOTS[slot]?.find((l) => !l.need || p.equip.includes(l.need));
@@ -74,12 +73,20 @@ export function neighbor(slot: string, slug: string, dir: 1 | -1, p: Profile): s
 
 export const fresh = (slot: string, slug: string, sets: number, why?: string): Item => ({ slot, slug, sets, target: range(slug).lo, why, done: [] });
 
-function nextItem(slot: string, p: Profile, logs: StrengthLog[], sets: number): Item {
-  const { slugs, start } = ladder(slot, p)!;
+/** Mức của người tự soạn làm mốc dưới, vẫn tăng dần như bài app chọn. */
+const rangeFrom = (slug: string, lo: number): ReturnType<typeof range> => {
+  const r = range(slug), hi = lo + r.hi - r.lo;
+  return { ...r, lo, hi, max: Math.max(r.max, hi), fail: Math.min(r.fail, Math.ceil(lo * 0.7)) };
+};
+
+/** Mức tập kế tiếp của một nhóm động tác, hoặc của đúng bài `own` mà người tập tự soạn. */
+export function nextItem(slot: string, p: Profile, logs: StrengthLog[], sets: number, own?: { slug: string; target: number }): Item {
+  const { slugs, start } = own ? { slugs: [own.slug], start: 0 } : ladder(slot, p)!;
   const last = logs.flatMap((l) => l.items).filter((it) => it.done.length > 0 && slugs.includes(it.slug)).at(-1);
+  if (!last && own) return { ...fresh(slot, own.slug, sets), target: own.target };
   if (!last) return fresh(slot, slugs[start], sets, isWeighted(slugs[start]) ? 'Bài mới, chọn tạ nhẹ, làm xong vẫn còn sức thêm 2-3 lần' : 'Bài mới, làm nhẹ để quen động tác');
   const { slug } = last;
-  const r = range(slug);
+  const r = own ? rangeFrom(slug, own.target) : range(slug);
   const low = Math.min(...last.done.map((d) => d.n));
   const kg = last.done.at(-1)!.kg;
   const at = (target: number, why: string, w = kg): Item => ({ slot, slug, sets, target, kg: w, why, done: [] });
@@ -88,7 +95,7 @@ function nextItem(slot: string, p: Profile, logs: StrengthLog[], sets: number): 
     const down = neighbor(slot, slug, -1, p);
     return down ? fresh(slot, down, sets, 'Buổi trước hơi nặng, hôm nay lùi về bài dễ hơn') : at(r.lo, 'Làm lại mức cũ cho chắc');
   }
-  if (last.skipped || last.done.length < last.sets) return at(last.target, 'Buổi trước chưa đủ set, làm lại mức cũ');
+  if (last.skipped || last.done.length < last.sets) return at(Math.max(r.lo, last.target), 'Buổi trước chưa đủ set, làm lại mức cũ');
   if (low >= r.hi) {
     if (isWeighted(slug)) return at(r.lo, `Buổi trước đủ ${r.hi} lần, hôm nay thêm 1 kg`, (kg ?? 0) + 1);
     const up = neighbor(slot, slug, 1, p);
@@ -96,12 +103,6 @@ function nextItem(slot: string, p: Profile, logs: StrengthLog[], sets: number): 
   }
   const target = Math.max(r.lo, Math.min(isWeighted(slug) ? r.hi : r.max, low + r.step));
   return at(target, target > low ? `Buổi trước ${amount(slug, low)}, hôm nay thử ${target}` : 'Giữ mức buổi trước');
-}
-
-export function buildWorkout(p: Profile, logs: StrengthLog[]): { day: Day; items: Item[] } {
-  const day: Day = logs.at(-1)?.day === 'A' ? 'B' : 'A';
-  const sets = logs.filter((l) => l.finishedAt).length < 4 ? 2 : 3; // bốn buổi đầu 2 set cho quen
-  return { day, items: DAYS[day].map((s) => nextItem(s, p, logs, sets)) };
 }
 
 /** Bài đang tập: còn set chưa làm và không bị bỏ qua. -1 là xong cả buổi. */
@@ -117,10 +118,11 @@ export function activeLog(logs: StrengthLog[], now = Date.now()): StrengthLog | 
 }
 
 export type Advice = 'train' | 'done' | 'rest' | 'enough';
-export function advice(p: Profile, logs: StrengthLog[], now = new Date()): { state: Advice; week: number } {
+/** Tập từ 4 buổi một tuần thì các buổi chia nhóm cơ, hai ngày liền nhau vẫn được. */
+export function advice(p: { days: number }, logs: StrengthLog[], now = new Date()): { state: Advice; week: number } {
   const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
   const days = new Set(logs.filter((l) => setsDone(l) > 0).map((l) => new Date(l.startedAt).toDateString()));
   const has = (back: number) => days.has(new Date(now.getFullYear(), now.getMonth(), now.getDate() - back).toDateString());
   const week = [...days].filter((d) => new Date(d) >= mon).length;
-  return { week, state: has(0) ? 'done' : week >= p.days ? 'enough' : has(1) ? 'rest' : 'train' };
+  return { week, state: has(0) ? 'done' : week >= p.days ? 'enough' : has(1) && p.days < 4 ? 'rest' : 'train' };
 }

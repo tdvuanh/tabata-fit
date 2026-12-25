@@ -38,7 +38,7 @@ export const Play = ({ size = 16 }: { size?: number }) => (
 );
 
 /* ---------- layout ---------- */
-export function Screen({ children, nav, footer }: { children: ReactNode; nav?: 'home' | 'schedule' | 'sets' | 'library' | 'body'; footer?: ReactNode }) {
+export function Screen({ children, nav, footer }: { children: ReactNode; nav?: 'home' | 'program' | 'schedule' | 'sets' | 'library' | 'body'; footer?: ReactNode }) {
   return (
     <div className="mx-auto flex h-full max-w-md flex-col">
       <main className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 pt-[calc(env(safe-area-inset-top)+20px)] pb-6">{children}</main>
@@ -56,12 +56,13 @@ export function Footer({ children, className = '' }: { children: ReactNode; clas
 function NavBar({ active }: { active: string }) {
   const items = [
     ['home', '#/', 'home', 'Hôm nay'],
+    ['program', '#/program', 'cal', 'Giáo án'],
     ['library', '#/library', 'dumbbell', 'Bài tập'],
     ['body', '#/body', 'body', 'Cơ thể'],
     ['sets', '#/sets', 'timer', 'Tabata'],
   ] as const;
   return (
-    <nav aria-label="Điều hướng chính" className="grid shrink-0 grid-cols-4 border-t border-surface-2 bg-bar pb-[max(8px,calc(env(safe-area-inset-bottom)-16px))]">
+    <nav aria-label="Điều hướng chính" className="grid shrink-0 grid-cols-5 border-t border-surface-2 bg-bar pb-[max(8px,calc(env(safe-area-inset-bottom)-16px))]">
       {items.map(([k, href, icon, label]) => (
         <a key={k} href={href} data-tour={`nav-${k}`} aria-current={active === k ? 'page' : undefined}
           className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-semibold ${active === k ? 'text-work' : 'text-ink-3'}`}>
