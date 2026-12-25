@@ -1,23 +1,5 @@
 import { BufferAttribute, BufferGeometry, InterleavedBuffer, InterleavedBufferAttribute } from 'three';
-import { fetchAsset, type MeshMeta } from './model';
-
-/** Tải mesh.json hoặc skin.json: lưới nhị phân nén gzip, viết dạng base64. */
-export async function fetchMesh(name: string, meta: MeshMeta, onProgress?: (frac: number) => void): Promise<Uint8Array> {
-  const text = new Uint8Array(meta.file);
-  const reader = (await fetchAsset(name)).body!.getReader();
-  let got = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    text.set(value, got);
-    got += value.length;
-    onProgress?.(got / meta.file);
-  }
-  const zipped = Uint8Array.from(atob(JSON.parse(new TextDecoder().decode(text)).gzip_base64), (c) => c.charCodeAt(0));
-  const raw = new Uint8Array(await new Response(new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-  if (raw.length !== meta.size) throw new Error(`${name}: thiếu dữ liệu`);
-  return raw;
-}
+import type { MeshMeta } from './model';
 
 type Channel = Uint8Array | Uint16Array | Int8Array;
 
