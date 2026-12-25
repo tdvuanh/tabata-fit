@@ -14,6 +14,7 @@ import { Remind } from './screens/Remind';
 import { SettingsPage } from './screens/Settings';
 import { BodyPage } from './screens/BodyPage';
 import { ProgramList } from './screens/program/ProgramList';
+import { PickProgram } from './screens/program/PickProgram';
 import { ProgramDetail } from './screens/program/ProgramDetail';
 import { ProgramEditor } from './screens/program/ProgramEditor';
 import { PlanPage } from './screens/PlanPage';
@@ -55,6 +56,7 @@ export function App() {
     : page === 'program' ? (id ? <ProgramDetail key={id} id={id} /> : <ProgramList />)
     : page === 'program-edit' ? <ProgramEditor key={id ?? 'new'} id={id} />
     : page === 'plan' ? <PlanPage />
+    : page === 'pick' ? <PickProgram />
     : page === 'workout' ? <Workout />
     : page === 'progress' ? <Progress />
     : page === 'settings' ? <SettingsPage />

@@ -14,12 +14,14 @@ const TOUR = [
   { target: 'equip', text: 'Chạm vào món bạn có ở nhà, có cả hai thì chọn cả hai. Chưa có gì cứ để nguyên, app chọn bài không cần dụng cụ.' },
   { target: 'days', text: 'Chọn số buổi bạn theo được mỗi tuần. Mới tập thì 2 buổi cũng đủ, sau này đổi lại được.' },
   { target: 'health', text: 'Đọc kỹ đoạn này trước khi tập. Có bệnh nào trong đây thì hỏi bác sĩ trước đã.' },
-  { target: 'submit', text: 'Chọn xong thì bấm đây. App lên giáo án rồi đưa bạn tới buổi tập đầu tiên.' },
+  { target: 'submit', text: 'Chọn xong thì bấm đây để qua bước chọn giáo án.' },
 ];
 
 /* ---------- #/plan: hai câu hỏi để app chọn bài ---------- */
 export function PlanPage() {
-  const { profile, programs } = useData();
+  const { profile, programs, strength } = useData();
+  // người chưa chọn giáo án và chưa tập buổi nào thì chọn giáo án ở bước kế tiếp
+  const first = !profile?.program && !strength.length;
   const program = activeProgram(profile, programs);
   const [equip, setEquip] = useState<Equip[]>(profile?.equip ?? []);
   const [days, setDays] = useState(profile?.days ?? 3);
@@ -29,7 +31,7 @@ export function PlanPage() {
   return (
     <Screen footer={
       <Footer>
-        <button data-tour="submit" className={primary + ' w-full'} onClick={() => { actions.setProfile({ ...profile, equip, days }); go('#/'); }}>{profile ? 'Lưu' : 'Lên giáo án cho mình'}</button>
+        <button data-tour="submit" className={primary + ' w-full'} onClick={() => { actions.setProfile({ ...profile, equip, days }); go(first ? '#/pick' : '#/'); }}>{first ? 'Tiếp, chọn giáo án' : 'Lưu'}</button>
       </Footer>}>
       <TopBar title="Dụng cụ và lịch tập" back="#/" />
       <section data-tour="equip" className="flex flex-col gap-2.5">

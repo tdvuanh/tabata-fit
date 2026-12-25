@@ -2,6 +2,11 @@ import { BUILT_IN, activeProgram, perWeek, type Program } from '../../lib/progra
 import { useData } from '../../lib/store';
 import { Icon, Screen, ghost } from '../../ui';
 
+export function ProgramMeta({ program: g }: { program: Program }) {
+  const { profile } = useData();
+  return <span className="text-[13px] text-ink-3">{profile || g.perWeek ? perWeek(g, profile ?? { equip: [], days: 3 }) : '2 hoặc 3'} buổi/tuần · {g.weeks} tuần{g.need && ' · nên có tạ tay'}</span>;
+}
+
 /* ---------- #/program: chọn giáo án ---------- */
 export function ProgramList() {
   const { profile, programs } = useData();
@@ -12,7 +17,7 @@ export function ProgramList() {
         {g.id === active && <span className="text-[13px] font-semibold text-work">Đang theo</span>}
         <span className="text-[17px] font-bold">{g.name}</span>
         {g.note && <span className="text-sm leading-relaxed text-ink-2">{g.note}</span>}
-        <span className="text-[13px] text-ink-3">{profile || g.perWeek ? perWeek(g, profile ?? { equip: [], days: 3 }) : '2 hoặc 3'} buổi/tuần · {g.weeks} tuần{g.need && ' · nên có tạ tay'}</span>
+        <ProgramMeta program={g} />
       </a>
     </li>
   );
