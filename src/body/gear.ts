@@ -15,10 +15,13 @@ const v = (x: number, y: number, z: number) => new Vector3(x, y, z);
 const UP = v(0, 1, 0);
 const PLATE = 0.19, BAR_HALF = 0.72;
 
-/** Chỗ buộc dây trên người: tay, cổ chân, trên gối. */
+/** Chỗ buộc dây trên người: tay, giữa hai tay, khuỷu, cổ chân, trên gối. */
 const ANCHOR: Record<string, (p: Solved) => Vector3> = {
   hl: (p) => p.grip(''),
   hr: (p) => p.grip('r'),
+  mid: (p) => midGrip(p),
+  El: (p) => p.bones.F.o,
+  Er: (p) => p.bones.Fr.o,
   Al: (p) => p.bones.O.o,
   Ar: (p) => p.bones.Or.o,
   Kl: (p) => p.bones.G.o.clone().lerp(p.bones.S.o, 0.82),
@@ -69,6 +72,22 @@ function builder(group: Group) {
 type Build = ReturnType<typeof builder>;
 // tham số đến từ moves.js, mỗi loại dụng cụ một kiểu
 type Maker = (b: Build, ...args: any[]) => Update | void;
+
+/** Thanh hoặc dây nối hai chỗ, mỗi chỗ là một điểm trên người hoặc trong phòng. */
+function join(piece: (a: Vector3, b: Vector3) => void, from: string | V3, to: string | V3): Update {
+  const anchor = (k: string | V3) => (Array.isArray(k) ? () => v(...k) : ANCHOR[k]);
+  const a = anchor(from), b = anchor(to);
+  return ({ pose }) => piece(a(pose), b(pose));
+}
+
+/** Đệm gắn vào một đoạn thân: mỗi khối là [x, y, z, rộng, cao, dày] tính lúc đứng thẳng. */
+const worn = (bone: 'T' | 'P', blocks: number[][]): Maker => ({ add }) => {
+  const pads = blocks.map(([x, y, z, ...size]) => ({ at: v(x, y, z), pad: add('box', 'pad', size as V3) }));
+  return ({ pose }) => pads.forEach(({ at, pad }) => {
+    pad.position.copy(pose.pt(bone, at));
+    pad.quaternion.copy(pose.bones[bone].q);
+  });
+};
 
 /** Thêm dụng cụ mới: thêm một mục ở đây rồi gọi tên nó trong moves.js. */
 const MAKERS: Record<string, Maker> = {
@@ -126,14 +145,15 @@ const MAKERS: Record<string, Maker> = {
       right(c, X, -0.56, -0.62);
     };
   },
-  /** Một đầu đòn tì xuống sàn cách người z mét, đầu kia có bánh tạ và nằm trong tay (hand: chỉ tay trái). */
-  landmine({ add, rod, plate }, z: number, hand?: number) {
+  /** Một đầu đòn tì xuống sàn cách người z mét, đầu kia có bánh tạ và nằm trong tay. hand: chỉ tay trái; ahead: bánh tạ nằm quá tay cầm. */
+  landmine({ add, rod, plate }, z: number, hand?: number, ahead?: number) {
     const bar = rod('wood', 0.014), weight = plate(0.14), base = add('box', 'iron', [0.16, 0.04, 0.16]);
     return ({ pose }) => {
       const end = hand ? pose.grip('') : midGrip(pose), pivot = v(hand ? end.x : 0, 0.04, z);
       const d = end.clone().sub(pivot).normalize();
-      bar(pivot, end.clone().addScaledVector(d, 0.06));
-      weight(end, d, -0.2, -0.15);
+      bar(pivot, end.clone().addScaledVector(d, ahead ? 0.36 : 0.06));
+      if (ahead) weight(end, d, 0.22, 0.3);
+      else weight(end, d, -0.2, -0.15);
       base.position.copy(pivot).setY(0.02);
     };
   },
@@ -186,10 +206,74 @@ const MAKERS: Record<string, Maker> = {
     };
   },
   band({ rod }, from: string | V3, to: string | V3) {
-    const band = rod('band', 0.008);
-    const anchor = (k: string | V3) => (Array.isArray(k) ? () => v(...k) : ANCHOR[k]);
-    const a = anchor(from), b = anchor(to);
-    return ({ pose }) => band(a(pose), b(pose));
+    return join(rod('band', 0.008), from, to);
+  },
+  // ---- phần chuyển động của máy tập
+  /** Dây cáp hoặc cần máy nối hai điểm. */
+  link({ rod }, from: string | V3, to: string | V3, radius: number) {
+    return join(rod('iron', radius), from, to);
+  },
+  /** Thanh cầm ngang qua hai tay. */
+  grip({ rod }, half: number) {
+    const bar = rod('iron', 0.014);
+    return ({ pose }) => {
+      const c = midGrip(pose), d = barDir(pose);
+      bar(c.clone().addScaledVector(d, -half), c.clone().addScaledVector(d, half));
+    };
+  },
+  /** Tay nắm rời ở mỗi tay (left: chỉ tay trái). */
+  grips({ rod }, left?: number) {
+    const hands = (left ? [''] as const : ['', 'r'] as const).map((hand) => ({ hand, bar: rod('iron', 0.015) }));
+    return ({ pose }) => hands.forEach(({ hand, bar }) => {
+      const c = pose.grip(hand), d = pose.axis(hand);
+      bar(c.clone().addScaledVector(d, -0.07), c.clone().addScaledVector(d, 0.07));
+    });
+  },
+  /** Đệm lưng áp sau thân. */
+  backpad: worn('T', [[0, 1.17, -0.17, 0.3, 0.56, 0.07]]),
+  /** Hai đệm đè lên vai. */
+  yoke: worn('T', [[0.13, 1.475, -0.04, 0.09, 0.05, 0.22], [-0.13, 1.475, -0.04, 0.09, 0.05, 0.22], [0, 1.475, -0.17, 0.4, 0.05, 0.05]]),
+  hippad: worn('P', [[0, 0.95, -0.13, 0.32, 0.18, 0.07]]),
+  /** Con lăn tì vào cổ chân (side 1: trước, -1: sau) và cần nối lên trục gối. one: chỉ chân trái. */
+  roller({ rod }, side: number, one?: number) {
+    const roll = rod('pad', 0.045), arm = rod('iron', 0.016);
+    return ({ pose }) => {
+      const at = (k: 'O' | 'Or', s: string) => pose.bones[k].o.clone().add(v(0, 0.07, 0.085 * side).applyQuaternion(pose.bones[s].q));
+      const a = at('O', 'S'), b = one ? a.clone().add(v(-0.14, 0, 0)) : at('Or', 'Sr');
+      const out = a.clone().add(v(0.09, 0, 0));
+      roll(out, b.clone().add(v(one ? 0 : -0.09, 0, 0)));
+      arm(out, pose.bones.S.o.clone().setX(out.x));
+    };
+  },
+  /** Đệm nằm ngang trên hai đùi, gần gối. */
+  thighpad({ rod }) {
+    const roll = rod('pad', 0.045);
+    return ({ pose }) => {
+      const up = v(0, 0.115, 0);
+      roll(ANCHOR.Kl(pose).add(up).add(v(0.07, 0, 0)), ANCHOR.Kr(pose).add(up).add(v(-0.07, 0, 0)));
+    };
+  },
+  /** Đệm bên gối: side 1 ở mặt ngoài, -1 ở mặt trong. */
+  kneepads({ add }, side: number) {
+    const pads = [add('box', 'pad', [0.05, 0.14, 0.2]), add('box', 'pad', [0.05, 0.14, 0.2])];
+    return ({ pose }) => pads.forEach((pad, i) => {
+      pad.position.copy((i ? ANCHOR.Kr : ANCHOR.Kl)(pose)).add(v((i ? -0.1 : 0.1) * side, 0, 0));
+    });
+  },
+  /** Bệ đỡ hai gối, đi lên xuống theo người. */
+  kneepad({ add }) {
+    const pad = add('box', 'pad', [0.42, 0.07, 0.36]);
+    return ({ pose }) => void pad.position.copy(pose.bones.S.o).lerp(pose.bones.Sr.o, 0.5).add(v(0, -0.1, -0.1));
+  },
+  /** Bàn đạp dưới hai bàn chân, luôn nghiêng r độ. */
+  sled({ add }, r: number) {
+    const board = add('box', 'pad', [0.56, 0.04, 0.42]);
+    board.rotation.x = r * RAD;
+    const under = v(0, -0.022, -0.02).applyQuaternion(board.quaternion);
+    return ({ pose }) => {
+      const ball = (k: string) => pose.pt(k, v(k === 'O' ? 0.1 : -0.1, 0, 0.1));
+      board.position.copy(ball('O')).lerp(ball('Or'), 0.5).add(under);
+    };
   },
   // ---- đặt dưới chân
   ball({ add }) {
@@ -216,9 +300,11 @@ const MAKERS: Record<string, Maker> = {
   bars({ rod }, y: number, x: number, len = 0.8) {
     for (const s of x ? [x, -x] : [0]) rod('iron', 0.019)(v(s, y, -len / 2), v(s, y, len / 2));
   },
-  box({ add }, x: number, y: number, z: number, w: number, h: number, d: number) {
+  box({ add }, x: number, y: number, z: number, w: number, h: number, d: number, r = 0) {
     const thin = w < 0.1 || h < 0.06 || (d < 0.06 && w < 0.5);
-    add('box', thin ? 'iron' : h > 1 ? 'wood' : 'pad', [w, h, d]).position.set(x, y, z);
+    const o = add('box', thin ? 'iron' : h > 1 ? 'wood' : 'pad', [w, h, d]);
+    o.position.set(x, y, z);
+    o.rotation.x = r * RAD;
   },
   /** Ghế dài dựng nghiêng r độ, mặt ngồi cao y. */
   slant({ add, rod }, r: number, y: number) {
@@ -244,10 +330,12 @@ const MAKERS: Record<string, Maker> = {
   },
 };
 
-/** Mép hai đầu tạ, thò xa hơn tay chân nên khung nhìn phải tính cả. */
-export const barEnds = (specs: GearSpec[] = [], pose: Solved): Vector3[] =>
-  specs.flatMap(([kind, z]) => {
+/** Phần dụng cụ thò xa hơn tay chân mà khung nhìn phải ôm cả: hai đầu tạ, bàn đạp, cần máy. */
+export const gearReach = (specs: GearSpec[] = [], pose: Solved): Vector3[] =>
+  specs.flatMap(([kind, z, to, radius]) => {
     if (kind === 'landmine') return [v(0, 0, z as number)];
+    if (kind === 'sled') return [pose.bones.O.o.clone().add(v(0, 0.2, 0.15))];
+    if (kind === 'link' && (radius as number) > 0.01) return [z, to].filter((p) => Array.isArray(p)).map((p) => v(...(p as V3)));
     if (kind !== 'barbell' && kind !== 'trapbar') return [];
     return [1, -1].flatMap((s) => [PLATE, -PLATE].map((y) => midGrip(pose).add(v(s * BAR_HALF, y, 0))));
   });

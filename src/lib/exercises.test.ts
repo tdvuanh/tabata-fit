@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { BARBELL_POSES } from '../body/barbell.ts';
+import { MACHINE_POSES } from '../body/machine.ts';
 import { GUIDE } from './guide.ts';
 import { EXERCISES, findExercise, searchExercises, norm, frameUrl, muscleVi, equipVi } from './exercises.ts';
 
@@ -14,14 +15,17 @@ test('mỗi bài có đủ 3 ảnh và nhãn tiếng Việt', () => {
   }
 });
 
-test('bài tạ đòn đủ động tác 3D và hướng dẫn, tìm "tạ đòn" không lẫn tạ đơn', () => {
+test('bài tạ đòn, máy và cáp đủ động tác 3D và hướng dẫn, tìm "tạ đòn" không lẫn tạ đơn', () => {
   const bars = EXERCISES.filter((e) => e.equipment === 'Barbell');
   assert.equal(bars.length, 29);
-  for (const e of bars) {
-    assert.ok(BARBELL_POSES[e.slug], `${e.slug} thiếu động tác`);
+  const gym = EXERCISES.filter((e) => e.equipment === 'Machine' || e.equipment === 'Cable');
+  assert.equal(gym.length, 60);
+  for (const e of [...bars, ...gym]) {
+    assert.ok(BARBELL_POSES[e.slug] ?? MACHINE_POSES[e.slug], `${e.slug} thiếu động tác`);
     assert.ok(GUIDE[e.slug], `${e.slug} thiếu hướng dẫn`);
   }
   assert.deepEqual(searchExercises('tạ đòn'), bars);
+  assert.deepEqual(searchExercises('máy tập'), gym.filter((e) => e.equipment === 'Machine'));
   assert.ok(searchExercises('Tạ đơn').every((e) => e.equipment === 'Dumbbell'));
   assert.ok(searchExercises('ta don').length > bars.length);
   assert.equal(findExercise('Squat')?.slug, 'bodyweight-squat');

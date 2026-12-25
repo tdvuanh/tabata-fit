@@ -3,36 +3,36 @@ import type { Pose } from './rig.js';
 
 // Động tác với tạ đòn, viết cùng kiểu với moves.js nhưng để riêng vì moves.js chép nguyên từ trang mẫu.
 // Thanh đòn luôn nằm trong hai bàn tay, nên đặt tay ở đâu thì thanh ở đó: h là chỗ cổ tay trong phòng, H là so với thân.
-type V3 = [number, number, number];
+export type V3 = [number, number, number];
 const BAR: GearSpec = ['barbell'], EZ: GearSpec = ['ezbar'], LANDMINE: GearSpec = ['landmine', 1.55];
-const box = (x: number, y: number, z: number, w: number, h: number, d: number): GearSpec => ['box', x, y, z, w, h, d];
+export const box = (x: number, y: number, z: number, w: number, h: number, d: number, r = 0): GearSpec => ['box', x, y, z, w, h, d, r];
 const BENCH = [box(0, 0.41, -0.38, 0.3, 0.07, 1), box(0, 0.19, -0.38, 0.16, 0.38, 0.7)];
 
-const foot = (x = 0.1, z = 0, o = {}) => ({ f: [x, 0, z], y: 8, ...o });
-const stand: Pose = { p: [0, 0.853, 0], l: foot() };
-const wide = foot(0.18, 0, { y: 22 }), sumo = foot(0.38, 0, { y: 42 });
+export const foot = (x = 0.1, z = 0, o = {}) => ({ f: [x, 0, z], y: 8, ...o });
+export const stand: Pose = { p: [0, 0.853, 0], l: foot() };
+export const wide = foot(0.18, 0, { y: 22 }), sumo = foot(0.38, 0, { y: 42 });
 
 // ---------- hướng lòng bàn tay
-const BACK: V3 = [0, 0, -1], FRONT: V3 = [0, 0, 1], FEET: V3 = [0, -1, 0], IN: V3 = [-1, 0, 0];
-const room = (h: V3, n = BACK, e: V3 = [0.5, 0, -1]) => ({ h, n, e, g: 1 });
-const body = (H: V3, n = FRONT, e: V3 = [0.4, -1, 0]) => ({ H, n, e, g: 1 });
+export const BACK: V3 = [0, 0, -1], FRONT: V3 = [0, 0, 1], FEET: V3 = [0, -1, 0], IN: V3 = [-1, 0, 0];
+export const room = (h: V3, n = BACK, e: V3 = [0.5, 0, -1]) => ({ h, n, e, g: 1 });
+export const body = (H: V3, n = FRONT, e: V3 = [0.4, -1, 0]) => ({ H, n, e, g: 1 });
 
 /** Đòn gác sau vai, trên cơ thang. */
-const onBack = body([0.33, 1.35, -0.19], FRONT, [0.3, -1, -0.5]);
+export const onBack = body([0.33, 1.35, -0.19], FRONT, [0.3, -1, -0.5]);
 /** Đòn gác trước vai, khuỷu nâng cao. */
 const onFront = body([0.24, 1.35, 0.06], FRONT, [0.3, -0.6, 0.8]);
-const squat = (a: object, lean: number): Move['k'] => [{ ...stand, l: wide, a }, { p: [0, 0.44, -0.24], r: [lean], s: [-4], n: [-16], l: wide, a }];
+export const squat = (a: object, lean: number): Move['k'] => [{ ...stand, l: wide, a }, { p: [0, 0.44, -0.24], r: [lean], s: [-4], n: [-16], l: wide, a }];
 
 /** Gập hông: chậu cao y, lùi z, thân ngả r độ. */
-const hinge = (y: number, z: number, r: number, a: object, l = foot(0.12)): Pose => ({ p: [0, y, z], r: [r], n: [-r / 4], l, a });
+export const hinge = (y: number, z: number, r: number, a: object, l = foot(0.12)): Pose => ({ p: [0, y, z], r: [r], n: [-r / 4], l, a });
 const lockout = (x: number, l = foot(0.12), n = BACK): Pose => ({ ...stand, p: [0, l === sumo ? 0.77 : 0.85, 0], l, a: room([x, l === sumo ? 0.77 : 0.85, 0.12], n) });
 
 // ---------- nằm ghế: H tính theo thân, y về phía đầu, z lên trần
-const lying = (a: object, r = -90, y = 0.55): Pose => ({ p: [0, y, 0], r: [r], n: [4], l: foot(0.24, 0.42, { y: 12 }), a });
-const press = (x: number, low: V3, high: V3, e: V3): object[] => [body([x, low[1], low[2]], FEET, e), body([x, high[1], high[2]], FEET, e)];
+export const lying = (a: object, r = -90, y = 0.55): Pose => ({ p: [0, y, 0], r: [r], n: [4], l: foot(0.24, 0.42, { y: 12 }), a });
+export const press = (x: number, low: V3, high: V3, e: V3): object[] => [body([x, low[1], low[2]], FEET, e), body([x, high[1], high[2]], FEET, e)];
 
 /** Cuốn tay: t là góc xoay cẳng tay, 10 là ngửa, 170 là úp. */
-const curl = (t: number, from = 6, to = 128): Pose[] => [from, to].map((F, i) => ({ ...stand, a: { U: [i * -6, 0, 0], F, t, g: 1 } }));
+export const curl = (t: number, from = 6, to = 128): Pose[] => [from, to].map((F, i) => ({ ...stand, a: { U: [i * -6, 0, 0], F, t, g: 1 } }));
 
 const overhead = [body([0.24, 1.34, 0.08], FRONT, [0.3, -1, 0.25]), body([0.21, 1.96, 0], FRONT, [1, -0.3, 0])];
 const landmineArm = (h: V3, e: V3 = [0.5, -1, -0.2]) => room(h, IN, e);

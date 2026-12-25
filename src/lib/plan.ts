@@ -15,10 +15,15 @@ export interface StrengthLog { id: string; program?: string; day: string; starte
 
 export const REST_SEC = 90;
 export const isTimed = (slug: string) => !!getExercise(slug)?.timed;
-export const isWeighted = (slug: string) => ['Dumbbell', 'Kettlebell', 'Barbell'].includes(getExercise(slug)?.equipment ?? '');
-export const isBarbell = (slug: string) => getExercise(slug)?.equipment === 'Barbell';
-/** Đòn phải lắp bánh đều hai bên, cặp nhỏ nhất hay có là 1,25 kg. */
-export const kgStep = (slug: string) => (isBarbell(slug) ? 2.5 : 1);
+// Máy chỉ đỡ người, hoặc tạ càng nặng thì bài càng dễ, nên không ghi kg và không tự tăng tạ.
+const NO_KG = new Set(['assisted-pull-up', 'assisted-chin-up', 'assisted-dip', 'reverse-hyperextension', 'captains-chair-knee-raise']);
+const GYM = ['Barbell', 'Machine', 'Cable'];
+const equipOf = (slug: string) => getExercise(slug)?.equipment ?? '';
+export const isWeighted = (slug: string) => ['Dumbbell', 'Kettlebell', ...GYM].includes(equipOf(slug)) && !NO_KG.has(slug);
+/** Đòn phải lắp bánh đều hai bên, cặp nhỏ nhất hay có là 1,25 kg; máy cũng tính theo nấc đó. */
+export const kgStep = (slug: string) => (GYM.includes(equipOf(slug)) ? 2.5 : 1);
+/** Tên ô nhập và mức cao nhất của số kg. */
+export const kgField = (slug: string) => (equipOf(slug) === 'Barbell' ? { label: 'Cả đòn lẫn tạ', max: 300 } : GYM.includes(equipOf(slug)) ? { label: 'Mức tạ trên máy', max: 400 } : { label: 'Quả tạ nặng', max: 60 });
 export const nameVi = (slug: string) => GUIDE[slug]?.vi ?? getExercise(slug)?.name ?? slug;
 const unit = (slug: string) => (isTimed(slug) ? 'giây' : 'lần');
 export const sideNote = (slug: string) => (GUIDE[slug]?.side ? ' mỗi bên' : '');
