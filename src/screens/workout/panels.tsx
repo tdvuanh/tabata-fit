@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Stepper, ghost, primary } from '../../ui';
 import { useCountdown } from '../../hooks/useCountdown';
 import { unlockAudio } from '../../lib/audio';
-import { REST_SEC, isWeighted, sideNote, type Item } from '../../lib/plan';
+import { REST_SEC, amount, isWeighted, sideNote, type Item } from '../../lib/plan';
 import { nextEntry } from '../../lib/session';
 import { fmt } from '../../lib/timeline';
 
@@ -22,17 +22,21 @@ export function RestPanel({ onDone, onSkip }: { onDone: () => void; onSkip: () =
   );
 }
 
-/** Bài tính theo số lần, có tạ thì nhập thêm mức tạ. */
+/** Bài tính theo số lần. Đúng mục tiêu thì bấm một nút; làm khác đi, hoặc chưa biết tạ nặng bao nhiêu, thì mở ô nhập. */
 export function RepsPanel({ item, onSave }: { item: Item; onSave: (n: number, kg: number) => void }) {
-  const [entry, setEntry] = useState(() => nextEntry(item));
   const weighted = isWeighted(item.slug);
+  const [entry, setEntry] = useState(() => nextEntry(item));
+  const [editing, setEditing] = useState(() => weighted && !entry.kg && !item.done.length);
   return (
     <>
-      <div className={weighted ? 'grid grid-cols-2 gap-2.5' : ''}>
-        <Stepper label={`Số lần làm được${sideNote(item.slug)}`} value={entry.n} min={1} max={50} onChange={(n) => setEntry({ ...entry, n })} dot="var(--color-work)" />
-        {weighted && <Stepper label="Quả tạ nặng" unit="kg" value={entry.kg} max={60} onChange={(kg) => setEntry({ ...entry, kg })} dot="var(--color-ink)" />}
-      </div>
-      <button className={primary} onClick={() => { unlockAudio(); onSave(entry.n, entry.kg); }}>Xong set {item.done.length + 1}</button>
+      {editing && (
+        <div className={weighted ? 'grid grid-cols-2 gap-2.5' : ''}>
+          <Stepper label={`Số lần làm được${sideNote(item.slug)}`} value={entry.n} min={1} max={50} onChange={(n) => setEntry({ ...entry, n })} dot="var(--color-work)" />
+          {weighted && <Stepper label="Quả tạ nặng" unit="kg" value={entry.kg} max={60} onChange={(kg) => setEntry({ ...entry, kg })} dot="var(--color-ink)" />}
+        </div>
+      )}
+      <button className={primary} onClick={() => { unlockAudio(); onSave(entry.n, entry.kg); }}>Xong {amount(item.slug, entry.n)}{sideNote(item.slug)}{weighted && entry.kg > 0 && `, ${entry.kg} kg`}</button>
+      {!editing && <button className={ghost} onClick={() => setEditing(true)}>{weighted ? 'Sửa số lần, số kg' : 'Làm được số khác'}</button>}
     </>
   );
 }

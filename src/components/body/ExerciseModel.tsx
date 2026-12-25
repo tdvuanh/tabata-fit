@@ -5,7 +5,7 @@ import { ExerciseArt } from '../ExerciseArt';
 import { BodyStage, stagePill } from './BodyStage';
 
 /** Mô hình 3D tập một bài, cơ chính tô đỏ, cơ phụ tô cam. Máy không chạy được 3D thì hiện hình vẽ. */
-export function ExerciseModel({ exercise, className }: { exercise: Exercise; className?: string }) {
+export function ExerciseModel({ exercise, art = exercise.slug, className }: { exercise: Exercise; art?: string; className?: string }) {
   const state = useBodyViewer();
   const viewer = state.status === 'ready' ? state.viewer : null;
   const [playing, setPlaying] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -14,7 +14,7 @@ export function ExerciseModel({ exercise, className }: { exercise: Exercise; cla
   return (
     <BodyStage
       state={state} scroll className={className} label={`Mô hình 3D tập ${exercise.name}`}
-      fallback={<ExerciseArt slug={exercise.slug} className="size-full text-ink" />}
+      fallback={<ExerciseArt slug={art} className="size-full text-ink" />}
       legend={<Legend helpers={exercise.secondary.length > 0} />}
       actions={viewer?.hasMotion(exercise) && <button className={stagePill(true)} onClick={() => setPlaying(!playing)}>{playing ? 'Dừng' : 'Chạy'}</button>}
     />

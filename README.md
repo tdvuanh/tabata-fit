@@ -1,6 +1,6 @@
 # Tabata Fit
 
-App tập kháng lực tại nhà cho người mới: tự lên buổi tập, mô hình 3D làm mẫu, ghi số lần và số kg, buổi sau tự chỉnh độ khó. Vẫn có bộ đếm giờ Tabata. Chạy offline, dữ liệu lưu trên máy.
+App tập kháng lực tại nhà cho người mới: tự lên buổi tập, mô hình 3D làm mẫu, ghi số lần và số kg, buổi sau tự chỉnh độ khó. Bộ đếm giờ Tabata nằm trong tab Khám phá. Chạy offline, dữ liệu lưu trên máy.
 
 Thiết kế: canvas "Tabata PWA" trang MVP. Tài liệu bàn giao: "Tabata PWA · Tài liệu bàn giao MVP".
 
@@ -24,6 +24,8 @@ PWA cần HTTPS (localhost thì không cần). Muốn thử trên điện thoạ
 
 Tên và cách làm tiếng Việt của các bài này ở `src/lib/guide.ts`. Kết quả ghi vào `strength` trong localStorage sau mỗi set, nên thoát giữa chừng không mất.
 
+Trước bài đầu tiên có 5 phút khởi động (`src/lib/warmup.ts`, động tác 3D ở `src/body/warmup.ts`), bỏ qua được. Cuối buổi, `src/lib/report.ts` soạn tin tóm tắt để gửi qua bảng chia sẻ của máy. Giờ nhắc tập (`#/remind`) đi qua lịch điện thoại bằng file .ics hoặc link Google Calendar, app không tự đẩy thông báo.
+
 ## Mô hình 3D
 
 `src/body/` là trình xem (three.js, chỉ tải khi cần), `public/body/` là lưới cơ thể. `rig.js`, `moves.js` và các file JSON chép nguyên từ trang mẫu "Mô hình cơ thể 3D", nên cập nhật động tác thì chép đè. Phần còn lại chia theo việc: `mesh` đọc lưới, `layer` và `shaders` vẽ, `motion` chạy động tác, `gear` dựng dụng cụ, `paint` tô màu cơ, `camera` lo góc nhìn, `viewer` ghép lại.
@@ -39,7 +41,7 @@ Lưới theo giấy phép CC BY-SA 4.0, xem `public/body/LICENSE-ASSETS.txt`. Gi
 
 ## Thư viện bài tập
 
-Tab **Bài tập** (`#/library`) có 184 bài tập được ở nhà, mỗi bài 3 khung hình chuyển động. Tìm theo tên tiếng Anh, tên quen gọi tiếng Việt (hít đất, leo núi…), nhóm cơ hoặc dụng cụ, lọc theo nhóm và "Không dụng cụ". Bấm vào bài để xem chi tiết và thêm vào set. Trong Tạo set có nút "Chọn từ thư viện bài tập", và màn Đang tập hiện hình động tác đang làm hoặc sắp làm.
+Trang **Bài tập** (`#/library`, trong tab Khám phá) có 184 bài tập được ở nhà, mỗi bài 3 khung hình chuyển động. Tìm theo tên tiếng Anh, tên quen gọi tiếng Việt (hít đất, leo núi…), nhóm cơ hoặc dụng cụ, lọc theo nhóm và "Không dụng cụ". Bấm vào bài để xem chi tiết và thêm vào set. Trong Tạo set có nút "Chọn từ thư viện bài tập", và màn Đang tập hiện hình động tác đang làm hoặc sắp làm.
 
 Động tác trong set vẫn là chuỗi tên như cũ, app tự khớp tên với thư viện (`findExercise` trong `src/lib/exercises.ts`), nên dữ liệu và file sao lưu cũ không phải đổi gì. Tên không khớp thì chỉ hiện chữ, không có hình.
 
@@ -50,7 +52,7 @@ git clone --depth 1 https://github.com/bryllim/workout-guide /tmp/wg
 node scripts/import-exercises.mjs /tmp/wg   # ghi đè public/exercises/ và src/lib/exercises.json
 ```
 
-Hình minh hoạ theo giấy phép CC BY-SA 4.0 (Bryl Lim, dựa trên Everkinetic), ghi công ở cuối tab Bài tập và trang chi tiết. Giữ dòng ghi công này khi sửa giao diện.
+Hình minh hoạ theo giấy phép CC BY-SA 4.0 (Bryl Lim, dựa trên Everkinetic), ghi công ở cuối trang Bài tập và trang chi tiết. Giữ dòng ghi công này khi sửa giao diện.
 
 ## Còn để sau
 

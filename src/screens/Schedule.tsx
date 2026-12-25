@@ -3,6 +3,7 @@ import { actions, getData, uid, useData, type Schedule } from '../lib/store';
 import { deliverIcs, nextOccurrence, toIcs } from '../lib/ics';
 import { totalSec, fmt } from '../lib/timeline';
 import { DOW, Icon, Play, Screen, field, primary } from '../ui';
+import { DayPicker } from '../components/DayPicker';
 import { WeekStrip, ymd } from '../components/WeekStrip';
 
 export function SchedulePage({ setId }: { setId?: string }) {
@@ -22,7 +23,9 @@ export function SchedulePage({ setId }: { setId?: string }) {
 
   const exportIcs = (s: Schedule) => {
     const set = data.sets.find((x) => x.id === s.setId);
-    if (set) return deliverIcs(toIcs(s, set), `tabata-${set.name}`);
+    if (set) return deliverIcs(toIcs(s, {
+      title: `Tập Tabata: ${set.name}`, detail: `${set.sets} set · ${set.workSec}s tập / ${set.restSec}s nghỉ · ${set.rounds} hiệp`, seconds: totalSec(set),
+    }), `tabata-${set.name}`);
   };
   const save = async () => {
     if (!form.setId) return;
@@ -31,11 +34,9 @@ export function SchedulePage({ setId }: { setId?: string }) {
     await exportIcs(form);
     setForm((f) => ({ ...f, id: uid() }));
   };
-  const toggleDay = (n: number) =>
-    setForm((f) => ({ ...f, repeatDays: f.repeatDays.includes(n) ? f.repeatDays.filter((x) => x !== n) : [...f.repeatDays, n].sort() }));
 
   return (
-    <Screen nav="schedule">
+    <Screen>
       <h1 className="text-[26px] font-bold">Lịch tập</h1>
       <WeekStrip data={data} dates />
 
@@ -81,13 +82,7 @@ export function SchedulePage({ setId }: { setId?: string }) {
             </div>
             <fieldset className="flex flex-col gap-1.5">
               <legend className="mb-1.5 text-xs text-ink-3">Lặp lại (bỏ trống nếu tập 1 lần)</legend>
-              <div className="flex gap-1.5">
-                {DOW.map((d, i) => {
-                  const on = form.repeatDays.includes(i + 1);
-                  return <button key={d} type="button" aria-pressed={on} onClick={() => toggleDay(i + 1)}
-                    className={`h-11 flex-1 rounded-xl border border-line text-xs font-bold ${on ? 'bg-work text-bg' : 'bg-surface text-ink-3'}`}>{d}</button>;
-                })}
-              </div>
+              <DayPicker value={form.repeatDays} onChange={(repeatDays) => setForm({ ...form, repeatDays })} />
             </fieldset>
             <button className={primary} onClick={save}><Icon name="cal" size={18} />Lưu và thêm vào lịch điện thoại</button>
             <p className="text-center text-xs text-ink-3" role="status">{msg || 'Máy sẽ mở hoặc tải file lịch để anh xác nhận'}</p>

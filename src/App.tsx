@@ -6,7 +6,9 @@ import { Run } from './screens/Run';
 import { Builder } from './screens/Builder';
 import { Sets } from './screens/Sets';
 import { ExerciseDetail, Library } from './screens/Library';
-// Tạm ẩn hẹn giờ tập: Schedule.tsx + lib/ics.ts vẫn giữ, gắn lại route ở đây để bật.
+// Hẹn giờ cho từng set Tabata vẫn ẩn (Schedule.tsx). Nhắc giờ tập kháng lực ở Remind.tsx.
+import { Explore } from './screens/Explore';
+import { Remind } from './screens/Remind';
 import { SettingsPage } from './screens/Settings';
 import { BodyPage } from './screens/BodyPage';
 import { ProgramList } from './screens/program/ProgramList';
@@ -43,6 +45,8 @@ export function App() {
     : page === 'edit' ? <Builder key={id ?? 'new'} setId={id} />
     : page === 'sets' ? <Sets />
     : page === 'library' ? (id ? <ExerciseDetail key={id} slug={id} /> : <Library />)
+    : page === 'explore' ? <Explore />
+    : page === 'remind' ? <Remind />
     : page === 'body' ? <BodyPage />
     : page === 'program' ? (id ? <ProgramDetail key={id} id={id} /> : <ProgramList />)
     : page === 'program-edit' ? <ProgramEditor key={id ?? 'new'} id={id} />

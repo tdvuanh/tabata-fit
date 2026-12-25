@@ -1,21 +1,28 @@
+import { useState } from 'react';
 import { ExerciseArt } from '../../components/ExerciseArt';
 import { unlockAudio } from '../../lib/audio';
 import { itemLine, minutes, nameVi, type Item, type Profile, type StrengthLog } from '../../lib/plan';
 import { buildWorkout, type Program } from '../../lib/program';
 import { actions, uid } from '../../lib/store';
-import { Footer, Screen, TopBar, primary } from '../../ui';
+import { Footer, Screen, TopBar, ghost, primary } from '../../ui';
+import { Warmup } from './Warmup';
 
-/** Buổi hôm nay có những bài nào, vì sao; bấm bắt đầu thì tạo buổi mới. */
+/** Buổi hôm nay có những bài nào, vì sao. Khởi động xong (hoặc bỏ qua) thì tạo buổi mới. */
 export function Preview({ program, profile, logs }: { program: Program; profile: Profile; logs: StrengthLog[] }) {
+  const [warming, setWarming] = useState(false);
   const { day, title, items } = buildWorkout(profile, logs, program);
   const start = () => {
-    unlockAudio();
     actions.saveStrength({ id: uid(), program: program.id, day, startedAt: new Date().toISOString(), items });
   };
+  if (warming) return <Warmup onDone={start} onExit={() => setWarming(false)} />;
   return (
-    <Screen footer={<Footer><button className={primary + ' w-full'} onClick={start}>Bắt đầu tập</button></Footer>}>
+    <Screen footer={
+      <Footer className="flex flex-col gap-3">
+        <button className={primary} onClick={() => { unlockAudio(); setWarming(true); }}>Khởi động rồi tập</button>
+        <button className={ghost} onClick={() => { unlockAudio(); start(); }}>Đã khởi động, vào tập luôn</button>
+      </Footer>}>
       <TopBar title={title ? `Buổi ${day}, ${title}` : `Buổi ${day}`} back="#/" />
-      <p className="text-sm leading-relaxed text-ink-2">Chừng {minutes(items)} phút. Khởi động 5 phút trước: đi bộ tại chỗ, xoay vai, xoay hông, squat không tạ vài cái.</p>
+      <p className="text-sm leading-relaxed text-ink-2">Chừng {minutes(items)} phút. Trước đó có 5 phút khởi động, làm theo mô hình là được.</p>
       <ul className="flex flex-col gap-2">{items.map((it) => <PreviewItem key={it.slot} item={it} />)}</ul>
     </Screen>
   );

@@ -17,4 +17,5 @@ export interface Solved {
 export type RawSolved = Omit<Solved, 'bones'> & Record<string, Bone>;
 export interface Rig { solve(p: Pose): RawSolved; p: Record<string, Vector3> }
 export function makeRig(m: BodyModel): Rig;
+export function swap(p: Pose): Pose;
 export function between(a: Pose, b: Pose, t: number, slide?: number): Pose & { p: [number, number, number] };

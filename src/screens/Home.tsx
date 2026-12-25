@@ -1,7 +1,7 @@
 import { actions, useData } from '../lib/store';
 import { activeLog, advice, minutes, nameVi, setsDone, type Advice, type Profile, type StrengthLog } from '../lib/plan';
 import { activeProgram, buildWorkout, findProgram, perWeek, progress, type Program } from '../lib/program';
-import { Icon, Play, Screen, ghost, primary } from '../ui';
+import { DOW, Icon, Play, Screen, ghost, primary } from '../ui';
 import { Tour } from '../components/Tour';
 import { WeekStrip } from '../components/WeekStrip';
 
@@ -9,8 +9,7 @@ const TOUR = [
   { target: 'today', text: 'Trả lời hai câu là app lên buổi tập kháng lực cho bạn. Tập xong, buổi sau tự chỉnh độ khó theo kết quả.' },
   { target: 'week', text: 'Tập xong buổi nào, ngày đó trong tuần sẽ được tô màu. Nhìn vào là biết tuần này tập đều chưa.' },
   { target: 'nav-program', text: 'Giáo án có sẵn và giáo án bạn tự soạn nằm ở đây. Mở ra là thấy từng buổi tập bài gì, mấy set.' },
-  { target: 'nav-body', text: 'Tab Cơ thể có mô hình 3D. Chạm vào một cơ để xem cơ đó làm việc gì và tập bằng bài nào.' },
-  { target: 'nav-sets', text: 'Hẹn giờ Tabata nằm ở đây, có set mẫu và set bạn tự tạo.' },
+  { target: 'nav-explore', text: 'Muốn xem thêm bài tập, mô hình cơ thể 3D hay tập Tabata thì vào Khám phá.' },
   { target: 'settings', text: 'Vào Cài đặt để chỉnh âm thanh, sao lưu và cài app ra màn hình chính. Cài rồi thì không có mạng vẫn tập được.' },
 ];
 const SAY: Record<Advice, string> = {
@@ -23,6 +22,7 @@ const SAY: Record<Advice, string> = {
 export function Home() {
   const data = useData();
   const { profile, strength, programs } = data;
+  const remind = profile?.remind;
   const active = activeLog(strength);
   // đang tập dở buổi của giáo án nào thì hiện giáo án đó
   const program = findProgram(active?.program, programs) ?? activeProgram(profile, programs);
@@ -40,7 +40,7 @@ export function Home() {
       {profile ? <TodayCard program={program} profile={profile} logs={strength} active={active} /> : (
         <section data-tour="today" className="flex flex-col gap-3.5 rounded-3xl border border-line bg-surface p-5">
           <h2 className="font-num text-[36px] leading-tight font-bold">Tập kháng lực tại nhà</h2>
-          <p className="text-sm leading-relaxed text-ink-2">Dành cho người mới. Trả lời hai câu, app lên giáo án 8 tuần cho bạn, có mô hình 3D làm mẫu từng bài.{data.logs.length > 0 && ' Hẹn giờ Tabata và các set của bạn giờ nằm ở tab Tabata.'}</p>
+          <p className="text-sm leading-relaxed text-ink-2">Dành cho người mới. Trả lời hai câu, app lên giáo án 8 tuần cho bạn, có mô hình 3D làm mẫu từng bài.{data.logs.length > 0 && ' Hẹn giờ Tabata và các set của bạn giờ nằm trong Khám phá.'}</p>
           <a href="#/plan" className={primary}>Bắt đầu</a>
         </section>
       )}
@@ -50,7 +50,8 @@ export function Home() {
           <h2 className="font-bold">Tuần này</h2>
           {profile && <span className="text-[13px] text-ink-3">{advice({ days: perWeek(program, profile) }, strength).week}/{perWeek(program, profile)} buổi kháng lực</span>}
         </div>
-        <WeekStrip data={{ ...data, schedules: [] }} />
+        <WeekStrip data={{ ...data, schedules: remind ? [{ id: '', setId: '', startDate: '', time: remind.time, repeatDays: remind.days, remindBeforeMin: 0 }] : [] }} />
+        {profile && <a href="#/remind" className={ghost}><Icon name="cal" size={18} />{remind ? `Tập lúc ${remind.time}, ${remind.days.map((n) => DOW[n - 1]).join(' ')}` : 'Đặt giờ nhắc tập'}</a>}
       </section>
 
       {profile && (

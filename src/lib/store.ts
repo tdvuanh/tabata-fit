@@ -194,8 +194,12 @@ function isSchedule(s: any): s is Schedule {
   return s && typeof s.id === 'string' && typeof s.setId === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.startDate)
     && /^\d{2}:\d{2}$/.test(s.time) && num(s.remindBeforeMin) && Array.isArray(s.repeatDays) && s.repeatDays.every((n: unknown) => typeof n === 'number' && n >= 1 && n <= 7);
 }
+function isReminder(r: any) {
+  return r && /^\d{2}:\d{2}$/.test(r.time) && Array.isArray(r.days) && r.days.length > 0 && r.days.every((n: unknown) => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 7);
+}
 function isProfile(p: any): p is Profile {
-  return p && Array.isArray(p.equip) && p.equip.every((e: unknown) => e === 'band' || e === 'dumbbell') && num(p.days) && p.days >= 1 && (p.program === undefined || typeof p.program === 'string');
+  return p && Array.isArray(p.equip) && p.equip.every((e: unknown) => e === 'band' || e === 'dumbbell') && num(p.days) && p.days >= 1 && (p.program === undefined || typeof p.program === 'string')
+    && (p.remind === undefined || isReminder(p.remind));
 }
 function isStrength(l: any): l is StrengthLog {
   const kg = (v: unknown) => v === undefined || num(v);

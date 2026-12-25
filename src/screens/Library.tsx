@@ -6,13 +6,13 @@ import { AddToSet } from '../components/AddToSet';
 import { ArtCredit } from '../components/Credits';
 import { ExerciseBrowser } from '../components/ExerciseBrowser';
 import { ExerciseModel } from '../components/body/ExerciseModel';
-import { Footer, Icon, Screen, TopBar, go, primary } from '../ui';
+import { Footer, Icon, Screen, TopBar, ghost, go } from '../ui';
 
 /* ---------- #/library ---------- */
 export function Library() {
   return (
-    <Screen nav="library">
-      <h1 className="text-[26px] font-bold">Thư viện bài tập</h1>
+    <Screen nav="explore">
+      <TopBar title="Bài tập" back="#/explore" />
       <ExerciseBrowser onPick={(e) => go(`#/library/${e.slug}`)} />
       <ArtCredit />
     </Screen>
@@ -26,7 +26,7 @@ export function ExerciseDetail({ slug }: { slug: string }) {
   const [choose, setChoose] = useState(false);
   if (!e) {
     return (
-      <Screen nav="library">
+      <Screen nav="explore">
         <TopBar title="Bài tập" back="#/library" />
         <p className="py-8 text-center text-sm text-ink-3">Không tìm thấy bài tập này.</p>
       </Screen>
@@ -42,9 +42,9 @@ export function ExerciseDetail({ slug }: { slug: string }) {
   return (
     <Screen footer={
       <Footer>
-        <button className={primary + ' w-full'} onClick={() => setChoose(true)}><Icon name="plus" />Thêm vào set Tabata</button>
+        <button className={ghost + ' w-full'} onClick={() => setChoose(true)}><Icon name="plus" />Thêm vào set Tabata</button>
       </Footer>}>
-      <TopBar title="Bài tập" back="#/library" />
+      <TopBar title="Bài tập" back="#/library" prev />
       <ExerciseModel exercise={e} className="h-[46vh] shrink-0" />
       <div>
         <p className="text-[11px] font-bold tracking-wide text-work uppercase">{GROUPS[e.group]}</p>

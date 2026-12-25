@@ -4,8 +4,10 @@ import { getExercise } from './exercises.ts';
 import { GUIDE } from './guide.ts';
 
 export type Equip = 'band' | 'dumbbell';
+/** Giờ nhắc tập: days là thứ trong tuần, 1 là thứ hai. */
+export interface Reminder { days: number[]; time: string }
 /** program: giáo án đang theo, xem program.ts. */
-export interface Profile { equip: Equip[]; days: number; program?: string }
+export interface Profile { equip: Equip[]; days: number; program?: string; remind?: Reminder }
 /** n là số lần, hoặc số giây với bài giữ tư thế. */
 export interface SetDone { n: number; kg?: number }
 export interface Item { slot: string; slug: string; sets: number; target: number; kg?: number; why?: string; skipped?: boolean; done: SetDone[] }
