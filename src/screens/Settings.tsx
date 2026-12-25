@@ -1,3 +1,4 @@
+import { BodyCredit } from '../components/Credits';
 import { useEffect, useRef, useState } from 'react';
 import { actions, useData } from '../lib/store';
 import { beep, canVibrate, say, unlockAudio } from '../lib/audio';
@@ -118,6 +119,10 @@ export function SettingsPage() {
             {msg || (daysSince === null ? 'Chưa sao lưu lần nào' : `Sao lưu gần nhất: ${daysSince === 0 ? 'hôm nay' : daysSince + ' ngày trước'}`)}
           </p>
         </div>
+      </section>
+      <section className="flex flex-col gap-2">
+        <H>Nguồn mô hình 3D</H>
+        <BodyCredit />
       </section>
       <p className="text-center text-xs text-ink-3">Phiên bản {__APP_VERSION__}</p>
     </Screen>

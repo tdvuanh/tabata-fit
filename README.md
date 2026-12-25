@@ -35,7 +35,7 @@ Tên và cách làm tiếng Việt của các bài này ở `src/lib/guide.ts`. 
 - `src/components/`: phần dùng ở nhiều màn.
 - `src/screens/`: mỗi màn một file, màn tập kháng lực ở `workout/`. Màn này không import từ màn khác.
 
-Lưới theo giấy phép CC BY-SA 4.0, xem `public/body/LICENSE-ASSETS.txt`. Giữ phần ghi nguồn (`BodyCredit`) ở tab Cơ thể và trang chi tiết bài tập.
+Lưới theo giấy phép CC BY-SA 4.0, xem `public/body/LICENSE-ASSETS.txt`. Giữ phần ghi nguồn (`BodyCredit`) ở trang Cài đặt.
 
 ## Thư viện bài tập
 

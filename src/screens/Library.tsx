@@ -3,7 +3,7 @@ import { GUIDE } from '../lib/guide';
 import { equipVi, getExercise, muscleVi } from '../lib/exercises';
 import { GROUPS } from '../lib/timeline';
 import { AddToSet } from '../components/AddToSet';
-import { ArtCredit, BodyCredit } from '../components/Credits';
+import { ArtCredit } from '../components/Credits';
 import { ExerciseBrowser } from '../components/ExerciseBrowser';
 import { ExerciseModel } from '../components/body/ExerciseModel';
 import { Footer, Icon, Screen, TopBar, go, primary } from '../ui';
@@ -65,7 +65,6 @@ export function ExerciseDetail({ slug }: { slug: string }) {
         ))}
       </dl>
       <ArtCredit />
-      <BodyCredit />
       {choose && <AddToSet ex={e} onClose={() => setChoose(false)} />}
     </Screen>
   );

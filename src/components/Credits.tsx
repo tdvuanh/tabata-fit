@@ -8,10 +8,11 @@ export function ArtCredit() {
   );
 }
 
+/** CC BY-SA bắt buộc ghi nguồn trong app, nên đừng xoá; đang đặt ở Cài đặt. */
 export function BodyCredit() {
   const a = (href: string, t: string) => <a className="underline" href={href} target="_blank" rel="noreferrer">{t}</a>;
   return (
-    <p className="text-center text-[11px] leading-relaxed text-ink-3">
+    <p className="text-xs leading-relaxed text-ink-3">
       Mô hình 3D dựng từ {a('https://github.com/Z-Anatomy', 'Z-Anatomy')} (gốc từ BodyParts3D, © The Database Center for Life Science, CC BY 4.0),
       lớp mạc theo {a('https://github.com/nqwrc/3d-anatomy', 'nqwrc/3d-anatomy')}, khuôn mặt từ {a('https://github.com/makehumancommunity/makehuman', 'MakeHuman')} (CC0).
       Đã giản lược, gộp cơ và thêm khung xương cử động. Giấy phép {a('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0')}.

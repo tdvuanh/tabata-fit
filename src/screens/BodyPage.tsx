@@ -2,7 +2,6 @@ import { useState } from 'react';
 import type { BodyViewer, Depth, Selection } from '../body/viewer';
 import type { Part } from '../body/model';
 import { AnatomyModel } from '../components/body/AnatomyModel';
-import { BodyCredit } from '../components/Credits';
 import { ExerciseRow } from '../components/ExerciseRow';
 import { useBodyViewer } from '../hooks/useBodyViewer';
 import { EXERCISES, type Exercise } from '../lib/exercises';
@@ -38,7 +37,6 @@ export function BodyPage() {
           : <p className="text-sm text-ink-3">Chạm vào một cơ trên mô hình, hoặc chọn nhóm cơ ở trên, để xem cơ đó làm việc gì và tập bằng bài nào.</p>}
       </div>
       {viewer && sel && <MatchingExercises key={sel.g ?? sel.i} list={exercisesFor(viewer, sel)} target={part ? 'cơ này' : 'nhóm này'} />}
-      <BodyCredit />
     </Screen>
   );
 }
