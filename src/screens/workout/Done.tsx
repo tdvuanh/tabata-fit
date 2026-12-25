@@ -11,7 +11,7 @@ export function Done({ log, program }: { log: StrengthLog; program?: string }) {
         {sets > 0 && <SendResult text={reportText(log, program)} />}
         <a href="#/" className={primary}>Về trang chính</a>
       </Footer>}>
-      <h1 className="font-num text-[40px] leading-none font-extrabold text-work uppercase">{sets ? 'Xong buổi!' : 'Đã đóng buổi'}</h1>
+      <h1 className="tracking-tight text-[32px] leading-tight font-bold text-work">{sets ? 'Xong buổi!' : 'Đã đóng buổi'}</h1>
       <p className="text-sm text-ink-2">{sets ? `${sets} set trong ${spentMinutes(log)} phút. Buổi sau app tự chỉnh độ khó theo kết quả hôm nay.` : 'Buổi này chưa có set nào nên không tính vào tuần.'}</p>
       <LogItems log={log} />
     </Screen>

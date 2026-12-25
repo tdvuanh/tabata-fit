@@ -6,8 +6,8 @@ import { GROUPS, OrbitCamera } from './camera';
 import { color } from './color';
 import { Gear } from './gear';
 import { MeshLayer, PASS, type Pass } from './layer';
-import { buildGeometry, fetchMesh } from './mesh';
-import { fetchAsset, type BodyModel } from './model';
+import { buildGeometry } from './mesh';
+import { fetchMesh, type BodyModel } from './model';
 import { Motion, hasMotion, solve } from './motion';
 import { muscles } from './moves.js';
 import { paint, type Depth, type Selection } from './paint';
@@ -18,7 +18,7 @@ export type { Depth, Selection };
 
 export interface HostEvents { onPick?: (part: number | null) => void; onBusy?: (busy: boolean) => void }
 
-const SHADOW = 0x0b0c0f;
+const SHADOW = 0xcbd5b4;
 const TAP = 6; // px, kéo xa hơn thì là xoay chứ không phải chạm
 
 /** Cả app dùng chung một bản: canvas được gắn vào màn đang mở, rời màn thì ngừng vẽ. */
@@ -57,14 +57,7 @@ export class BodyViewer {
   private last = 0;
   private resizer = new ResizeObserver(() => this.resize());
 
-  /** Tải khung xương và vỏ. Lưới chi tiết nặng nên để lúc cần mới tải. */
-  static async load(onProgress?: (frac: number) => void) {
-    const model: BodyModel = await (await fetchAsset('body.json')).json();
-    const raw = await fetchMesh('skin.json', model.skin, onProgress);
-    return new BodyViewer(model, raw);
-  }
-
-  private constructor(model: BodyModel, skin: Uint8Array) {
+  constructor(model: BodyModel, skin: Uint8Array) {
     this.model = model;
     this.rig = makeRig(model);
     this.bind = solve(this.rig, model.bind);

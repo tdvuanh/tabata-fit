@@ -48,7 +48,7 @@ export function Session({ log, profile, onDone }: { log: StrengthLog; profile: P
     <div className="mx-auto flex h-full max-w-md flex-col">
       <main className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 pt-[calc(env(safe-area-inset-top)+16px)] pb-5">
         <div className="flex items-center justify-between">
-          <button aria-label="Thoát buổi tập" onClick={exit} className="flex size-11 items-center justify-center rounded-full bg-surface"><Icon name="close" /></button>
+          <button aria-label="Thoát buổi tập" onClick={exit} className="flex size-11 items-center justify-center rounded-full bg-surface shadow-card"><Icon name="close" /></button>
           <p className="text-sm font-semibold">Bài {index + 1}/{log.items.length} · Set {item.done.length + 1}/{item.sets}</p>
           <button data-tour="skip" className="h-11 min-w-11 text-sm font-semibold text-ink-3" onClick={() => update(skipExercise(log), false)}>Bỏ bài</button>
         </div>
@@ -71,7 +71,7 @@ function SessionProgress({ log, index }: { log: StrengthLog; index: number }) {
   return (
     <div className="flex shrink-0 gap-1" role="img" aria-label={`Đã xong ${setsDone(log)} set`}>
       {log.items.map((x, i) => (
-        <span key={x.slot} className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
+        <span key={x.slot} className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
           <span className="block h-full bg-work" style={{ width: `${i < index ? 100 : (x.done.length / x.sets) * 100}%` }} />
         </span>
       ))}

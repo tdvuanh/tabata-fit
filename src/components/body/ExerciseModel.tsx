@@ -11,10 +11,11 @@ export function ExerciseModel({ exercise, art = exercise.slug, className }: { ex
   const [playing, setPlaying] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
   useEffect(() => viewer?.show(exercise), [viewer, exercise]);
   useEffect(() => viewer?.setPlaying(playing), [viewer, playing]);
+  const drawing = <ExerciseArt slug={art} className="size-full text-ink" />;
   return (
     <BodyStage
       state={state} scroll className={className} label={`Mô hình 3D tập ${exercise.name}`}
-      fallback={<ExerciseArt slug={art} className="size-full text-ink" />}
+      poster={drawing} fallback={drawing}
       legend={<Legend helpers={exercise.secondary.length > 0} />}
       actions={viewer?.hasMotion(exercise) && <button className={stagePill(true)} onClick={() => setPlaying(!playing)}>{playing ? 'Dừng' : 'Chạy'}</button>}
     />

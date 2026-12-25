@@ -17,7 +17,7 @@ export function AddToSet({ ex, onClose }: { ex: Exercise; onClose: () => void })
     go(id ? `#/edit/${id}` : '#/edit');
   };
   return (
-    <div role="dialog" aria-modal="true" aria-label="Thêm vào set" className="fixed inset-0 z-40 flex items-end bg-black/60" onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label="Thêm vào set" className="fixed inset-0 z-40 flex items-end bg-ink/50" onClick={onClose}>
       <div className="mx-auto flex max-h-[80%] w-full max-w-md flex-col gap-3 rounded-t-3xl border-t border-line bg-surface p-5 pb-[max(20px,env(safe-area-inset-bottom))]" onClick={(ev) => ev.stopPropagation()}>
         <div className="flex items-center justify-between">
           <h2 className="text-[17px] font-bold">Thêm "{move}" vào</h2>

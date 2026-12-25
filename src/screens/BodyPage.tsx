@@ -46,7 +46,7 @@ function LayerTabs({ value, onChange }: { value: Depth; onChange: (d: Depth) => 
     <div className="-mt-2 grid shrink-0 grid-cols-4 gap-1.5">
       {LAYERS.map(([d, name]) => (
         <button key={d} aria-pressed={value === d} onClick={() => onChange(d)}
-          className={`h-11 rounded-xl text-[13px] font-semibold ${value === d ? 'bg-ink text-bg' : 'bg-surface text-ink-2'}`}>{name}</button>
+          className={`h-11 rounded-xl text-[13px] font-semibold ${value === d ? 'bg-work text-white' : 'bg-surface text-ink-2'}`}>{name}</button>
       ))}
     </div>
   );
@@ -57,7 +57,7 @@ function GroupChips({ groups, active, onPick }: { groups: string[]; active?: str
     <div className="-mx-5 flex shrink-0 gap-2 overflow-x-auto px-5 pb-1">
       {groups.map((g) => (
         <button key={g} aria-pressed={active === g} onClick={() => onPick(g)}
-          className={`h-11 shrink-0 rounded-full border px-4 text-[13px] font-semibold ${active === g ? 'border-ink bg-ink text-bg' : 'border-line text-ink-2'}`}>{g}</button>
+          className={`h-11 shrink-0 rounded-full border px-4 text-[13px] font-semibold ${active === g ? 'border-work bg-work text-white' : 'border-line-strong bg-surface text-ink-2'}`}>{g}</button>
       ))}
     </div>
   );
@@ -65,7 +65,7 @@ function GroupChips({ groups, active, onPick }: { groups: string[]; active?: str
 
 function PartCard({ part, onClose }: { part: Part; onClose: () => void }) {
   return (
-    <div className="flex flex-col gap-1 rounded-2xl border border-line bg-surface p-4">
+    <div className="flex flex-col gap-1 rounded-2xl bg-surface shadow-card p-4">
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-[20px] leading-tight font-bold">{part.n}</h2>
         <button aria-label="Bỏ chọn" className="-mt-2 -mr-2 flex size-11 shrink-0 items-center justify-center text-ink-3" onClick={onClose}><Icon name="close" size={18} /></button>

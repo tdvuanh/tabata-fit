@@ -53,15 +53,15 @@ function TourSteps({ steps: all, onDone: finish }: { steps: TourStep[]; onDone: 
   const ring = { top, left, width: Math.min(innerWidth - 2, r.right + pad) - left, height: Math.min(innerHeight - 2, r.bottom + pad) - top };
   return (
     <div role="dialog" aria-modal="true" aria-label="Hướng dẫn sử dụng" className="fixed inset-0 z-50" onKeyDown={(e) => e.key === 'Escape' && onDone()}>
-      <div className="pointer-events-none absolute rounded-2xl shadow-[0_0_0_9999px_rgba(0,0,0,0.72)] ring-2 ring-work transition-all duration-200"
+      <div className="pointer-events-none absolute rounded-2xl shadow-[0_0_0_9999px_rgba(23,41,29,0.6)] ring-3 ring-sun transition-all duration-200"
         style={ring} />
-      <div className="absolute inset-x-4 mx-auto max-w-sm rounded-2xl border border-line bg-surface p-4 shadow-lg"
+      <div className="absolute inset-x-4 mx-auto max-w-sm rounded-2xl bg-surface shadow-card p-4 shadow-lg"
         style={below ? { top: r.bottom + pad + 12 } : !above ? { bottom: 12 } : { bottom: innerHeight - r.top + pad + 12 }}>
         {steps.length > 1 && <p className="text-xs font-semibold text-ink-3">{i + 1}/{steps.length}</p>}
         <p aria-live="polite" className="mt-1 text-[15px] leading-relaxed">{steps[i].text}</p>
         <div className="mt-3 flex items-center justify-end gap-2">
           {!last && <button className="h-11 px-3 text-sm font-semibold text-ink-3" onClick={onDone}>Bỏ qua</button>}
-          <button ref={nextBtn} className="h-11 rounded-full bg-work px-5 text-sm font-bold text-bg" onClick={next}>{last ? 'Đã hiểu' : 'Tiếp'}</button>
+          <button ref={nextBtn} className="h-11 rounded-full bg-work px-5 text-sm font-bold text-white" onClick={next}>{last ? 'Đã hiểu' : 'Tiếp'}</button>
         </div>
       </div>
     </div>

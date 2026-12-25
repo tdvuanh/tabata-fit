@@ -25,7 +25,7 @@ export function ProgramList() {
     <Screen nav="program">
       <div className="flex items-center justify-between">
         <h1 className="text-[26px] font-bold">Giáo án</h1>
-        <a href="#/program-edit" aria-label="Soạn giáo án mới" className="flex size-11 items-center justify-center rounded-full bg-work text-bg"><Icon name="plus" /></a>
+        <a href="#/program-edit" aria-label="Soạn giáo án mới" className="flex size-11 items-center justify-center rounded-full bg-work text-white"><Icon name="plus" /></a>
       </div>
       <section className="flex flex-col gap-2.5">
         <h2 className="font-bold">Của bạn</h2>

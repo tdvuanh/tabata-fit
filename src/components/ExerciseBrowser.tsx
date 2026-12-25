@@ -10,7 +10,7 @@ export function ExerciseBrowser({ onPick, picked }: { onPick: (e: Exercise) => v
   const [group, setGroup] = useState<Group | undefined>();
   const [noEquip, setNoEquip] = useState(false);
   const list = searchExercises(q, { group, noEquip });
-  const chip = (on: boolean) => `h-11 shrink-0 rounded-full border px-4 text-[13px] font-semibold ${on ? 'border-ink bg-ink text-bg' : 'border-line text-ink-2'}`;
+  const chip = (on: boolean) => `h-11 shrink-0 rounded-full border px-4 text-[13px] font-semibold ${on ? 'border-work bg-work text-white' : 'border-line-strong bg-surface text-ink-2'}`;
   return (
     <>
       <label className="sr-only" htmlFor="ex-search">Tìm bài tập</label>
@@ -30,7 +30,7 @@ export function ExerciseBrowser({ onPick, picked }: { onPick: (e: Exercise) => v
           const n = picked?.filter((m) => m === e.name).length ?? 0;
           return (
             <ExerciseRow key={e.slug} e={e} onClick={() => onPick(e)} right={picked
-                  && <span className={`flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-sm font-bold ${n ? 'bg-work text-bg' : 'bg-surface-2 text-work'}`}>{n ? `×${n}` : <Icon name="plus" size={18} />}</span>} />
+                  && <span className={`flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-sm font-bold ${n ? 'bg-work text-white' : 'bg-surface-2 text-work'}`}>{n ? `×${n}` : <Icon name="plus" size={18} />}</span>} />
           );
         })}
       </ul>

@@ -13,7 +13,7 @@ export function ExercisePicker({ moves, onAdd, onClose }: { moves: string[]; onA
         </Footer>}>
         <div className="flex items-center justify-between">
           <h1 className="text-[20px] font-bold">Chọn động tác</h1>
-          <button aria-label="Đóng" className="flex size-11 items-center justify-center rounded-full bg-surface" onClick={onClose}><Icon name="close" /></button>
+          <button aria-label="Đóng" className="flex size-11 items-center justify-center rounded-full bg-surface shadow-card" onClick={onClose}><Icon name="close" /></button>
         </div>
         <ExerciseBrowser picked={moves} onPick={onAdd} />
       </Screen>

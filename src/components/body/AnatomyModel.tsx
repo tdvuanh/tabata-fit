@@ -15,6 +15,7 @@ export function AnatomyModel({ state, selection, depth, onPick, className }: {
   return (
     <BodyStage
       state={state} onPick={onPick} className={className} label="Mô hình cơ thể 3D"
+      poster={<img src="intro/co-the.png" alt="" className="size-full object-contain" />}
       fallback={<p className="absolute inset-0 flex items-center justify-center p-8 text-center text-sm text-ink-3">Không mở được mô hình 3D trên máy này. Kiểm tra mạng rồi mở lại trang.</p>}
     />
   );

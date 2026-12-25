@@ -19,7 +19,7 @@ export function Warmup({ onDone, onExit }: { onDone: () => void; onExit: () => v
     <div className="mx-auto flex h-full max-w-md flex-col">
       <main className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 pt-[calc(env(safe-area-inset-top)+16px)] pb-5">
         <div className="flex items-center justify-between">
-          <button aria-label="Thoát khởi động" onClick={onExit} className="flex size-11 items-center justify-center rounded-full bg-surface"><Icon name="close" /></button>
+          <button aria-label="Thoát khởi động" onClick={onExit} className="flex size-11 items-center justify-center rounded-full bg-surface shadow-card"><Icon name="close" /></button>
           <p className="text-sm font-semibold">Khởi động {index + 1}/{WARMUP.length}</p>
           <button className="h-11 min-w-11 text-sm font-semibold text-ink-3" onClick={onDone}>Bỏ qua</button>
         </div>
@@ -39,5 +39,5 @@ export function Warmup({ onDone, onExit }: { onDone: () => void; onExit: () => v
 
 function Clock({ seconds, onEnd }: { seconds: number; onEnd: () => void }) {
   const { left } = useCountdown(seconds, onEnd);
-  return <p className="text-center font-num text-[56px] leading-none font-extrabold text-work tabular-nums" role="timer">{fmt(left)}</p>;
+  return <p className="text-center tracking-tight text-[48px] leading-none font-bold text-work tabular-nums" role="timer">{fmt(left)}</p>;
 }

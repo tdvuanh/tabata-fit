@@ -47,8 +47,8 @@ export function Intro() {
 function SlideView({ slide, hidden }: { slide: Slide; hidden: boolean }) {
   return (
     <section aria-hidden={hidden} className="flex w-full shrink-0 snap-center snap-always flex-col gap-4 overflow-y-auto px-5">
-      <img src={slide.image} alt="" className="min-h-40 w-full flex-1 basis-0 object-contain" />
-      <h1 className="shrink-0 font-num text-[36px] leading-tight font-bold">{slide.title}</h1>
+      <img src={slide.image} alt="" className="min-h-40 w-full flex-1 basis-0 rounded-3xl bg-leaf object-contain p-4" />
+      <h1 className="shrink-0 tracking-tight text-[28px] leading-tight font-bold">{slide.title}</h1>
       {slide.text && <p className="shrink-0 text-base leading-relaxed text-ink-2">{slide.text}</p>}
       {slide.points && (
         <ul className="flex shrink-0 flex-col gap-2.5">

@@ -31,8 +31,8 @@ export function WeekStrip({ data, dates = false }: { data: Data; dates?: boolean
         return (
           <div key={day} className="flex flex-col items-center gap-1.5" aria-label={`${DOW[i]} ${d.getDate()}: ${status}`}>
             <span className={`text-xs font-semibold ${day === today ? 'text-ink' : 'text-ink-3'}`}>{DOW[i]}</span>
-            <span className={`flex size-10 items-center justify-center rounded-full font-num text-lg font-bold ${
-              done ? 'bg-work text-bg' : plan ? 'border-2 border-dashed border-work text-work' : 'border border-line bg-surface text-ink-3'}`}>
+            <span className={`flex size-10 items-center justify-center rounded-full tracking-tight text-lg font-bold ${
+              done ? 'bg-work text-white' : plan ? 'border-2 border-dashed border-work text-work' : 'border border-line bg-surface text-ink-3'}`}>
               {dates ? d.getDate() : ''}
             </span>
           </div>

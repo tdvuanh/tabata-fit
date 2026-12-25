@@ -15,8 +15,8 @@ export function Explore() {
       <ul className="flex flex-col gap-3">
         {PLACES.map(([href, icon, title, hint]) => (
           <li key={href}>
-            <a href={href} className="flex items-center gap-4 rounded-3xl border border-line bg-surface p-4">
-              <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-surface-2 text-work"><Icon name={icon} size={28} /></span>
+            <a href={href} className="flex items-center gap-4 rounded-3xl bg-surface shadow-card p-4">
+              <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-leaf text-work"><Icon name={icon} size={28} /></span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-[17px] font-bold">{title}</span>
                 <span className="text-sm leading-relaxed text-ink-2">{hint}</span>

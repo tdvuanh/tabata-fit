@@ -109,7 +109,7 @@ export function SettingsPage() {
 
       <section className="flex flex-col gap-2">
         <H>Dữ liệu</H>
-        <div className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
+        <div className="flex flex-col gap-3 rounded-2xl bg-surface shadow-card p-4">
           <p className="text-[13px] leading-relaxed text-ink-2">Set và lịch tập chỉ lưu trên máy này. Xoá dữ liệu trình duyệt là mất, nên thỉnh thoảng sao lưu.</p>
           <div className="flex gap-2">
             <button className={ghost + ' flex-1'} onClick={exportBackup}>Xuất bản sao lưu</button>

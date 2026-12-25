@@ -13,11 +13,11 @@ export function RestPanel({ onDone, onSkip }: { onDone: () => void; onSkip: () =
   return (
     <>
       <div className="flex items-center justify-between">
-        <span className="text-sm text-rest-ink">Nghỉ, lấy lại hơi</span>
-        <span className="font-num text-[44px] leading-none font-extrabold text-rest tabular-nums" role="timer">{fmt(left)}</span>
+        <span className="text-sm text-rest">Nghỉ, lấy lại hơi</span>
+        <span className="tracking-tight text-[36px] leading-none font-bold text-rest tabular-nums" role="timer">{fmt(left)}</span>
         <button className={ghost} onClick={() => extend(15)}>+15s</button>
       </div>
-      <button className="flex h-13 items-center justify-center rounded-full bg-rest px-5 font-bold text-bg" onClick={onSkip}>Tập luôn</button>
+      <button className="flex h-13 items-center justify-center rounded-xl bg-rest px-5 font-bold text-white" onClick={onSkip}>Tập luôn</button>
     </>
   );
 }
@@ -56,7 +56,7 @@ function HoldTimer({ seconds, onStop }: { seconds: number; onStop: (sec: number)
   const { left } = useCountdown(seconds, () => onStop(seconds));
   return (
     <>
-      <p className="text-center font-num text-[56px] leading-none font-extrabold text-work tabular-nums" role="timer">{left}</p>
+      <p className="text-center tracking-tight text-[48px] leading-none font-bold text-work tabular-nums" role="timer">{left}</p>
       <button className={ghost + ' h-13'} onClick={() => onStop(seconds - left)}>Dừng ở đây</button>
     </>
   );

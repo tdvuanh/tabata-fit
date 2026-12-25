@@ -31,8 +31,8 @@ export function Preview({ program, profile, logs }: { program: Program; profile:
 function PreviewItem({ item }: { item: Item }) {
   return (
     <li>
-      <a href={`#/library/${item.slug}`} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-2 pr-3">
-        <ExerciseArt slug={item.slug} play={false} className="size-15 shrink-0 rounded-xl bg-surface-2 text-ink" />
+      <a href={`#/library/${item.slug}`} className="flex items-center gap-3 rounded-2xl bg-surface shadow-card p-2 pr-3">
+        <ExerciseArt slug={item.slug} play={false} className="size-15 shrink-0 rounded-xl bg-leaf text-ink" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="font-semibold">{nameVi(item.slug)}</span>
           <span className="text-[13px] text-ink-2">{itemLine(item)}</span>

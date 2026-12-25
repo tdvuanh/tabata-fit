@@ -56,7 +56,7 @@ export function ExerciseDetail({ slug }: { slug: string }) {
           {guide.how.map((h) => <li key={h}>{h}</li>)}
         </ol>
       )}
-      <dl className="flex shrink-0 flex-col rounded-2xl border border-line bg-surface">
+      <dl className="flex shrink-0 flex-col rounded-2xl bg-surface shadow-card">
         {rows.map(([k, v]) => (
           <div key={k} className="flex gap-3 border-b border-surface-2 px-4 py-3 last:border-0">
             <dt className="w-20 shrink-0 text-sm text-ink-3">{k}</dt>

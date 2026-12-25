@@ -34,12 +34,12 @@ export function Home() {
           <p className="text-[13px] text-ink-3">{new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit' })}</p>
           <h1 className="text-[22px] font-bold">Hôm nay tập gì?</h1>
         </div>
-        <a href="#/settings" data-tour="settings" aria-label="Cài đặt" className="flex size-11 items-center justify-center rounded-full border border-line bg-surface"><Icon name="gear" /></a>
+        <a href="#/settings" data-tour="settings" aria-label="Cài đặt" className="flex size-11 items-center justify-center rounded-full bg-surface shadow-card"><Icon name="gear" /></a>
       </div>
 
       {profile ? <TodayCard program={program} profile={profile} logs={strength} active={active} /> : (
-        <section data-tour="today" className="flex flex-col gap-3.5 rounded-3xl border border-line bg-surface p-5">
-          <h2 className="font-num text-[36px] leading-tight font-bold">Tập kháng lực tại nhà</h2>
+        <section data-tour="today" className="flex flex-col gap-3.5 rounded-3xl bg-surface shadow-card p-5">
+          <h2 className="tracking-tight text-[28px] leading-tight font-bold">Tập kháng lực tại nhà</h2>
           <p className="text-sm leading-relaxed text-ink-2">Dành cho người mới. Trả lời hai câu, app lên giáo án 8 tuần cho bạn, có mô hình 3D làm mẫu từng bài.{data.logs.length > 0 && ' Hẹn giờ Tabata và các set của bạn giờ nằm trong Khám phá.'}</p>
           <a href="#/plan" className={primary}>Bắt đầu</a>
         </section>
@@ -73,10 +73,10 @@ function TodayCard({ program, profile, logs, active }: { program: Program; profi
   const { state } = advice({ days: perWeek(program, profile) }, logs);
   const train = state === 'train';
   return (
-    <section data-tour="today" className="flex flex-col gap-3.5 rounded-3xl border border-line bg-surface p-5">
+    <section data-tour="today" className="flex flex-col gap-3.5 rounded-3xl bg-surface shadow-card p-5">
       <div>
         <p className="text-[13px] font-semibold text-work">{active ? 'Buổi đang tập dở' : SAY[state]}</p>
-        <h2 className="font-num text-[36px] leading-tight font-bold">{active || train ? 'Buổi' : 'Buổi tới:'} {day}{title && `, ${title.toLowerCase()}`}</h2>
+        <h2 className="tracking-tight text-[28px] leading-tight font-bold">{active || train ? 'Buổi' : 'Buổi tới:'} {day}{title && `, ${title.toLowerCase()}`}</h2>
         <p className="text-[13px] text-ink-3">{program.name}, {over ? 'đã xong giáo án' : `tuần ${week}/${program.weeks}`}</p>
         <p className="text-[13px] text-ink-3">{items.length} bài · chừng {minutes(items)} phút</p>
       </div>

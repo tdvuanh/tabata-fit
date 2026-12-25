@@ -52,13 +52,13 @@ export function PlanPage() {
         <div className="grid grid-cols-2 gap-2.5">
           {[2, 3].map((n) => (
             <button key={n} aria-pressed={days === n} className={opt(days === n)} onClick={() => setDays(n)}>
-              <span className="block font-num text-[28px] leading-none font-bold">{n} buổi</span>
+              <span className="block tracking-tight text-[28px] leading-none font-bold">{n} buổi</span>
             </button>
           ))}
         </div>
         <p className="text-[13px] leading-relaxed text-ink-3">Mỗi buổi tập toàn thân, cách nhau ít nhất một ngày để cơ kịp hồi.</p>
       </section>}
-      <p data-tour="health" className="rounded-2xl bg-surface p-4 text-[13px] leading-relaxed text-ink-2">
+      <p data-tour="health" className="rounded-2xl bg-surface shadow-card p-4 text-[13px] leading-relaxed text-ink-2">
         Bạn có bệnh tim, huyết áp cao, đang mang thai, mới mổ hoặc hay đau ngực, chóng mặt khi vận động thì hỏi bác sĩ trước khi tập. Đang tập mà đau nhói ở khớp thì dừng bài đó lại.
       </p>
       <Tour name="tourPlan" steps={TOUR} />
