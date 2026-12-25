@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { actions, useData } from '../lib/store';
 import { GROUPS, totalSec, fmt, type Group } from '../lib/timeline';
-import { Icon, Play, Screen, Tour } from '../ui';
+import { Icon, Play, Screen } from '../ui';
+import { Tour } from '../components/Tour';
 
 const TOUR = [
   { target: 'filter', text: 'Lọc set theo nhóm cơ: toàn thân, bụng, chân... để tìm nhanh bài muốn tập.' },

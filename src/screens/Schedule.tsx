@@ -3,7 +3,7 @@ import { actions, getData, uid, useData, type Schedule } from '../lib/store';
 import { deliverIcs, nextOccurrence, toIcs } from '../lib/ics';
 import { totalSec, fmt } from '../lib/timeline';
 import { DOW, Icon, Play, Screen, field, primary } from '../ui';
-import { WeekStrip, ymd } from './WeekStrip';
+import { WeekStrip, ymd } from '../components/WeekStrip';
 
 export function SchedulePage({ setId }: { setId?: string }) {
   const data = useData();
@@ -60,7 +60,7 @@ export function SchedulePage({ setId }: { setId?: string }) {
         </ul>
       )}
 
-      <section className="flex flex-col gap-3.5 rounded-[20px] border border-[#22252a] bg-bar p-4">
+      <section className="flex flex-col gap-3.5 rounded-[20px] border border-surface-2 bg-bar p-4">
         <h2 className="font-bold">Hẹn buổi tập</h2>
         {data.sets.length === 0 ? (
           <p className="text-sm text-ink-2">Chưa có set nào. <a href="#/edit" className="font-semibold text-work">Tạo set trước</a>.</p>

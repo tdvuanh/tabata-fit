@@ -1,12 +1,12 @@
 import { useData } from '../lib/store';
-import { isTimed, nameVi, setsDone, type SetDone } from '../lib/plan';
+import { amount, nameVi, setsDone, type SetDone } from '../lib/plan';
 import { Screen, TopBar } from '../ui';
-import { LogItems } from './Workout';
+import { LogItems } from '../components/LogItems';
 
 const day = (s: string) => new Date(s).toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit' });
 /** Set tốt nhất: tạ nặng hơn trước, bằng tạ thì nhiều lần hơn. */
 const best = (d: SetDone[]) => d.reduce((a, b) => ((b.kg ?? 0) - (a.kg ?? 0) || b.n - a.n) > 0 ? b : a);
-const show = (slug: string, d: SetDone) => `${d.n} ${isTimed(slug) ? 'giây' : 'lần'}${d.kg ? ` × ${d.kg} kg` : ''}`;
+const show = (slug: string, d: SetDone) => `${amount(slug, d.n)}${d.kg ? ` × ${d.kg} kg` : ''}`;
 
 /* ---------- #/progress ---------- */
 export function Progress() {
@@ -24,7 +24,7 @@ export function Progress() {
           <h2 className="font-bold">Từ buổi đầu tới giờ</h2>
           <ul className="flex flex-col rounded-2xl border border-line bg-surface">
             {grown.map(([slug, d]) => (
-              <li key={slug} className="flex flex-col gap-0.5 border-b border-[#22252a] px-4 py-3 last:border-0">
+              <li key={slug} className="flex flex-col gap-0.5 border-b border-surface-2 px-4 py-3 last:border-0">
                 <span className="text-sm font-semibold">{nameVi(slug)}</span>
                 <span className="text-[13px] text-ink-3">{show(slug, d[0])} → <span className="font-semibold text-work">{show(slug, d.at(-1)!)}</span></span>
               </li>

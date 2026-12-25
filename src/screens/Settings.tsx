@@ -60,14 +60,14 @@ export function SettingsPage() {
         <div className={card}>
           <Toggle label="Bíp đếm ngược 3, 2, 1" hint="Trước khi đổi sang tập hoặc nghỉ" checked={s.beep} onChange={(v) => set({ beep: v })} />
           <Toggle label="Giọng đọc" hint='Đọc "Tập", "Nghỉ" và tên động tác' checked={s.voice} onChange={(v) => set({ voice: v })} />
-          <label className="flex items-center gap-3 border-b border-[#22252a] px-4 py-2.5">
+          <label className="flex items-center gap-3 border-b border-surface-2 px-4 py-2.5">
             <span className="flex-1 text-[15px] font-semibold">Giọng</span>
             <select className="h-11 rounded-xl border border-line bg-surface-2 px-2.5 text-base" value={s.voiceLang} onChange={(e) => set({ voiceLang: e.target.value as 'vi-VN' | 'en-US' })}>
               <option value="vi-VN">Tiếng Việt</option>
               <option value="en-US">English</option>
             </select>
           </label>
-          <label className="flex flex-col gap-2 border-b border-[#22252a] px-4 py-3.5">
+          <label className="flex flex-col gap-2 border-b border-surface-2 px-4 py-3.5">
             <span className="flex justify-between"><span className="text-[15px] font-semibold">Âm lượng</span><span className="text-[13px] text-ink-3">{Math.round(s.volume * 100)}%</span></span>
             <input type="range" min={0} max={100} value={Math.round(s.volume * 100)} onChange={(e) => set({ volume: Number(e.target.value) / 100 })} className="h-7 w-full accent-work" />
           </label>

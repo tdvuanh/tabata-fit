@@ -10,7 +10,7 @@ import { ExerciseDetail, Library } from './screens/Library';
 import { SettingsPage } from './screens/Settings';
 import { BodyPage } from './screens/BodyPage';
 import { PlanPage } from './screens/PlanPage';
-import { Workout } from './screens/Workout';
+import { Workout } from './screens/workout/Workout';
 import { Progress } from './screens/Progress';
 
 export function App() {

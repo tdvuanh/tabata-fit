@@ -15,6 +15,11 @@ export const REST_SEC = 90;
 export const isTimed = (slug: string) => !!getExercise(slug)?.timed;
 export const isWeighted = (slug: string) => getExercise(slug)?.equipment === 'Dumbbell';
 export const nameVi = (slug: string) => GUIDE[slug]?.vi ?? getExercise(slug)?.name ?? slug;
+const unit = (slug: string) => (isTimed(slug) ? 'giây' : 'lần');
+export const sideNote = (slug: string) => (GUIDE[slug]?.side ? ' mỗi bên' : '');
+/** "12 lần", "30 giây"; n có thể là danh sách như "12, 10". */
+export const amount = (slug: string, n: number | string) => `${n} ${unit(slug)}`;
+export const itemLine = (it: Item) => `${it.sets} set × ${amount(it.slug, it.target)}${sideNote(it.slug)}${it.kg ? ` · ${it.kg} kg` : ''}`;
 const range = (slug: string) => (isTimed(slug) ? { lo: 20, hi: 40, step: 5, max: 60, fail: 15 } : { lo: 8, hi: 12, step: 1, max: 20, fail: 6 });
 
 /** Bậc thang của một nhóm động tác, từ dễ tới khó; người mới bắt đầu ở bậc `start`. */
@@ -78,7 +83,6 @@ function nextItem(slot: string, p: Profile, logs: StrengthLog[], sets: number): 
   const low = Math.min(...last.done.map((d) => d.n));
   const kg = last.done.at(-1)!.kg;
   const at = (target: number, why: string, w = kg): Item => ({ slot, slug, sets, target, kg: w, why, done: [] });
-  const unit = isTimed(slug) ? 'giây' : 'lần';
   if (low < r.fail) {
     if (kg && kg > 1) return at(r.lo, 'Buổi trước hơi nặng, hôm nay bớt 1 kg', kg - 1);
     const down = neighbor(slot, slug, -1, p);
@@ -88,10 +92,10 @@ function nextItem(slot: string, p: Profile, logs: StrengthLog[], sets: number): 
   if (low >= r.hi) {
     if (isWeighted(slug)) return at(r.lo, `Buổi trước đủ ${r.hi} lần, hôm nay thêm 1 kg`, (kg ?? 0) + 1);
     const up = neighbor(slot, slug, 1, p);
-    if (up) return fresh(slot, up, sets, `Buổi trước đủ ${r.hi} ${unit}, hôm nay lên bài khó hơn`);
+    if (up) return fresh(slot, up, sets, `Buổi trước đủ ${amount(slug, r.hi)}, hôm nay lên bài khó hơn`);
   }
   const target = Math.max(r.lo, Math.min(isWeighted(slug) ? r.hi : r.max, low + r.step));
-  return at(target, target > low ? `Buổi trước ${low} ${unit}, hôm nay thử ${target}` : 'Giữ mức buổi trước');
+  return at(target, target > low ? `Buổi trước ${amount(slug, low)}, hôm nay thử ${target}` : 'Giữ mức buổi trước');
 }
 
 export function buildWorkout(p: Profile, logs: StrengthLog[]): { day: Day; items: Item[] } {

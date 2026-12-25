@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { actions, useData } from '../lib/store';
 import type { Equip } from '../lib/plan';
-import { Screen, TopBar, go, primary } from '../ui';
+import { Footer, Screen, TopBar, go, primary } from '../ui';
 
 const EQUIP: [Equip, string, string][] = [
   ['dumbbell', 'Tạ đơn', 'Một đôi tạ nhẹ, hoặc hai chai nước lớn để bắt đầu'],
@@ -18,9 +18,9 @@ export function PlanPage() {
 
   return (
     <Screen footer={
-      <div className="shrink-0 border-t border-[#22252a] bg-bar px-5 pt-3.5 pb-[max(20px,env(safe-area-inset-bottom))]">
+      <Footer>
         <button className={primary + ' w-full'} onClick={() => { actions.setProfile({ equip, days }); go('#/'); }}>{profile ? 'Lưu' : 'Lên buổi tập cho mình'}</button>
-      </div>}>
+      </Footer>}>
       <TopBar title="Lịch tập của bạn" back="#/" />
       <section className="flex flex-col gap-2.5">
         <h2 className="text-[17px] font-bold">Ở nhà bạn có gì?</h2>

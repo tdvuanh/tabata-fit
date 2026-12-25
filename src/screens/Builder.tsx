@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { actions, clearDraft, findSet, getData, peekDraft, setDraft, uid } from '../lib/store';
 import { GROUPS, totalSec, fmt, type Group, type WorkoutSet } from '../lib/timeline';
-import { Icon, Screen, Stepper, TopBar, field, go, primary } from '../ui';
+import { Footer, Icon, Screen, Stepper, TopBar, field, go, primary } from '../ui';
 import { findExercise } from '../lib/exercises';
-import { Art, ExercisePicker } from './Library';
+import { ExerciseArt } from '../components/ExerciseArt';
+import { ExercisePicker } from '../components/ExercisePicker';
 
 const SUGGEST = ['Squat', 'Burpee', 'Leo núi', 'Plank', 'Jumping jack', 'Lunge', 'Hít đất', 'Crunch'];
 
@@ -46,13 +47,13 @@ export function Builder({ setId }: { setId?: string }) {
 
   return (
     <Screen footer={
-      <div className="flex shrink-0 items-center gap-3 border-t border-[#22252a] bg-bar px-5 pt-3.5 pb-[max(20px,env(safe-area-inset-bottom))]">
+      <Footer className="flex items-center gap-3">
         <div className="flex flex-col">
           <span className="font-num text-3xl leading-none font-bold">{fmt(totalSec(s))}</span>
           <span className="text-xs text-ink-3">tổng thời gian</span>
         </div>
         <button className={primary + ' flex-1'} onClick={save}>Lưu set</button>
-      </div>}>
+      </Footer>}>
         <TopBar title={isEdit ? 'Sửa set' : original ? 'Sao chép set' : 'Tạo set'} back="#/sets"
           right={<button className="h-11 px-2 text-[15px] font-semibold text-work" onClick={tryRun}>Chạy thử</button>} />
         {original?.builtIn && <p className="rounded-xl bg-surface p-3 text-[13px] text-ink-2">Set có sẵn không sửa trực tiếp. Lưu lại sẽ tạo bản sao của anh.</p>}
@@ -89,7 +90,7 @@ export function Builder({ setId }: { setId?: string }) {
                 return (
                 <li key={i} className="flex h-10 items-center gap-1 rounded-full border border-line bg-surface pr-1 pl-3 text-sm font-semibold">
                   <span className="font-bold text-work">{String.fromCharCode(65 + (i % 26))}</span>
-                  {ex && <Art slug={ex.slug} play={false} className="size-7 text-ink-2" />}
+                  {ex && <ExerciseArt slug={ex.slug} play={false} className="size-7 text-ink-2" />}
                   {m}
                   <button aria-label={`Xoá ${m}`} className="flex size-9 items-center justify-center text-ink-3"
                     onClick={() => setS((p) => ({ ...p, moves: p.moves.filter((_, j) => j !== i) }))}><Icon name="close" size={14} /></button>

@@ -24,7 +24,14 @@ Tên và cách làm tiếng Việt của các bài này ở `src/lib/guide.ts`. 
 
 ## Mô hình 3D
 
-`src/body/` là trình xem (three.js, chỉ tải khi cần), `public/body/` là lưới cơ thể. `rig.js`, `moves.js` và các file JSON chép nguyên từ trang mẫu "Mô hình cơ thể 3D", nên cập nhật động tác thì chép đè. Phần khác trang mẫu nằm ở `viewer.js`.
+`src/body/` là trình xem (three.js, chỉ tải khi cần), `public/body/` là lưới cơ thể. `rig.js`, `moves.js` và các file JSON chép nguyên từ trang mẫu "Mô hình cơ thể 3D", nên cập nhật động tác thì chép đè. Phần còn lại chia theo việc: `mesh` đọc lưới, `layer` và `shaders` vẽ, `motion` chạy động tác, `gear` dựng dụng cụ, `paint` tô màu cơ, `camera` lo góc nhìn, `viewer` ghép lại.
+
+## Chia code
+
+- `src/lib/`: tính toán và lưu trữ, không dính giao diện, có test.
+- `src/hooks/`: đếm ngược, giữ màn hình sáng, tải mô hình 3D.
+- `src/components/`: phần dùng ở nhiều màn.
+- `src/screens/`: mỗi màn một file, màn tập kháng lực ở `workout/`. Màn này không import từ màn khác.
 
 Lưới theo giấy phép CC BY-SA 4.0, xem `public/body/LICENSE-ASSETS.txt`. Giữ phần ghi nguồn (`BodyCredit`) ở tab Cơ thể và trang chi tiết bài tập.
 

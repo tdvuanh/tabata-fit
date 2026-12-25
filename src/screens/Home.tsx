@@ -1,7 +1,8 @@
 import { actions, useData } from '../lib/store';
 import { activeLog, advice, buildWorkout, minutes, nameVi, setsDone, type Advice } from '../lib/plan';
-import { Icon, Play, Screen, Tour, ghost, primary } from '../ui';
-import { WeekStrip } from './WeekStrip';
+import { Icon, Play, Screen, ghost, primary } from '../ui';
+import { Tour } from '../components/Tour';
+import { WeekStrip } from '../components/WeekStrip';
 
 const TOUR = [
   { target: 'today', text: 'Trả lời hai câu là app lên buổi tập kháng lực cho bạn. Tập xong, buổi sau tự chỉnh độ khó theo kết quả.' },

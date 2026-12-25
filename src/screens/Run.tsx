@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { actions, findSet, getData, uid } from '../lib/store';
 import { buildTimeline, roundsDone, segmentAt, fmt, type Phase } from '../lib/timeline';
 import { beep, buzz, say, unlockAudio } from '../lib/audio';
-import { Icon, go, primary, useWakeLock } from '../ui';
+import { Icon, go, primary } from '../ui';
+import { useWakeLock } from '../hooks/useWakeLock';
 import { findExercise } from '../lib/exercises';
-import { Art } from './Library';
+import { ExerciseArt } from '../components/ExerciseArt';
 
 const LOOK: Record<Phase, { bg: string; label: string }> = {
   prep: { bg: '#FFB547', label: 'Sẵn sàng' },
@@ -163,7 +164,7 @@ export function Run({ setId }: { setId: string }) {
       ) : (
         <>
           <div className="flex items-center justify-between gap-3 rounded-[22px] bg-bg px-4.5 py-4 text-ink">
-            {ex && <Art slug={ex.slug} play={state === 'running'} className="-my-2 size-18 shrink-0 text-ink" />}
+            {ex && <ExerciseArt slug={ex.slug} play={state === 'running'} className="-my-2 size-18 shrink-0 text-ink" />}
             <div className="min-w-0 flex-1">
               <p className="text-xs text-ink-3">{seg.phase === 'work' ? 'Đang làm' : 'Tiếp theo'}</p>
               <p className="truncate text-[22px] font-bold">{moveName ?? (seg.phase === 'work' ? 'Tập hết sức' : 'Tập')}</p>
