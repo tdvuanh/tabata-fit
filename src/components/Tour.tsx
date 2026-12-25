@@ -1,16 +1,39 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { actions, useData, type Settings } from '../lib/store';
 
-/* ---------- first-run tour: dims the screen, rings [data-tour=target], tooltip beside it ---------- */
 export type TourStep = { target: string; text: string };
-export function Tour({ steps, onDone }: { steps: TourStep[]; onDone: () => void }) {
+const TOURS = ['tourStart', 'tourHome', 'tourSession', 'tourSend', 'setsTourDone'] as const satisfies (keyof Settings)[];
+type TourName = (typeof TOURS)[number];
+
+const mark = (names: readonly TourName[], seen: boolean) => actions.setSettings(Object.fromEntries(names.map((n) => [n, seen])));
+/** Để mọi hướng dẫn hiện lại từ đầu. */
+export const replayTours = () => mark(TOURS, false);
+
+/** Hướng dẫn của một màn, chỉ hiện lần đầu tới màn đó. */
+export function Tour({ name, steps }: { name: TourName; steps: TourStep[] }) {
+  const seen = useData().settings[name];
+  return seen ? null : <TourSteps steps={steps} onDone={() => mark([name], true)} />;
+}
+
+const find = (s: TourStep) => document.querySelector(`[data-tour="${s.target}"]`);
+
+/* ---------- dims the screen, rings [data-tour=target], tooltip beside it ---------- */
+function TourSteps({ steps: all, onDone }: { steps: TourStep[]; onDone: () => void }) {
+  const [steps, setSteps] = useState<TourStep[]>([]);
   const [i, setI] = useState(0);
   const [r, setR] = useState<DOMRect | null>(null);
   const nextBtn = useRef<HTMLButtonElement>(null);
   const last = i === steps.length - 1;
   const next = () => (last ? onDone() : setI(i + 1));
+  // chỉ giữ những bước có phần tử trên màn, để số thứ tự không nhảy
   useLayoutEffect(() => {
-    const el = document.querySelector(`[data-tour="${steps[i].target}"]`);
-    if (!el) return next(); // target not on screen (e.g. no sets): skip the step
+    const shown = all.filter(find);
+    if (shown.length) setSteps(shown);
+    else onDone();
+  }, []);
+  useLayoutEffect(() => {
+    const el = steps[i] && find(steps[i]);
+    if (!el) return;
     el.scrollIntoView({ block: 'center' });
     const measure = () => setR(el.getBoundingClientRect());
     measure();
@@ -18,7 +41,7 @@ export function Tour({ steps, onDone }: { steps: TourStep[]; onDone: () => void 
     addEventListener('resize', measure);
     nextBtn.current?.focus();
     return () => removeEventListener('resize', measure);
-  }, [i]);
+  }, [i, steps]);
   if (!r) return null;
   const pad = 6;
   const below = r.bottom + 200 < innerHeight;
@@ -31,11 +54,11 @@ export function Tour({ steps, onDone }: { steps: TourStep[]; onDone: () => void 
         style={ring} />
       <div className="absolute inset-x-4 mx-auto max-w-sm rounded-2xl border border-line bg-surface p-4 shadow-lg"
         style={below ? { top: r.bottom + pad + 12 } : { bottom: innerHeight - r.top + pad + 12 }}>
-        <p className="text-xs font-semibold text-ink-3">{i + 1}/{steps.length}</p>
+        {steps.length > 1 && <p className="text-xs font-semibold text-ink-3">{i + 1}/{steps.length}</p>}
         <p aria-live="polite" className="mt-1 text-[15px] leading-relaxed">{steps[i].text}</p>
         <div className="mt-3 flex items-center justify-end gap-2">
           {!last && <button className="h-11 px-3 text-sm font-semibold text-ink-3" onClick={onDone}>Bỏ qua</button>}
-          <button ref={nextBtn} className="h-11 rounded-full bg-work px-5 text-sm font-bold text-bg" onClick={next}>{last ? 'Bắt đầu tập' : 'Tiếp'}</button>
+          <button ref={nextBtn} className="h-11 rounded-full bg-work px-5 text-sm font-bold text-bg" onClick={next}>{last ? 'Đã hiểu' : 'Tiếp'}</button>
         </div>
       </div>
     </div>

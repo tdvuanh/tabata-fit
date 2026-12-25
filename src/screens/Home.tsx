@@ -1,16 +1,19 @@
-import { actions, useData } from '../lib/store';
+import { useData } from '../lib/store';
 import { activeLog, advice, minutes, nameVi, setsDone, type Advice, type Profile, type StrengthLog } from '../lib/plan';
 import { activeProgram, buildWorkout, findProgram, perWeek, progress, type Program } from '../lib/program';
 import { DOW, Icon, Play, Screen, ghost, primary } from '../ui';
 import { Tour } from '../components/Tour';
 import { WeekStrip } from '../components/WeekStrip';
 
-const TOUR = [
-  { target: 'today', text: 'Trả lời hai câu là app lên buổi tập kháng lực cho bạn. Tập xong, buổi sau tự chỉnh độ khó theo kết quả.' },
-  { target: 'week', text: 'Tập xong buổi nào, ngày đó trong tuần sẽ được tô màu. Nhìn vào là biết tuần này tập đều chưa.' },
-  { target: 'nav-program', text: 'Giáo án có sẵn và giáo án bạn tự soạn nằm ở đây. Mở ra là thấy từng buổi tập bài gì, mấy set.' },
-  { target: 'nav-explore', text: 'Muốn xem thêm bài tập, mô hình cơ thể 3D hay tập Tabata thì vào Khám phá.' },
-  { target: 'settings', text: 'Vào Cài đặt để chỉnh âm thanh, sao lưu và cài app ra màn hình chính. Cài rồi thì không có mạng vẫn tập được.' },
+const START_TOUR = [
+  { target: 'today', text: 'Bấm Bắt đầu, trả lời hai câu: nhà bạn có đồ tập gì, mỗi tuần tập mấy buổi. App lên sẵn giáo án cho bạn.' },
+];
+const HOME_TOUR = [
+  { target: 'today', text: 'Mở app ra, nhìn thẻ này là biết hôm nay tập gì hay nên nghỉ. Bấm Vào tập, app dẫn bạn từ khởi động tới bài cuối.' },
+  { target: 'week', text: 'Tập xong ngày nào, ngày đó được tô màu. Bấm nút bên dưới để đặt giờ, điện thoại sẽ nhắc bạn tập.' },
+  { target: 'nav-program', text: 'Giáo án: xem trước từng buổi, đổi giáo án khác hoặc tự soạn.' },
+  { target: 'nav-explore', text: 'Khám phá: tìm bài tập, xem mô hình cơ thể 3D và tập Tabata.' },
+  { target: 'settings', text: 'Cài đặt: chỉnh âm thanh, cài app ra màn hình chính, sao lưu. Muốn xem lại hướng dẫn này cũng vào đây.' },
 ];
 const SAY: Record<Advice, string> = {
   train: 'Buổi tập hôm nay',
@@ -60,7 +63,7 @@ export function Home() {
           <a href={`#/program/${program.id}`} className={ghost + ' h-13'}>Xem giáo án</a>
         </div>
       )}
-      {!data.settings.tourDone && <Tour steps={TOUR} onDone={() => actions.setSettings({ tourDone: true })} />}
+      {profile ? <Tour key="home" name="tourHome" steps={HOME_TOUR} /> : <Tour key="start" name="tourStart" steps={START_TOUR} />}
     </Screen>
   );
 }

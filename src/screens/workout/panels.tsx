@@ -30,13 +30,13 @@ export function RepsPanel({ item, onSave }: { item: Item; onSave: (n: number, kg
   return (
     <>
       {editing && (
-        <div className={weighted ? 'grid grid-cols-2 gap-2.5' : ''}>
+        <div data-tour={weighted ? 'weight' : undefined} className={weighted ? 'grid grid-cols-2 gap-2.5' : ''}>
           <Stepper label={`Số lần làm được${sideNote(item.slug)}`} value={entry.n} min={1} max={50} onChange={(n) => setEntry({ ...entry, n })} dot="var(--color-work)" />
           {weighted && <Stepper label="Quả tạ nặng" unit="kg" value={entry.kg} max={60} onChange={(kg) => setEntry({ ...entry, kg })} dot="var(--color-ink)" />}
         </div>
       )}
-      <button className={primary} onClick={() => { unlockAudio(); onSave(entry.n, entry.kg); }}>Xong {amount(item.slug, entry.n)}{sideNote(item.slug)}{weighted && entry.kg > 0 && `, ${entry.kg} kg`}</button>
-      {!editing && <button className={ghost} onClick={() => setEditing(true)}>{weighted ? 'Sửa số lần, số kg' : 'Làm được số khác'}</button>}
+      <button data-tour="done" className={primary} onClick={() => { unlockAudio(); onSave(entry.n, entry.kg); }}>Xong {amount(item.slug, entry.n)}{sideNote(item.slug)}{weighted && entry.kg > 0 && `, ${entry.kg} kg`}</button>
+      {!editing && <button data-tour="edit" className={ghost} onClick={() => setEditing(true)}>{weighted ? 'Sửa số lần, số kg' : 'Làm được số khác'}</button>}
     </>
   );
 }
@@ -49,7 +49,7 @@ export function HoldPanel({ item, onSave }: { item: Item; onSave: (sec: number) 
     if (sec > 0) onSave(sec);
   };
   if (holding) return <HoldTimer seconds={item.target} onStop={stop} />;
-  return <button className={primary} onClick={() => { unlockAudio(); setHolding(true); }}>Bắt đầu giữ {item.target} giây</button>;
+  return <button data-tour="hold" className={primary} onClick={() => { unlockAudio(); setHolding(true); }}>Bắt đầu giữ {item.target} giây</button>;
 }
 
 function HoldTimer({ seconds, onStop }: { seconds: number; onStop: (sec: number) => void }) {

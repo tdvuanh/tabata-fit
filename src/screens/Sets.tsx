@@ -56,7 +56,7 @@ export function Sets() {
           </article>
         ))}
       </div>
-      {!data.settings.setsTourDone && <Tour steps={TOUR} onDone={() => actions.setSettings({ setsTourDone: true })} />}
+      <Tour name="setsTourDone" steps={TOUR} />
     </Screen>
   );
 }

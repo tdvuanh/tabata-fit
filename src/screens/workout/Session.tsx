@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Tour } from '../../components/Tour';
 import { ExerciseModel } from '../../components/body/ExerciseModel';
 import { useWakeLock } from '../../hooks/useWakeLock';
 import { say } from '../../lib/audio';
@@ -9,6 +10,15 @@ import { addSet, closeSession, isOver, skipExercise, swapExercise } from '../../
 import { actions, getData } from '../../lib/store';
 import { Footer, Icon, ghost, go } from '../../ui';
 import { HoldPanel, RepsPanel, RestPanel } from './panels';
+
+const TOUR = [
+  { target: 'model', text: 'Làm theo mô hình này. Kéo ngang để xoay, cách làm từng bước ghi ngay bên dưới.' },
+  { target: 'weight', text: 'Lần đầu tập với tạ thì bấm dấu cộng để ghi quả tạ nặng mấy kg. Set sau app điền sẵn.' },
+  { target: 'done', text: 'Tập đủ số lần ghi trên nút thì bấm vào đây. App lưu lại rồi đếm giờ nghỉ cho bạn.' },
+  { target: 'hold', text: 'Vào tư thế xong thì bấm nút này. App đếm giờ, hết giờ tự lưu rồi cho bạn nghỉ.' },
+  { target: 'edit', text: 'Làm được ít hơn hoặc nhiều hơn thì bấm đây để sửa số.' },
+  { target: 'skip', text: 'Bị đau hoặc không làm được thì bỏ bài này, app sang bài kế tiếp.' },
+];
 
 /** Màn đang tập: nối các bước của buổi (lib/session) với phần lưu, tiếng nói và giao diện. */
 export function Session({ log, profile, onDone }: { log: StrengthLog; profile: Profile; onDone: () => void }) {
@@ -40,10 +50,10 @@ export function Session({ log, profile, onDone }: { log: StrengthLog; profile: P
         <div className="flex items-center justify-between">
           <button aria-label="Thoát buổi tập" onClick={exit} className="flex size-11 items-center justify-center rounded-full bg-surface"><Icon name="close" /></button>
           <p className="text-sm font-semibold">Bài {index + 1}/{log.items.length} · Set {item.done.length + 1}/{item.sets}</p>
-          <button className="h-11 min-w-11 text-sm font-semibold text-ink-3" onClick={() => update(skipExercise(log), false)}>Bỏ bài</button>
+          <button data-tour="skip" className="h-11 min-w-11 text-sm font-semibold text-ink-3" onClick={() => update(skipExercise(log), false)}>Bỏ bài</button>
         </div>
         <SessionProgress log={log} index={index} />
-        <ExerciseModel exercise={getExercise(item.slug)!} className="h-[38vh] shrink-0" />
+        <div data-tour="model" className="shrink-0"><ExerciseModel exercise={getExercise(item.slug)!} className="h-[38vh]" /></div>
         <Instructions item={item} />
         {!item.done.length && <SwapButtons item={item} profile={profile} onSwap={(slug) => update(swapExercise(log, slug), resting)} />}
       </main>
@@ -52,6 +62,7 @@ export function Session({ log, profile, onDone }: { log: StrengthLog; profile: P
           ? <RestPanel onDone={() => { setResting(false); say(`Tập, ${nameVi(item.slug)}`); }} onSkip={() => setResting(false)} />
           : <Entry key={`${index} ${item.slug}`} item={item} onSave={save} />}
       </Footer>
+      {!resting && <Tour name="tourSession" steps={TOUR} />}
     </div>
   );
 }

@@ -1,8 +1,9 @@
 import { BodyCredit } from '../components/Credits';
+import { replayTours } from '../components/Tour';
 import { useEffect, useRef, useState } from 'react';
 import { actions, useData } from '../lib/store';
 import { beep, canVibrate, say, unlockAudio } from '../lib/audio';
-import { Icon, Stepper, Toggle, TopBar, Screen, ghost, primary } from '../ui';
+import { Icon, Stepper, Toggle, TopBar, Screen, ghost, go, primary } from '../ui';
 
 type InstallEvent = Event & { prompt: () => Promise<void> };
 let installEvent: InstallEvent | null = null;
@@ -120,6 +121,7 @@ export function SettingsPage() {
           </p>
         </div>
       </section>
+      <button className={ghost + ' h-13 shrink-0'} onClick={() => { replayTours(); go('#/'); }}>Xem lại hướng dẫn dùng app</button>
       <section className="flex flex-col gap-2">
         <H>Nguồn mô hình 3D</H>
         <BodyCredit />
