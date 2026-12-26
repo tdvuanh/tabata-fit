@@ -43,7 +43,7 @@ Lưới theo giấy phép CC BY-SA 4.0, xem `public/body/LICENSE-ASSETS.txt`. Gi
 
 ## Thư viện bài tập
 
-Trang **Bài tập** (`#/library`, trong tab Khám phá) có 273 bài, trong đó 29 bài tạ đòn, 60 bài máy và cáp, mỗi bài 3 khung hình chuyển động. Tìm theo tên tiếng Anh, tên quen gọi tiếng Việt (hít đất, leo núi…), nhóm cơ hoặc dụng cụ, lọc theo nhóm, mức độ và "Không dụng cụ". Bấm vào bài để xem chi tiết và thêm vào set. Trong Tạo set có nút "Chọn từ thư viện bài tập", và màn Đang tập hiện hình động tác đang làm hoặc sắp làm.
+Trang **Bài tập** (`#/library`, trong tab Khám phá) có 273 bài, trong đó 29 bài tạ đòn, 60 bài máy và cáp, mỗi bài 3 khung hình chuyển động. Tìm theo tên tiếng Anh, tên quen gọi tiếng Việt (hít đất, leo núi…), nhóm cơ hoặc dụng cụ. Lọc theo nơi tập, nhóm cơ, dụng cụ và mức độ (`src/lib/filter.ts`). Bấm vào bài để xem chi tiết và thêm vào set. Trong Tạo set có nút "Chọn từ thư viện bài tập", và màn Đang tập hiện hình động tác đang làm hoặc sắp làm.
 
 Động tác trong set vẫn là chuỗi tên như cũ, app tự khớp tên với thư viện (`findExercise` trong `src/lib/exercises.ts`), nên dữ liệu và file sao lưu cũ không phải đổi gì. Tên không khớp thì chỉ hiện chữ, không có hình.
 
@@ -55,6 +55,8 @@ Dữ liệu và hình lấy từ [bryllim/workout-guide](https://github.com/bryl
 git clone --depth 1 https://github.com/bryllim/workout-guide /tmp/wg
 node scripts/import-exercises.mjs /tmp/wg   # ghi đè public/exercises/ và src/lib/exercises.json
 ```
+
+Nguồn ghi vài bài là không dụng cụ trong khi phải có xà hoặc ghế, nên script nhập có bảng `EQUIP` sửa lại. Thêm loại dụng cụ mới thì xếp nó vào `filter.ts`, thiếu là `npm test` báo.
 
 Hình minh hoạ theo giấy phép CC BY-SA 4.0 (Bryl Lim, dựa trên Everkinetic), ghi công ở cuối trang Bài tập và trang chi tiết. Giữ dòng ghi công này khi sửa giao diện.
 

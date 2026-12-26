@@ -2,19 +2,23 @@ import { useState } from 'react';
 import { GUIDE } from '../lib/guide';
 import { LEVELS, levelOf } from '../lib/level';
 import { equipVi, getExercise, muscleVi } from '../lib/exercises';
-import { GROUPS } from '../lib/timeline';
+import { NO_FILTER, partOf } from '../lib/filter';
 import { AddToSet } from '../components/AddToSet';
 import { ArtCredit } from '../components/Credits';
-import { ExerciseBrowser } from '../components/ExerciseBrowser';
+import { ExerciseBrowser, type Search } from '../components/ExerciseBrowser';
 import { ExerciseModel } from '../components/body/ExerciseModel';
 import { Footer, Icon, Screen, TopBar, ghost, go } from '../ui';
 
+// Giữ ngoài component để xem một bài rồi quay lại vẫn còn bộ lọc.
+let last: Search = { q: '', filters: NO_FILTER };
+
 /* ---------- #/library ---------- */
 export function Library() {
+  const [state, setState] = useState(last);
   return (
     <Screen nav="explore">
       <TopBar title="Bài tập" back="#/explore" />
-      <ExerciseBrowser onPick={(e) => go(`#/library/${e.slug}`)} />
+      <ExerciseBrowser value={state} onChange={(s) => setState((last = s))} onPick={(e) => go(`#/library/${e.slug}`)} />
       <ArtCredit />
     </Screen>
   );
@@ -35,7 +39,7 @@ export function ExerciseDetail({ slug }: { slug: string }) {
   }
   const rows: [string, string][] = [
     ['Mức độ', LEVELS[levelOf(slug)]],
-    ['Nhóm', GROUPS[e.group]],
+    ['Nhóm', partOf(e)],
     ['Cơ chính', muscleVi(e.muscle)],
     ...(e.secondary.length ? [['Cơ phụ', e.secondary.map(muscleVi).join(', ')] as [string, string]] : []),
     ['Dụng cụ', equipVi(e.equipment)],
@@ -49,7 +53,7 @@ export function ExerciseDetail({ slug }: { slug: string }) {
       <TopBar title="Bài tập" back="#/library" prev />
       <ExerciseModel exercise={e} className="h-[46vh] shrink-0" />
       <div>
-        <p className="text-[11px] font-bold tracking-wide text-work uppercase">{GROUPS[e.group]}</p>
+        <p className="text-[11px] font-bold tracking-wide text-work uppercase">{partOf(e)}</p>
         <h1 className="text-[26px] leading-tight font-bold">{guide?.vi ?? e.name}</h1>
         {guide && <p className="text-sm text-ink-3">{e.name}</p>}
       </div>
