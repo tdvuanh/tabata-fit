@@ -26,7 +26,7 @@ export function MemberLink({ code: raw }: { code?: string }) {
       <h1 className="mt-6 text-[28px] leading-tight font-bold tracking-tight">Cho câu lạc bộ biết bạn dùng GymBub?</h1>
       <p className="text-base leading-relaxed text-ink-2">Link này do câu lạc bộ Sức Sống Mới gửi riêng cho bạn.</p>
       <Info title="Chuyên gia sẽ thấy">Ngày gần nhất bạn mở GymBub.</Info>
-      <Info title="Chuyên gia không thấy">Hồ sơ, bài tập, số kg và lịch sử tập. Những thứ này vẫn chỉ nằm trên máy bạn.</Info>
+      <Info title="Chuyên gia không thấy">Hồ sơ, bài tập, số kg và lịch sử tập.</Info>
       <p className="text-sm leading-relaxed text-ink-2">Không đồng ý thì app vẫn dùng được đầy đủ. Đồng ý rồi vẫn ngừng được trong Cài đặt.</p>
       {isIOS && !standalone && (
         <p className="text-sm leading-relaxed text-ink-2">Bạn đã cài GymBub ra màn hình chính? Chép link này, mở app đó, vào Cài đặt, mục Thông tin gửi đi rồi dán vào.</p>

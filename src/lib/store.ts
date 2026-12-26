@@ -4,6 +4,7 @@ import { REST_SEC, type Profile, type StrengthLog } from './plan.ts';
 import type { Program } from './program.ts';
 import { getExercise } from './exercises.ts';
 import { LEVELS } from './level.ts';
+import type { SyncData } from './sync.ts';
 
 export interface Schedule {
   id: string;
@@ -135,12 +136,9 @@ function alertOnce(msg: string) {
   }
 }
 
-export function useData(): Data {
-  return useSyncExternalStore(
-    (l) => (listeners.add(l), () => listeners.delete(l)),
-    () => data,
-  );
-}
+/** Gọi `l` sau mỗi lần dữ liệu đổi, trả về hàm ngừng nghe. */
+export const onData = (l: () => void) => (listeners.add(l), () => { listeners.delete(l); });
+export const useData = (): Data => useSyncExternalStore(onData, () => data);
 export const getData = () => data;
 
 export const actions = {
@@ -179,6 +177,16 @@ export const actions = {
   },
   setSettings(p: Partial<Settings>) {
     commit({ ...data, settings: { ...data.settings, ...p } });
+  },
+  /** Thay phần được đồng bộ bằng bản đã ghép với tài khoản. */
+  applySync({ userName, sets, ...d }: SyncData) {
+    const next = { ...data, ...d, profile: d.profile, sets: [...data.sets.filter((s) => s.builtIn && !sets.some((x) => x.id === s.id)), ...sets], settings: { ...data.settings, userName } };
+    if (!isData(next)) throw new Error('Dữ liệu trong tài khoản không đọc được, có thể app đang là bản cũ.');
+    if (JSON.stringify(next) !== JSON.stringify(data)) commit(next);
+  },
+  /** Đăng xuất: bỏ phần thuộc tài khoản, giữ cài đặt của máy. */
+  clearSynced() {
+    commit({ ...seed(), settings: { ...data.settings, userName: '' } });
   },
   exportBackup(): Blob {
     commit({ ...data, settings: { ...data.settings, lastBackupAt: now() } });
