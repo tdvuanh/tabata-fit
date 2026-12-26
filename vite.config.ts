@@ -17,8 +17,9 @@ export default defineConfig({
       registerType: 'prompt',
       workbox: { globPatterns: ['**/*.{js,css,html,woff2,png,svg}', 'body/*.json'] },
       manifest: {
-        name: 'Tabata',
-        short_name: 'Tabata',
+        name: 'GymBub',
+        short_name: 'GymBub',
+        description: 'Trợ lý tập luyện cá nhân',
         lang: 'vi',
         start_url: '/',
         display: 'standalone',
