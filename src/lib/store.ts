@@ -55,6 +55,7 @@ export interface Data {
   programs: Program[];
 }
 
+// giữ tên cũ: đổi key là mất lịch sử tập của người đang dùng
 const KEY = 'tabata:v1';
 const now = () => new Date().toISOString();
 /** randomUUID chỉ có trên HTTPS và localhost; mở bằng http://IP (dev --host, Tailscale) thì tự ghép. */
@@ -183,7 +184,7 @@ export const actions = {
     } catch {
       throw new Error('File không phải JSON.');
     }
-    if (!isData(d)) throw new Error('File không phải bản sao lưu Tabata hợp lệ.');
+    if (!isData(d)) throw new Error('File không phải bản sao lưu GymBub hợp lệ.');
     commit({ ...d, strength: d.strength ?? [], programs: d.programs ?? [], settings: mergeSettings(d.settings) });
   },
 };

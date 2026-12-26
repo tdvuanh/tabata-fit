@@ -5,7 +5,7 @@ import { go, primary } from '../ui';
 interface Slide { image: string; title: string; text: string; points?: string[] }
 
 const SLIDES: Slide[] = [
-  { image: 'intro/tap.png', title: 'Trợ lý tập luyện tại nhà',
+  { image: 'intro/tap.png', title: 'GymBub, trợ lý tập luyện cá nhân',
     text: 'App lên sẵn từng buổi tập kháng lực, tức là tập cho cơ khoẻ bằng sức nặng cơ thể, dây hoặc tạ. Bạn chỉ việc mở ra và làm theo.' },
   { image: 'intro/co-the.png', title: 'Giúp bạn tự tập được', text: '',
     points: ['Biết hôm nay tập bài gì, mấy set, nghỉ bao lâu', 'Nhìn mô hình 3D để làm theo và biết đang tập cơ nào', 'Ghi lại từng buổi, buổi sau tự tăng hoặc giảm mức', 'Gửi kết quả cho người hướng dẫn qua Zalo'] },

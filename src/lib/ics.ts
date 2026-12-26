@@ -54,9 +54,9 @@ export function toIcs(s: Schedule, ev: CalendarEvent, tz = zone()): string {
   const { start, end } = span(s, ev.seconds);
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const lines = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tabata PWA//VI', 'CALSCALE:GREGORIAN',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//GymBub//VI', 'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT',
-    `UID:${s.id}@tabata-pwa`,
+    `UID:${s.id}@tabata-pwa`, // giữ tên cũ để lịch đã thêm không bị nhân đôi
     `DTSTAMP:${stamp}`,
     `DTSTART;TZID=${tz}:${local(start)}`,
     `DTEND;TZID=${tz}:${local(end)}`,

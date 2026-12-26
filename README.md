@@ -1,6 +1,6 @@
-# Tabata Fit
+# GymBub
 
-App tập kháng lực tại nhà cho người mới: tự lên buổi tập, mô hình 3D làm mẫu, ghi số lần và số kg, buổi sau tự chỉnh độ khó. Bộ đếm giờ Tabata nằm trong tab Khám phá. Chạy offline, dữ liệu lưu trên máy.
+Trợ lý tập luyện cá nhân (tên cũ: Tabata Fit). App tập kháng lực tại nhà cho người mới: tự lên buổi tập, mô hình 3D làm mẫu, ghi số lần và số kg, buổi sau tự chỉnh độ khó. Bộ đếm giờ Tabata nằm trong tab Khám phá. Chạy offline, dữ liệu lưu trên máy.
 
 Thiết kế: canvas "Tabata PWA" trang MVP. Tài liệu bàn giao: "Tabata PWA · Tài liệu bàn giao MVP".
 

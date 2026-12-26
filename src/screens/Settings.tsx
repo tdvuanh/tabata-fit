@@ -37,7 +37,7 @@ export function SettingsPage() {
   };
   const exportBackup = () => {
     const url = URL.createObjectURL(actions.exportBackup());
-    Object.assign(document.createElement('a'), { href: url, download: `tabata-sao-luu-${new Date().toISOString().slice(0, 10)}.json` }).click();
+    Object.assign(document.createElement('a'), { href: url, download: `gymbub-sao-luu-${new Date().toISOString().slice(0, 10)}.json` }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const importBackup = async (f?: File) => {
@@ -129,7 +129,7 @@ export function SettingsPage() {
         <H>Nguồn mô hình 3D</H>
         <BodyCredit />
       </section>
-      <p className="text-center text-xs text-ink-3">Phiên bản {__APP_VERSION__}</p>
+      <p className="text-center text-xs text-ink-3">GymBub, trợ lý tập luyện cá nhân<br />Phiên bản {__APP_VERSION__}</p>
     </Screen>
   );
 }
