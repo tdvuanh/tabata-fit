@@ -3,6 +3,7 @@ import { GROUPS, type WorkoutSet } from './timeline.ts';
 import type { Profile, StrengthLog } from './plan.ts';
 import type { Program } from './program.ts';
 import { getExercise } from './exercises.ts';
+import { LEVELS } from './level.ts';
 
 export interface Schedule {
   id: string;
@@ -204,7 +205,7 @@ function isReminder(r: any) {
 }
 function isProfile(p: any): p is Profile {
   return p && Array.isArray(p.equip) && p.equip.every((e: unknown) => e === 'band' || e === 'dumbbell') && num(p.days) && p.days >= 1 && (p.program === undefined || typeof p.program === 'string')
-    && (p.remind === undefined || isReminder(p.remind));
+    && (p.level === undefined || Object.hasOwn(LEVELS, p.level)) && (p.remind === undefined || isReminder(p.remind));
 }
 function isStrength(l: any): l is StrengthLog {
   const kg = (v: unknown) => v === undefined || num(v);

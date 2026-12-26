@@ -1,10 +1,9 @@
 import { ExerciseArt } from '../../components/ExerciseArt';
 import { itemLine, minutes, nameVi, type Item, type Profile } from '../../lib/plan';
+import { LEVELS, isAbove, nextLevel } from '../../lib/level';
 import { activeProgram, dayItems, dayName, findProgram, isBuiltIn, perWeek, progress, type Program } from '../../lib/program';
 import { actions, useData } from '../../lib/store';
 import { Footer, Icon, Screen, TopBar, go, primary } from '../../ui';
-
-const NO_PROFILE: Profile = { equip: [], days: 3 };
 
 /* ---------- #/program/:id: cả giáo án, từng buổi từng bài ---------- */
 export function ProgramDetail({ id }: { id: string }) {
@@ -12,7 +11,8 @@ export function ProgramDetail({ id }: { id: string }) {
   const program = findProgram(id, programs);
   if (!program) return <Screen><TopBar title="Giáo án" back="#/program" /><p className="py-8 text-center text-sm text-ink-3">Không tìm thấy giáo án này.</p></Screen>;
 
-  const p = profile ?? NO_PROFILE;
+  // chưa khai gì thì xem thử theo đúng mức của giáo án
+  const p: Profile = profile ?? { level: program.level, equip: [], days: program.perWeek ?? 3 };
   const builtIn = isBuiltIn(id);
   const active = !!profile && activeProgram(profile, programs).id === id;
   const choose = () => {
@@ -35,8 +35,13 @@ export function ProgramDetail({ id }: { id: string }) {
       <div className="flex flex-col gap-1.5">
         <h2 className="tracking-tight text-[26px] leading-tight font-bold">{program.name}</h2>
         {program.note && <p className="text-sm leading-relaxed text-ink-2">{program.note}</p>}
-        <p className="text-[13px] text-ink-3">{program.weeks} tuần · {perWeek(program, p)} buổi/tuần</p>
+        <p className="text-[13px] text-ink-3">{program.level && `${LEVELS[program.level]} · `}{program.weeks} tuần · {perWeek(program, p)} buổi/tuần</p>
       </div>
+      {program.level && p.level && isAbove(program.level, p.level) && (
+        <p className="rounded-2xl bg-surface shadow-card p-4 text-sm leading-relaxed text-ink-2">
+          Giáo án này dành cho mức {LEVELS[program.level]}, tập nhiều hơn mức {LEVELS[p.level]} bạn đã chọn. Từng bài vẫn được chọn theo mức của bạn.
+        </p>
+      )}
       {program.need && !p.equip.includes(program.need) && (
         <p className="rounded-2xl bg-surface shadow-card p-4 text-sm leading-relaxed text-ink-2">
           Giáo án này nên có tạ tay. Chưa có thì app thay bằng bài tay không, mỗi buổi ít bài hơn.
@@ -54,6 +59,7 @@ export function ProgramDetail({ id }: { id: string }) {
 function Weeks({ program, profile, active }: { program: Program; profile: Profile; active: boolean }) {
   const { done, total, week, over } = progress(program, profile, useData().strength);
   const per = perWeek(program, profile);
+  const up = profile.level && nextLevel(profile.level);
   return (
     <section className="flex flex-col gap-2 rounded-2xl bg-surface shadow-card p-4">
       {(active || done > 0) && (
@@ -66,7 +72,7 @@ function Weeks({ program, profile, active }: { program: Program; profile: Profil
               </span>
             ))}
           </div>
-          {over && <p className="text-sm text-ink-2">Tập tiếp thì mức vẫn tăng như cũ, hoặc chọn giáo án khác.</p>}
+          {over && <p className="text-sm text-ink-2">Tập tiếp thì mức vẫn tăng như cũ, hoặc <a href="#/plan" className="font-semibold text-work underline">lên giáo án mới</a>{up && `, thấy dễ rồi thì chọn mức ${LEVELS[up]}`}.</p>}
         </>
       )}
       <p className="text-sm leading-relaxed text-ink-2">

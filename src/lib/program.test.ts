@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { advice, type Equip, type Profile, type StrengthLog } from './plan.ts';
 import { getExercise } from './exercises.ts';
-import { BUILT_IN, activeProgram, buildWorkout, dayItems, progress, toCustom, type Program } from './program.ts';
+import { LEVELS, isAbove, levelOf, type Level } from './level.ts';
+import { BUILT_IN, LEVEL_DAYS, activeProgram, buildWorkout, dayItems, perWeek, progress, recommend, toCustom, type Program } from './program.ts';
 
 const p: Profile = { equip: [], days: 3 };
 let id = 0;
@@ -67,4 +68,29 @@ test('4 buổi một tuần thì tập hai ngày liền được', () => {
   const y = { ...log('A', 'split', [{ slot: '0', slug: 'push-up', sets: 1, target: 8, done: [{ n: 8 }] }]), startedAt: new Date(2026, 11, 24, 18).toISOString() };
   assert.equal(advice({ days: 4 }, [y], now).state, 'train');
   assert.equal(advice({ days: 3 }, [y], now).state, 'rest');
+});
+
+const EQUIPS: Equip[][] = [[], ['band'], ['dumbbell'], ['band', 'dumbbell']];
+test('giáo án theo mức: đúng mức, đúng số buổi, không có bài vượt mức, không trùng bài', () => {
+  for (const level of Object.keys(LEVELS) as Level[]) for (const equip of EQUIPS) for (const days of LEVEL_DAYS[level]) {
+    const q: Profile = { level, equip, days }, best = recommend(q);
+    assert.equal(best.level, level);
+    assert.equal(perWeek(best, q), days);
+    for (const g of BUILT_IN) for (const i of g.days.keys()) {
+      const slugs = dayItems(g, i, q, []).map((x) => x.slug);
+      assert.ok(slugs.every((s) => !isAbove(levelOf(s), level)), `${g.id} ${i}: ${slugs}`);
+      assert.equal(new Set(slugs).size, slugs.length);
+      if (g === best) assert.ok(slugs.length >= 4, `${level} [${equip}] ${g.id} ${i}: ${slugs}`);
+    }
+  }
+});
+
+test('mức khác nhau thì vào bài khác nhau, lên bậc không vượt mức, hạ mức thì bỏ bài khó', () => {
+  const push = (level: Level | undefined, logs: StrengthLog[] = []) => dayItems(BUILT_IN[0], 0, { ...p, level }, logs)[1].slug;
+  assert.deepEqual([undefined, 'beginner', 'intermediate', 'expert'].map((l) => push(l as Level)), ['incline-push-up', 'incline-push-up', 'diamond-push-up', 'archer-push-up']);
+  const did = (slug: string) => [log('A', undefined, [{ slot: 'push', slug, sets: 1, target: 8, done: [{ n: 12 }] }])];
+  assert.equal(push('beginner', did('push-up')), 'push-up');
+  assert.equal(push('intermediate', did('push-up')), 'diamond-push-up');
+  assert.equal(push('beginner', did('archer-push-up')), 'incline-push-up');
+  assert.equal(push(undefined, did('diamond-push-up')), 'diamond-push-up'); // hồ sơ cũ chưa khai mức
 });

@@ -56,6 +56,17 @@ export const GUIDE: Record<string, Guide> = {
   'prone-y-raise': { vi: 'Nằm sấp giơ tay chữ Y', how: ['Nằm sấp, hai tay duỗi chếch lên đầu thành chữ Y, ngón cái chỉ lên trần.', 'Nhấc tay khỏi sàn bằng lưng trên.', 'Dừng một nhịp rồi hạ chậm, cổ thả lỏng.'] },
   'calf-raise': { vi: 'Nhón gót', how: ['Đứng thẳng, vịn tường cho vững.', 'Nhón gót lên cao hết mức, dừng một nhịp.', 'Hạ gót chậm xuống sàn.'] },
   'single-leg-calf-raise': { vi: 'Nhón gót một chân', side: true, how: ['Vịn tường, đứng một chân, chân kia nhấc lên.', 'Nhón gót cao hết mức, dừng một nhịp.', 'Hạ gót chậm, người không nghiêng.'] },
+  // ===== bậc trên của trung cấp và nâng cao
+  'archer-push-up': { vi: 'Hít đất dồn một tay', side: true, how: ['Chống tay thật rộng, người thẳng từ đầu tới gót.', 'Hạ người về một tay, tay kia duỗi gần thẳng.', 'Đẩy về giữa. Vai đau hoặc hông xoay thì quay lại hít đất tay chụm.'] },
+  'assisted-pistol-squat': { vi: 'Squat một chân có vịn', side: true, how: ['Vịn khung cửa hoặc cột chắc, nhấc một chân ra trước.', 'Ngồi xuống chậm bằng chân trụ, gót không nhấc.', 'Đạp chân trụ đứng lên, tay chỉ vịn cho vững.'] },
+  'pistol-squat': { vi: 'Squat một chân', side: true, how: ['Đứng một chân, chân kia duỗi ra trước, hai tay đưa tới cho cân bằng.', 'Ngồi xuống chậm, gót bám sàn, gối đi theo hướng mũi chân.', 'Đạp cả bàn chân đứng lên. Đau gối thì quay lại bài có vịn.'] },
+  'feet-elevated-pike-push-up': { vi: 'Hít đất chữ V kê chân', how: ['Đặt chân lên ghế thật chắc, chống tay xuống sàn, đẩy hông lên cao.', 'Gập khuỷu, đưa đầu xuống gần sàn, hơi trước hai tay.', 'Đẩy ngược về, bụng siết, lưng không võng.'] },
+  'lying-hamstring-walkout': { vi: 'Cầu mông đi chân ra xa', how: ['Nâng hông như cầu mông, chống bằng gót.', 'Bước từng gót nhỏ ra xa tới khi chân gần thẳng, hông không chạm sàn.', 'Bước ngược về chỗ cũ là một lần.'] },
+  'single-leg-romanian-deadlift': { vi: 'Gập hông một chân với tạ', side: true, how: ['Cầm tạ, đứng một chân, gối hơi chùng.', 'Gập ở hông, chân kia đưa ra sau thẳng với thân, lưng phẳng.', 'Siết mông đứng lên, hai bên hông ngang nhau. Chưa vững thì vịn tường.'] },
+  'arnold-press': { vi: 'Đẩy tạ xoay cổ tay', how: ['Tạ trước vai, lòng bàn tay quay vào mặt.', 'Vừa đẩy lên vừa xoay cho lòng bàn tay hướng ra trước.', 'Hạ chậm và xoay ngược về, lưng dưới không ưỡn.'] },
+  'dumbbell-skull-crusher': { vi: 'Nằm duỗi tay sau với tạ', how: ['Nằm ngửa trên ghế hoặc sàn, hai tạ trên ngực, tay thẳng.', 'Gập khuỷu hạ tạ xuống cạnh đầu, bắp tay giữ yên.', 'Duỗi thẳng tay đưa tạ lên, làm chậm.'] },
+  'hollow-body-hold': { vi: 'Nằm ngửa giữ người cong', how: ['Nằm ngửa, ép lưng dưới xuống sàn.', 'Nhấc vai và hai chân khỏi sàn, tay duỗi qua đầu.', 'Lưng dưới hở sàn thì nâng chân cao hơn hoặc dừng.'] },
+  'v-up': { vi: 'Gập người chữ V', how: ['Nằm ngửa, tay duỗi qua đầu, chân thẳng.', 'Nâng tay và chân cùng lúc, chạm nhau ở trên.', 'Hạ chậm cả hai, lưng không đập xuống sàn.'] },
   // ===== tạ đòn
   'barbell-squat': { vi: 'Squat gánh tạ đòn', how: ['Đặt đòn trên giá ngang ngực, gánh lên cơ thang chứ không đè lên cổ.', 'Đẩy hông ra sau rồi ngồi xuống, lưng thẳng, gối đi theo hướng mũi chân.', 'Đạp cả bàn chân đứng lên. Luôn cài thanh chặn an toàn khi tập một mình.'] },
   'front-squat': { vi: 'Squat đòn trước vai', how: ['Đòn nằm trên vai trước, khuỷu nâng cao, ngón tay chỉ giữ hờ.', 'Ngồi thẳng xuống, ngực mở, thân ít ngả hơn squat thường.', 'Khuỷu bắt đầu rớt xuống thì dừng set.'] },

@@ -19,11 +19,14 @@ test('lọc theo mức: ba mức cộng lại đủ thư viện, ghép được 
 
 test('giáo án người mới mở đầu bằng bài người mới, lên bậc thì mức không tụt', () => {
   for (const equip of [[], ['band'], ['dumbbell'], ['band', 'dumbbell']] as Equip[][]) {
-    const p: Profile = { equip, days: 3 };
-    for (const g of BUILT_IN) for (const i of g.days.keys()) for (const { slot, slug } of dayItems(g, i, p, [])) {
-      if (!g.trained) assert.equal(levelOf(slug), 'beginner', slug);
+    for (const level of [undefined, 'expert'] as const) for (const g of BUILT_IN) for (const i of g.days.keys()) for (const { slot, slug } of dayItems(g, i, { level, equip, days: 3 }, [])) {
+      const p: Profile = { level, equip, days: 3 };
+      if (!level && g.level === 'beginner') assert.equal(levelOf(slug), 'beginner', slug);
       for (let a = slug, b = neighbor(slot, a, 1, p); b; a = b, b = neighbor(slot, a, 1, p)) {
         assert.ok(ORDER.indexOf(levelOf(b)) >= ORDER.indexOf(levelOf(a)), `${a} khó hơn ${b}`);
+      }
+      for (let a = slug, b = neighbor(slot, a, -1, p); b; a = b, b = neighbor(slot, a, -1, p)) {
+        assert.ok(ORDER.indexOf(levelOf(b)) <= ORDER.indexOf(levelOf(a)), `${b} khó hơn ${a}`);
       }
     }
   }
