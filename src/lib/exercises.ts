@@ -1,7 +1,7 @@
 import list from './exercises.json' with { type: 'json' };
 import type { Group } from './timeline.ts';
 import { GUIDE } from './guide.ts';
-import { levelOf, type Level } from './level.ts';
+import { matches, type Filters } from './filter.ts';
 
 /** Bài tập trong thư viện, nhập từ bryllim/workout-guide bằng scripts/import-exercises.mjs. */
 export interface Exercise {
@@ -25,7 +25,7 @@ export const MUSCLE: Record<string, string> = {
 
 export const EQUIPMENT: Record<string, string> = {
   Bodyweight: 'Không dụng cụ', Dumbbell: 'Tạ đơn', Barbell: 'Tạ đòn', Machine: 'Máy tập', Cable: 'Máy cáp', 'Resistance Band': 'Dây kháng lực', 'Pull-up Bar': 'Xà đơn', Towel: 'Khăn',
-  Wall: 'Tường', Cardio: 'Dây / thừng', Kettlebell: 'Tạ ấm', Box: 'Bục', Chair: 'Ghế', Bench: 'Ghế dài', Doorway: 'Khung cửa',
+  Wall: 'Tường', 'Dip Bars': 'Xà kép', 'Ab Wheel': 'Con lăn bụng', Plate: 'Bánh tạ', 'Jump Rope': 'Dây nhảy', 'Battle Ropes': 'Dây thừng', Kettlebell: 'Tạ ấm', Box: 'Bục', Chair: 'Ghế', Bench: 'Ghế dài', Doorway: 'Khung cửa',
   'Stability Ball': 'Bóng tập',
 };
 
@@ -55,14 +55,12 @@ export function findExercise(move: string): Exercise | undefined {
   return byName.get(k) ?? bySlug.get(k.replace(/ /g, '-')) ?? (ALIAS[k] ? bySlug.get(ALIAS[k]) : undefined);
 }
 
-export function searchExercises(q: string, f: { group?: Group; level?: Level; noEquip?: boolean } = {}): Exercise[] {
+export function searchExercises(q: string, f: Partial<Filters> = {}): Exercise[] {
   // Từ gõ có dấu thì so cả dấu, không thì "tạ đòn" ra luôn tạ đơn.
   const words = q.normalize('NFC').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   const alias = ALIAS[norm(q)];
   return EXERCISES.filter((e) => {
-    if (f.group && e.group !== f.group) return false;
-    if (f.level && levelOf(e.slug) !== f.level) return false;
-    if (f.noEquip && e.equipment !== 'Bodyweight') return false;
+    if (!matches(e, f)) return false;
     if (!words.length || e.slug === alias) return true;
     const text = [e.name, GUIDE[e.slug]?.vi ?? '', muscleVi(e.muscle), ...e.secondary.map(muscleVi), equipVi(e.equipment), e.muscle, e.equipment].join(' ').toLowerCase();
     const plain = norm(text);

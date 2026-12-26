@@ -44,10 +44,8 @@ test('khớp tên động tác trong set với thư viện', () => {
   assert.equal(findExercise('Động tác tự nghĩ'), undefined);
 });
 
-test('tìm theo tên, nhóm cơ tiếng Việt và lọc không dụng cụ', () => {
+test('tìm theo tên, nhóm cơ tiếng Việt', () => {
   assert.ok(searchExercises('squat').some((e) => e.slug === 'jump-squat'));
   assert.ok(searchExercises('mông').every((e) => norm([e.muscle, ...e.secondary].join(' ')).includes('glutes')));
   assert.ok(searchExercises('hít đất').some((e) => e.slug === 'push-up'));
-  assert.ok(searchExercises('', { noEquip: true }).every((e) => e.equipment === 'Bodyweight'));
-  assert.ok(searchExercises('', { group: 'core' }).every((e) => e.group === 'core'));
 });
