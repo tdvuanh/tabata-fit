@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { mark } from '../lib/analytics';
 import { actions, findSet, getData, uid } from '../lib/store';
 import { buildTimeline, roundsDone, segmentAt, fmt, type Phase } from '../lib/timeline';
 import { beep, buzz, say, unlockAudio } from '../lib/audio';
@@ -82,6 +83,7 @@ export function Run({ setId }: { setId: string }) {
   function start() {
     unlockAudio();
     const c = clock.current;
+    if (!c.startedAt && setId !== 'draft') mark('/bat-dau-tap');
     c.startedAt ||= new Date().toISOString();
     c.since = performance.now();
     c.running = true;
@@ -103,6 +105,7 @@ export function Run({ setId }: { setId: string }) {
     // a session skipped through without doing any round is not a workout
     if (setId !== 'draft' && c.done > 0) {
       actions.log({ id: uid(), setId, startedAt: c.startedAt, finishedAt: new Date().toISOString(), roundsDone: c.done, roundsTotal: set!.rounds * set!.sets });
+      mark('/xong-buoi-tap');
     }
     say('Xong buổi tập');
     setState('done');
