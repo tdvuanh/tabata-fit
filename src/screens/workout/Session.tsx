@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Tour } from '../../components/Tour';
 import { ExerciseModel } from '../../components/body/ExerciseModel';
 import { useWakeLock } from '../../hooks/useWakeLock';
+import { mark } from '../../lib/analytics';
 import { say } from '../../lib/audio';
 import { getExercise } from '../../lib/exercises';
 import { GUIDE } from '../../lib/guide';
@@ -35,6 +36,7 @@ export function Session({ log, profile, onDone }: { log: StrengthLog; profile: P
     setResting(rest);
     if (over) {
       say('Xong buổi tập');
+      if (setsDone(next)) mark('/xong-buoi-tap');
       onDone();
     } else if (rest) say('Nghỉ');
   };

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ExerciseArt } from '../../components/ExerciseArt';
+import { mark } from '../../lib/analytics';
 import { unlockAudio } from '../../lib/audio';
 import { itemLine, minutes, nameVi, type Item, type Profile, type StrengthLog } from '../../lib/plan';
 import { buildWorkout, type Program } from '../../lib/program';
@@ -13,6 +14,7 @@ export function Preview({ program, profile, logs }: { program: Program; profile:
   const { day, title, items } = buildWorkout(profile, logs, program);
   const start = () => {
     actions.saveStrength({ id: uid(), program: program.id, day, startedAt: new Date().toISOString(), items });
+    mark('/bat-dau-tap');
   };
   if (warming) return <Warmup onDone={start} onExit={() => setWarming(false)} />;
   return (

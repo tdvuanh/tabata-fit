@@ -34,6 +34,16 @@ Trước bài đầu tiên có 5 phút khởi động (`src/lib/warmup.ts`, đ�
 
 `#/settings` chỉ còn âm thanh, lúc tập, sao lưu, cài app và giới thiệu, `#/settings/data` mở thẳng tới phần đó. Đếm chuẩn bị của Tabata nằm ở màn Tabata.
 
+## Thống kê người dùng
+
+`src/lib/analytics.ts` gửi bốn mốc lên [Vercel Web Analytics](https://vercel.com/docs/analytics), xem ở tab Analytics của project trên Vercel (phải bật rồi deploy lại mới có số). Không dùng cookie, không gửi hồ sơ hay kết quả tập.
+
+- `/lan-dau`: mở app trong ngày đầu tiên. Số Visitors của dòng này gần đúng với số người app tới được.
+- `/quay-lai`: mở lại vào một ngày khác.
+- `/bat-dau-tap`, `/xong-buoi-tap`: buổi kháng lực và Tabata, không tính chạy thử set.
+
+Vercel đặt lại mã khách mỗi ngày, nên tổng Visitors ở đầu trang đếm một người nhiều lần nếu họ quay lại nhiều ngày. Gói Hobby có 50.000 lượt mỗi tháng cho cả tài khoản và chỉ xem được 1 tháng gần nhất, nên app không gửi từng màn. Mở app khi mất mạng thì không đếm được.
+
 ## Mô hình 3D
 
 `src/body/` là trình xem (three.js, chỉ tải khi cần), `public/body/` là lưới cơ thể. `rig.js`, `moves.js` và các file JSON chép nguyên từ trang mẫu "Mô hình cơ thể 3D", nên cập nhật động tác thì chép đè. Động tác tạ đòn nằm riêng ở `barbell.ts`, máy và cáp ở `machine.ts`, khởi động ở `warmup.ts`. Phần còn lại chia theo việc: `mesh` đọc lưới, `layer` và `shaders` vẽ, `motion` chạy động tác, `gear` dựng dụng cụ, `paint` tô màu cơ, `camera` lo góc nhìn, `viewer` ghép lại.
