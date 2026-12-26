@@ -6,6 +6,7 @@ import { beep, buzz, say, unlockAudio } from '../lib/audio';
 import { Icon, go, primary } from '../ui';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { findExercise } from '../lib/exercises';
+import { Confetti } from '../components/Confetti';
 import { ExerciseArt } from '../components/ExerciseArt';
 
 const LOOK: Record<Phase, { bg: string; label: string }> = {
@@ -160,6 +161,7 @@ export function Run({ setId }: { setId: string }) {
 
       {state === 'done' ? (
         <div className="flex flex-col gap-3 rounded-3xl bg-surface p-5 text-ink">
+          {clock.current.done > 0 && <Confetti />}
           <p className="tracking-tight text-2xl font-bold">Xong buổi!</p>
           <p className="text-sm text-ink-2">{set.name} · {fmt(total)} · {clock.current.done}/{set.rounds * set.sets} hiệp</p>
           <button className={primary} onClick={leave}>Về các set Tabata</button>

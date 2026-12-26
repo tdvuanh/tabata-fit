@@ -42,3 +42,28 @@ body::before { content: ''; position: fixed; inset: 0 0 auto; height: env(safe-a
 .switch:checked { background: var(--color-work); }
 .switch:checked::after { left: 23px; }
 .switch:disabled { opacity: .4; }
+
+/* ---------- phản hồi khi bấm: nhấn xuống lún ngay, thả ra nảy lại. Không chặn thao tác, giảm chuyển động thì chỉ còn đổi màu ---------- */
+:root { --spring: cubic-bezier(.3, 1.9, .5, 1); }
+a, button, summary { touch-action: manipulation; transition: scale .28s var(--spring), translate .28s var(--spring), filter .15s, background-color .15s, color .15s, box-shadow .15s; }
+a:active, button:not(:disabled):active, summary:active { scale: .97; filter: brightness(.93); transition-duration: 60ms; }
+:is(a, button)[class*='size-']:active:not(:disabled) { scale: .86; }
+/* nút chính có cạnh dày, bấm thì lún hết cạnh */
+.press { box-shadow: inset 0 -4px 0 #17291d38; }
+.press:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 0 0 #17291d38; }
+.switch, .switch::after { transition: background-color .2s, left .28s var(--spring), width .15s; }
+.switch:active:not(:disabled)::after { width: 30px; }
+.switch:checked:active:not(:disabled)::after { left: 19px; }
+.pop { display: inline-block; animation: pop .32s var(--spring); }
+@keyframes pop { from { scale: .7; } }
+.tick path { stroke-dasharray: 24; animation: tick .35s .12s ease-out both; }
+@keyframes tick { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+.confetti { position: absolute; top: -16px; width: 8px; height: 14px; border-radius: 2px; animation: fall 2s ease-in both; }
+@keyframes fall { 80% { opacity: 1; } to { opacity: 0; transform: translate3d(var(--drift), 85vh, 0) rotate(var(--spin)); } }
+@media (prefers-reduced-motion: reduce) {
+  a, button, summary, .switch, .switch::after { transition: none; }
+  a:active, button:not(:disabled):active, summary:active, :is(a, button)[class*='size-']:active:not(:disabled) { scale: none; }
+  .press:active:not(:disabled) { translate: none; }
+  .pop, .tick path { animation: none; }
+  .confetti { display: none; }
+}

@@ -14,6 +14,7 @@ const P = {
   cal: 'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18M8 3v4M16 3v4',
   layers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',
   back: 'M15 18l-6-6 6-6',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
   close: 'M6 6l12 12M18 6L6 18',
   plus: 'M12 5v14M5 12h14',
   edit: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
@@ -70,7 +71,7 @@ function NavBar({ active }: { active: string }) {
       {items.map(([k, href, icon, label]) => (
         <a key={k} href={href} data-tour={`nav-${k}`} aria-current={active === k ? 'page' : undefined}
           className={`flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold ${active === k ? 'text-work' : 'text-ink-3'}`}>
-          <Icon name={icon} size={22} />{label}
+          <span className={active === k ? 'pop' : undefined}><Icon name={icon} size={22} /></span>{label}
         </a>
       ))}
     </nav>
@@ -99,7 +100,7 @@ export function Stepper({ label, value, onChange, step = 1, min = 0, max = 600, 
       <span className="flex items-center gap-1.5 text-xs text-ink-3"><span className="size-2 rounded-full" style={{ background: dot }} />{label}</span>
       <div className="flex items-center justify-between">
         <button type="button" className={btn} aria-label={`Giảm ${label}`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}>−</button>
-        {display ?? <span className="tracking-tight text-2xl font-bold" aria-live="polite">{value}{unit}</span>}
+        {display ?? <span className="tracking-tight text-2xl font-bold" aria-live="polite"><span key={value} className="pop">{value}{unit}</span></span>}
         <button type="button" className={btn} aria-label={`Tăng ${label}`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))}>+</button>
       </div>
       {children}
@@ -126,5 +127,5 @@ export const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
 
 export const DOW = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 export const field = 'h-12 w-full min-w-0 rounded-xl border border-line-strong bg-surface px-3 text-base text-ink';
-export const primary = 'flex h-13 items-center justify-center gap-2 rounded-xl bg-cta px-5 font-bold text-white';
+export const primary = 'press flex h-13 items-center justify-center gap-2 rounded-xl bg-cta px-5 font-bold text-white';
 export const ghost = 'flex h-11 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-4 text-sm font-semibold';

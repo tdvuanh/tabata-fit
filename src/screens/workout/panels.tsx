@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { KgStepper } from '../../components/KgStepper';
-import { Stepper, ghost, primary } from '../../ui';
+import { Icon, Stepper, ghost, primary } from '../../ui';
 import { useCountdown } from '../../hooks/useCountdown';
 import { unlockAudio } from '../../lib/audio';
 import { kgVi } from '../../lib/kg';
@@ -16,11 +16,13 @@ export function RestPanel({ onDone, onSkip }: { onDone: () => void; onSkip: () =
   return (
     <>
       <div className="flex items-center justify-between">
-        <span className="text-sm text-rest">Nghỉ, lấy lại hơi</span>
+        <span className="flex items-center gap-2 text-sm text-rest">
+          <span className="pop tick rounded-full bg-work p-1 text-white"><Icon name="check" size={18} /></span>Xong set, nghỉ nhé
+        </span>
         <span className="tracking-tight text-[36px] leading-none font-bold text-rest tabular-nums" role="timer">{fmt(left)}</span>
         <button className={ghost} onClick={() => extend(15)}>+15s</button>
       </div>
-      <button className="flex h-13 items-center justify-center rounded-xl bg-rest px-5 font-bold text-white" onClick={onSkip}>Tập luôn</button>
+      <button className="press flex h-13 items-center justify-center rounded-xl bg-rest px-5 font-bold text-white" onClick={onSkip}>Tập luôn</button>
     </>
   );
 }
