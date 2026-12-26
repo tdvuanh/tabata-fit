@@ -85,11 +85,12 @@ function Weeks({ program, profile, active }: { program: Program; profile: Profil
 }
 
 function DayCard({ name, title, items }: { name: string; title: string; items: Item[] }) {
+  const { settings } = useData();
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between">
         <h3 className="font-bold">Buổi {name}{title && `, ${title.toLowerCase()}`}</h3>
-        <span className="text-[13px] text-ink-3">{items.length} bài · chừng {minutes(items)} phút</span>
+        <span className="text-[13px] text-ink-3">{items.length} bài · chừng {minutes(items, settings.restSec)} phút</span>
       </div>
       <ul className="flex flex-col rounded-2xl bg-surface shadow-card">
         {items.map((it) => (

@@ -1,7 +1,9 @@
 import { amount, nameVi, setsDone, sideNote, type StrengthLog } from './plan.ts';
 
 /** Số phút từ lúc bắt đầu tới lúc xong buổi. */
-export const spentMinutes = (log: StrengthLog) => Math.max(1, Math.round((Date.parse(log.finishedAt!) - Date.parse(log.startedAt)) / 6e4));
+export const spentMinutes = (log: { startedAt: string; finishedAt: string }) => Math.max(1, Math.round((Date.parse(log.finishedAt) - Date.parse(log.startedAt)) / 6e4));
+/** "15 set trong 41 phút"; buổi bỏ dở thì không biết xong lúc nào nên chỉ ghi số set. */
+export const setsLine = (log: StrengthLog) => `${setsDone(log)} set${log.finishedAt ? ` trong ${spentMinutes({ ...log, finishedAt: log.finishedAt })} phút` : ''}`;
 
 /** Tin tóm tắt một buổi tập để gửi qua Zalo hoặc chỗ khác. */
 export function reportText(log: StrengthLog, program?: string): string {
@@ -14,5 +16,5 @@ export function reportText(log: StrengthLog, program?: string): string {
     const short = it.done.length < it.sets ? `, thiếu ${it.sets - it.done.length} set` : '';
     return `- ${nameVi(it.slug)}: ${amount(it.slug, sets.join(', '))}${sideNote(it.slug)}${kg.length === 1 && kg[0] ? `, ${kg[0]} kg` : ''}${short}`;
   });
-  return [`Kết quả tập ${date}`, `${program ? `${program}, buổi` : 'Buổi'} ${log.day}: ${setsDone(log)} set trong ${spentMinutes(log)} phút`, ...lines].join('\n');
+  return [`Kết quả tập ${date}`, `${program ? `${program}, buổi` : 'Buổi'} ${log.day}: ${setsLine(log)}`, ...lines].join('\n');
 }

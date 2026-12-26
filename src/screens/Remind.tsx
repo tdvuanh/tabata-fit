@@ -27,7 +27,7 @@ export function Remind() {
 
   return (
     <Screen>
-      <TopBar title="Nhắc giờ tập" back="#/" />
+      <TopBar title="Nhắc giờ tập" back="#/" prev />
       <section className="flex flex-col gap-2.5">
         <h2 className="text-[17px] font-bold">Bạn tập vào thứ mấy?</h2>
         <DayPicker value={form.days} onChange={(days) => setForm({ ...form, days })} />

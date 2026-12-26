@@ -11,7 +11,10 @@ import { ExerciseDetail, Library } from './screens/Library';
 // Hẹn giờ cho từng set Tabata vẫn ẩn (Schedule.tsx). Nhắc giờ tập kháng lực ở Remind.tsx.
 import { Explore } from './screens/Explore';
 import { Remind } from './screens/Remind';
-import { SettingsPage } from './screens/Settings';
+import { SettingsPage } from './screens/settings/Settings';
+import { Me } from './screens/Me';
+import { History } from './screens/history/History';
+import { LiftDetail, Lifts } from './screens/history/Lifts';
 import { BodyPage } from './screens/BodyPage';
 import { ProgramList } from './screens/program/ProgramList';
 import { PickProgram } from './screens/program/PickProgram';
@@ -19,7 +22,6 @@ import { ProgramDetail } from './screens/program/ProgramDetail';
 import { ProgramEditor } from './screens/program/ProgramEditor';
 import { PlanPage } from './screens/PlanPage';
 import { Workout } from './screens/workout/Workout';
-import { Progress } from './screens/Progress';
 
 export function App() {
   const [page, id] = useRoute();
@@ -58,8 +60,11 @@ export function App() {
     : page === 'plan' ? <PlanPage />
     : page === 'pick' ? <PickProgram />
     : page === 'workout' ? <Workout />
-    : page === 'progress' ? <Progress />
-    : page === 'settings' ? <SettingsPage />
+    : page === 'progress' ? (id ? <LiftDetail key={id} slug={id} /> : <Lifts />)
+    : page === 'history' ? <History />
+    : page === 'me' ? <Me />
+    : page === 'profile' ? <PlanPage edit />
+    : page === 'settings' ? <SettingsPage section={id} />
     : <Home />;
   return (
     <>

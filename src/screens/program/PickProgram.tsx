@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react';
 import { LEVELS } from '../../lib/level';
-import { nameVi, type Equip, type Profile } from '../../lib/plan';
+import { EQUIP_VI, nameVi, type Profile } from '../../lib/plan';
 import { BUILT_IN, dayItems, dayName, findProgram, recommend, type Program } from '../../lib/program';
 import { actions, useData } from '../../lib/store';
 import { Footer, Screen, TopBar, ghost, go, primary } from '../../ui';
 import { ProgramMeta } from './ProgramList';
-
-const EQUIP: Record<Equip, string> = { dumbbell: 'tạ đơn', band: 'dây kháng lực' };
 
 /* ---------- #/pick: giáo án app lên theo mức, dụng cụ và số buổi đã khai ở #/plan ---------- */
 export function PickProgram() {
@@ -29,9 +27,9 @@ function Options({ profile }: { profile: Profile }) {
         <button className={primary} onClick={() => { actions.setProfile({ ...profile, program: id }); go('#/'); }}>Theo giáo án này</button>
         {current && current.id !== id && <button className={ghost} onClick={() => go('#/')}><span className="truncate">Giữ {current.name}</span></button>}
       </Footer>}>
-      <TopBar title="Giáo án cho bạn" back="#/plan" />
+      <TopBar title="Giáo án cho bạn" back="#/plan" prev />
       <p className="text-sm leading-relaxed text-ink-2">
-        {LEVELS[level]}, {days} buổi một tuần, {equip.map((e) => EQUIP[e]).join(' và ') || 'không dụng cụ'}. <a href="#/plan" className="font-semibold text-work underline">Đổi</a>
+        {LEVELS[level]}, {days} buổi một tuần, {equip.map((e) => EQUIP_VI[e].toLowerCase()).join(' và ') || 'không dụng cụ'}. <a href="#/plan" className="font-semibold text-work underline">Đổi</a>
       </p>
       <h2 className="text-[17px] font-bold">Hợp với bạn nhất</h2>
       {option(best)}

@@ -17,7 +17,6 @@ const P = {
   close: 'M6 6l12 12M18 6L6 18',
   plus: 'M12 5v14M5 12h14',
   edit: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
-  gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',
   sound: 'M11 5L6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13',
   mute: 'M11 5L6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
@@ -26,9 +25,13 @@ const P = {
   timer: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M9.5 2h5',
   compass: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z',
   next: 'M9 6l6 6-6 6',
+  me: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  save: 'M12 3v12M7 10l5 5 5-5M4 20h16',
+  phone: 'M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2',
   book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M19 19v2H6',
 };
-export function Icon({ name, size = 20 }: { name: keyof typeof P; size?: number }) {
+export type IconName = keyof typeof P;
+export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={P[name]} />
@@ -40,7 +43,7 @@ export const Play = ({ size = 16 }: { size?: number }) => (
 );
 
 /* ---------- layout ---------- */
-export function Screen({ children, nav, footer }: { children: ReactNode; nav?: 'home' | 'program' | 'explore'; footer?: ReactNode }) {
+export function Screen({ children, nav, footer }: { children: ReactNode; nav?: 'home' | 'program' | 'explore' | 'me'; footer?: ReactNode }) {
   return (
     <div className="mx-auto flex h-full max-w-md flex-col">
       <main className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 pt-[calc(env(safe-area-inset-top)+20px)] pb-6">{children}</main>
@@ -60,9 +63,10 @@ function NavBar({ active }: { active: string }) {
     ['home', '#/', 'home', 'Hôm nay'],
     ['program', '#/program', 'cal', 'Giáo án'],
     ['explore', '#/explore', 'compass', 'Khám phá'],
+    ['me', '#/me', 'me', 'Tôi'],
   ] as const;
   return (
-    <nav aria-label="Điều hướng chính" className="grid shrink-0 grid-cols-3 border-t border-line bg-bar pb-[max(8px,calc(env(safe-area-inset-bottom)-16px))]">
+    <nav aria-label="Điều hướng chính" className="grid shrink-0 grid-cols-4 border-t border-line bg-bar pb-[max(8px,calc(env(safe-area-inset-bottom)-16px))]">
       {items.map(([k, href, icon, label]) => (
         <a key={k} href={href} data-tour={`nav-${k}`} aria-current={active === k ? 'page' : undefined}
           className={`flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold ${active === k ? 'text-work' : 'text-ink-3'}`}>
@@ -112,6 +116,9 @@ export function Toggle({ label, hint, checked, onChange, disabled }: { label: st
     </label>
   );
 }
+
+/** App đang chạy từ màn hình chính, không phải trong tab trình duyệt. */
+export const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
 
 export const DOW = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 export const field = 'h-12 w-full min-w-0 rounded-xl border border-line-strong bg-surface px-3 text-base text-ink';

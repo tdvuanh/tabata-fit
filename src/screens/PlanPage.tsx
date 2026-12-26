@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { actions, useData } from '../lib/store';
-import type { Equip } from '../lib/plan';
+import { EQUIP_VI, type Equip, type Profile } from '../lib/plan';
 import { LEVELS, type Level } from '../lib/level';
 import { LEVEL_DAYS } from '../lib/program';
 import { Tour } from '../components/Tour';
-import { Footer, Screen, TopBar, go, primary } from '../ui';
+import { Footer, Screen, TopBar, field, go, primary } from '../ui';
 
-const EQUIP: [Equip, string, string][] = [
-  ['dumbbell', 'Tạ đơn', 'Một đôi tạ nhẹ, hoặc hai chai nước lớn để bắt đầu'],
-  ['band', 'Dây kháng lực', 'Dây dài hoặc dây vòng'],
+const EQUIP: [Equip, string][] = [
+  ['dumbbell', 'Một đôi tạ nhẹ, hoặc hai chai nước lớn để bắt đầu'],
+  ['band', 'Dây dài hoặc dây vòng'],
 ];
 
 /** Mốc theo số tháng đã tập của ACSM 2009: https://pubmed.ncbi.nlm.nih.gov/19204579/ */
@@ -26,9 +26,10 @@ const TOUR = [
   { target: 'submit', text: 'Chọn xong thì bấm đây, app đưa ra giáo án hợp với bạn.' },
 ];
 
-/* ---------- #/plan: ba câu hỏi để app lên giáo án ---------- */
-export function PlanPage() {
-  const { profile } = useData();
+/* ---------- #/plan: ba câu hỏi để app lên giáo án. #/profile: sửa lại chính các câu đó, thêm tên gọi ---------- */
+export function PlanPage({ edit }: { edit?: boolean }) {
+  const { profile, settings } = useData();
+  const [name, setName] = useState(settings.userName);
   const [level, setLevel] = useState<Level>(profile?.level ?? 'beginner');
   const [equip, setEquip] = useState<Equip[]>(profile?.equip ?? []);
   const [days, setDays] = useState(profile?.days ?? 3);
@@ -36,12 +37,26 @@ export function PlanPage() {
   const opt = (on: boolean) => `rounded-2xl border p-4 text-left ${on ? 'border-work bg-work/10' : 'border-line bg-surface'}`;
   const toggle = (e: Equip) => setEquip((l) => (l.includes(e) ? l.filter((x) => x !== e) : [...l, e]));
 
+  const next: Profile = { ...profile, level, equip, days: perWeek };
+  const same = !!profile && profile.level === level && profile.days === perWeek && [...profile.equip].sort().join() === [...equip].sort().join();
+  const save = () => {
+    actions.setProfile(next);
+    if (edit) actions.setSettings({ userName: name.trim() });
+    // hồ sơ không đổi thì giáo án cũng không cần chọn lại
+    go(edit && same ? '#/me' : '#/pick');
+  };
+
   return (
     <Screen footer={
       <Footer>
-        <button data-tour="submit" className={primary + ' w-full'} onClick={() => { actions.setProfile({ ...profile, level, equip, days: perWeek }); go('#/pick'); }}>Lên giáo án</button>
+        <button data-tour="submit" className={primary + ' w-full'} onClick={save}>{!edit ? 'Lên giáo án' : same ? 'Lưu' : 'Lưu và xem giáo án'}</button>
       </Footer>}>
-      <TopBar title="Lên giáo án" back={profile ? '#/program' : '#/'} />
+      <TopBar title={edit ? 'Hồ sơ tập' : 'Lên giáo án'} back={edit ? '#/me' : profile ? '#/program' : '#/'} />
+      {edit && (
+        <label className="flex flex-col gap-2.5 text-[17px] font-bold">Tên gọi
+          <input className={field + ' font-normal'} value={name} maxLength={40} autoComplete="given-name" onChange={(e) => setName(e.target.value)} />
+        </label>
+      )}
       <section data-tour="level" className="flex flex-col gap-2.5">
         <h2 className="text-[17px] font-bold">Bạn tập tới đâu rồi?</h2>
         {(Object.entries(LEVELS) as [Level, string][]).map(([k, label]) => (
@@ -57,9 +72,9 @@ export function PlanPage() {
           <span className="block font-semibold">Chưa có gì</span>
           <span className="text-[13px] text-ink-3">Tập bằng trọng lượng cơ thể, tường, khăn, khung cửa</span>
         </button>
-        {EQUIP.map(([k, t, hint]) => (
+        {EQUIP.map(([k, hint]) => (
           <button key={k} aria-pressed={equip.includes(k)} className={opt(equip.includes(k))} onClick={() => toggle(k)}>
-            <span className="block font-semibold">{t}</span>
+            <span className="block font-semibold">{EQUIP_VI[k]}</span>
             <span className="text-[13px] text-ink-3">{hint}</span>
           </button>
         ))}
@@ -78,7 +93,8 @@ export function PlanPage() {
       <p data-tour="health" className="rounded-2xl bg-surface shadow-card p-4 text-[13px] leading-relaxed text-ink-2">
         Bạn có bệnh tim, huyết áp cao, đang mang thai, mới mổ hoặc hay đau ngực, chóng mặt khi vận động thì hỏi bác sĩ trước khi tập. Đang tập mà đau nhói ở khớp thì dừng bài đó lại.
       </p>
-      <Tour name="tourPlan" steps={TOUR} />
+      {!edit && <Tour name="tourPlan" steps={TOUR} />}
+      {edit && <p className="text-sm leading-relaxed text-ink-2">Đổi trình độ, dụng cụ hay số buổi thì app đề nghị giáo án hợp hơn. Bạn vẫn giữ được giáo án đang tập, chỉ có bài trong đó đổi theo mức mới. Lịch sử không mất.</p>}
     </Screen>
   );
 }
