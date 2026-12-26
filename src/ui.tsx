@@ -28,6 +28,7 @@ const P = {
   next: 'M9 6l6 6-6 6',
   me: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
   save: 'M12 3v12M7 10l5 5 5-5M4 20h16',
+  share: 'M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2',
   phone: 'M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2',
   book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M19 19v2H6',
 };
@@ -124,6 +125,8 @@ export function Toggle({ label, hint, checked, onChange, disabled }: { label: st
 export const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
 
 export const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+/** Trình duyệt nằm trong app khác: Google không cho đăng nhập ở đây, và cũng không cài app được. */
+export const inApp = /Zalo|FBAN|FBAV|Instagram|TikTok|BytedanceWebview/i.test(navigator.userAgent);
 
 export const DOW = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 export const field = 'h-12 w-full min-w-0 rounded-xl border border-line-strong bg-surface px-3 text-base text-ink';

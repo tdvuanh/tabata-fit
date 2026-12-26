@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mergeSync, same, type SyncData } from './sync.ts';
+import { actions, getData } from './store.ts';
+import { hasData, mergeSync, same, type SyncData } from './sync.ts';
 
 const log = (id: string, day = 1, n = 8) => ({ id, day: 'A', startedAt: `2026-12-0${day}T10:00:00Z`, items: [{ slot: 'squat', slug: 'goblet-squat', sets: 2, target: 8, done: [{ n }] }] });
 const data = (p: Partial<SyncData> = {}): SyncData => ({ userName: '', strength: [], logs: [], programs: [], sets: [], ...p });
@@ -29,4 +30,17 @@ test('không ai sửa gì thì kết quả y nguyên, khỏi ghi lại', () => {
   const first = mergeSync(undefined, data({ profile: { equip: [], days: 3 }, strength: [log('a'), log('b', 2)] }), data());
   const d = JSON.parse(JSON.stringify(first));
   assert.ok(same(mergeSync(d, d, d), d));
+});
+
+test('máy mới tinh thì chưa có dữ liệu, set Tabata có sẵn không tính', () => {
+  assert.equal(hasData(getData()), false);
+  assert.equal(hasData({ ...getData(), strength: [log('a')] }), true);
+  assert.equal(hasData({ ...getData(), profile: { equip: [], days: 2 } }), true);
+});
+
+test('đăng xuất xong là máy trống, nên phải đăng nhập lại', () => {
+  (globalThis as any).localStorage = { getItem: () => null, setItem: () => {} };
+  actions.saveStrength(log('a'));
+  actions.clearSynced();
+  assert.equal(hasData(getData()), false);
 });
