@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { searchExercises, type Exercise } from '../lib/exercises';
+import { LEVELS, type Level } from '../lib/level';
 import { GROUPS, type Group } from '../lib/timeline';
 import { Icon, field } from '../ui';
 import { ExerciseRow } from './ExerciseRow';
@@ -8,8 +9,9 @@ import { ExerciseRow } from './ExerciseRow';
 export function ExerciseBrowser({ onPick, picked }: { onPick: (e: Exercise) => void; picked?: string[] }) {
   const [q, setQ] = useState('');
   const [group, setGroup] = useState<Group | undefined>();
+  const [level, setLevel] = useState<Level | undefined>();
   const [noEquip, setNoEquip] = useState(false);
-  const list = searchExercises(q, { group, noEquip });
+  const list = searchExercises(q, { group, level, noEquip });
   const chip = (on: boolean) => `h-11 shrink-0 rounded-full border px-4 text-[13px] font-semibold ${on ? 'border-work bg-work text-white' : 'border-line-strong bg-surface text-ink-2'}`;
   return (
     <>
@@ -21,6 +23,12 @@ export function ExerciseBrowser({ onPick, picked }: { onPick: (e: Exercise) => v
         <button aria-pressed={!group} className={chip(!group)} onClick={() => setGroup(undefined)}>Tất cả</button>
         {(Object.entries(GROUPS) as [Group, string][]).map(([k, label]) => (
           <button key={k} aria-pressed={group === k} className={chip(group === k)} onClick={() => setGroup(k)}>{label}</button>
+        ))}
+      </div>
+      <div role="group" aria-label="Mức độ" className="-mx-5 -mt-2 flex shrink-0 gap-2 overflow-x-auto px-5 pb-1">
+        <button aria-pressed={!level} className={chip(!level)} onClick={() => setLevel(undefined)}>Mọi mức</button>
+        {(Object.entries(LEVELS) as [Level, string][]).map(([k, label]) => (
+          <button key={k} aria-pressed={level === k} className={chip(level === k)} onClick={() => setLevel(k)}>{label}</button>
         ))}
       </div>
       <p className="-mt-2 shrink-0 text-xs text-ink-3" aria-live="polite">{list.length} bài tập</p>

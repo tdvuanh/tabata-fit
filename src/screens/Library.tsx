@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { GUIDE } from '../lib/guide';
+import { LEVELS, levelOf } from '../lib/level';
 import { equipVi, getExercise, muscleVi } from '../lib/exercises';
 import { GROUPS } from '../lib/timeline';
 import { AddToSet } from '../components/AddToSet';
@@ -33,6 +34,7 @@ export function ExerciseDetail({ slug }: { slug: string }) {
     );
   }
   const rows: [string, string][] = [
+    ['Mức độ', LEVELS[levelOf(slug)]],
     ['Nhóm', GROUPS[e.group]],
     ['Cơ chính', muscleVi(e.muscle)],
     ...(e.secondary.length ? [['Cơ phụ', e.secondary.map(muscleVi).join(', ')] as [string, string]] : []),

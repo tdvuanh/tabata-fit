@@ -41,9 +41,11 @@ Lưới theo giấy phép CC BY-SA 4.0, xem `public/body/LICENSE-ASSETS.txt`. Gi
 
 ## Thư viện bài tập
 
-Trang **Bài tập** (`#/library`, trong tab Khám phá) có 273 bài, trong đó 29 bài tạ đòn, 60 bài máy và cáp, mỗi bài 3 khung hình chuyển động. Tìm theo tên tiếng Anh, tên quen gọi tiếng Việt (hít đất, leo núi…), nhóm cơ hoặc dụng cụ, lọc theo nhóm và "Không dụng cụ". Bấm vào bài để xem chi tiết và thêm vào set. Trong Tạo set có nút "Chọn từ thư viện bài tập", và màn Đang tập hiện hình động tác đang làm hoặc sắp làm.
+Trang **Bài tập** (`#/library`, trong tab Khám phá) có 273 bài, trong đó 29 bài tạ đòn, 60 bài máy và cáp, mỗi bài 3 khung hình chuyển động. Tìm theo tên tiếng Anh, tên quen gọi tiếng Việt (hít đất, leo núi…), nhóm cơ hoặc dụng cụ, lọc theo nhóm, mức độ và "Không dụng cụ". Bấm vào bài để xem chi tiết và thêm vào set. Trong Tạo set có nút "Chọn từ thư viện bài tập", và màn Đang tập hiện hình động tác đang làm hoặc sắp làm.
 
 Động tác trong set vẫn là chuỗi tên như cũ, app tự khớp tên với thư viện (`findExercise` trong `src/lib/exercises.ts`), nên dữ liệu và file sao lưu cũ không phải đổi gì. Tên không khớp thì chỉ hiện chữ, không có hình.
+
+Mức độ (Người mới, Trung cấp, Nâng cao) nằm ở `src/lib/level.ts`: phần lớn theo trường `level` của [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (The Unlicense), bài nào nguồn không có hoặc app xếp khác thì tách thành danh sách riêng. Thêm bài mới thì thêm mức ở đây, thiếu là `npm test` báo.
 
 Dữ liệu và hình lấy từ [bryllim/workout-guide](https://github.com/bryllim/workout-guide), đã lọc bỏ bài dùng bánh tạ rời, bài giãn cơ và bài tính quãng đường. SVG được nén còn khoảng 5 KB mỗi khung, tổng 5,2 MB, service worker cache hết nên xem được khi offline. Nhập lại hoặc đổi bộ lọc:
 
