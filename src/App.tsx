@@ -12,6 +12,7 @@ import { ExerciseDetail, Library } from './screens/Library';
 import { Explore } from './screens/Explore';
 import { Remind } from './screens/Remind';
 import { SettingsPage } from './screens/settings/Settings';
+import { MemberLink } from './screens/MemberLink';
 import { Me } from './screens/Me';
 import { History } from './screens/history/History';
 import { LiftDetail, Lifts } from './screens/history/Lifts';
@@ -64,6 +65,7 @@ export function App() {
     : page === 'history' ? <History />
     : page === 'me' ? <Me />
     : page === 'profile' ? <PlanPage edit />
+    : page === 'hv' ? <MemberLink key={id} code={id} />
     : page === 'settings' ? <SettingsPage section={id} />
     : <Home />;
   return (

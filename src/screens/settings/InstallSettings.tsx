@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { primary, standalone } from '../../ui';
+import { isIOS, primary, standalone } from '../../ui';
 import { Section } from './Section';
 
 type InstallEvent = Event & { prompt: () => Promise<void> };
@@ -9,7 +9,6 @@ addEventListener('beforeinstallprompt', (e) => {
   installEvent = e as InstallEvent;
 });
 
-const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
 const steps = isIOS
   ? ['Mở trang này bằng Safari, bấm nút Chia sẻ', 'Chọn "Thêm vào MH chính"']
   : ['Mở menu trình duyệt (icon ⋮ ở góc trên)', 'Chọn "Cài đặt ứng dụng" hoặc "Thêm vào màn hình chính"'];

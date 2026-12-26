@@ -120,6 +120,8 @@ export function Toggle({ label, hint, checked, onChange, disabled }: { label: st
 /** App đang chạy từ màn hình chính, không phải trong tab trình duyệt. */
 export const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
 
+export const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+
 export const DOW = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 export const field = 'h-12 w-full min-w-0 rounded-xl border border-line-strong bg-surface px-3 text-base text-ink';
 export const primary = 'flex h-13 items-center justify-center gap-2 rounded-xl bg-cta px-5 font-bold text-white';
