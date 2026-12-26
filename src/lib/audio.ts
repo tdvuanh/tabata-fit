@@ -36,8 +36,8 @@ export function say(text: string) {
   speechSynthesis.speak(u);
 }
 
-export function buzz() {
-  if (getData().settings.vibrate) navigator.vibrate?.(200);
+export function buzz(ms = 200) {
+  if (getData().settings.vibrate) navigator.vibrate?.(ms);
 }
 
 export const canVibrate = () => typeof navigator !== 'undefined' && 'vibrate' in navigator;

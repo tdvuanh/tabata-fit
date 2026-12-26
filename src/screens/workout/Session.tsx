@@ -3,7 +3,7 @@ import { Tour } from '../../components/Tour';
 import { ExerciseModel } from '../../components/body/ExerciseModel';
 import { useWakeLock } from '../../hooks/useWakeLock';
 import { mark } from '../../lib/analytics';
-import { say } from '../../lib/audio';
+import { buzz, say } from '../../lib/audio';
 import { getExercise } from '../../lib/exercises';
 import { GUIDE } from '../../lib/guide';
 import { kgVi } from '../../lib/kg';
@@ -41,7 +41,7 @@ export function Session({ log, profile, onDone }: { log: StrengthLog; profile: P
       onDone();
     } else if (rest) say('Nghỉ');
   };
-  const save = (n: number, kg?: number) => update(addSet(log, n, kg), true);
+  const save = (n: number, kg?: number) => { buzz(40); update(addSet(log, n, kg), true); };
   const exit = () => {
     if (confirm('Thoát buổi tập? Các set đã xong vẫn được lưu, bạn có thể vào tập tiếp trong 3 tiếng.')) go('#/');
   };
@@ -75,7 +75,7 @@ function SessionProgress({ log, index }: { log: StrengthLog; index: number }) {
     <div className="flex shrink-0 gap-1" role="img" aria-label={`Đã xong ${setsDone(log)} set`}>
       {log.items.map((x, i) => (
         <span key={x.slot} className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
-          <span className="block h-full bg-work" style={{ width: `${i < index ? 100 : (x.done.length / x.sets) * 100}%` }} />
+          <span className="block h-full rounded-full bg-work transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${i < index ? 100 : (x.done.length / x.sets) * 100}%` }} />
         </span>
       ))}
     </div>

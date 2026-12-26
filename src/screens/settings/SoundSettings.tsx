@@ -29,7 +29,7 @@ export function SoundSettings() {
           <span className="flex justify-between"><span className="text-[15px] font-semibold">Âm lượng</span><span className="text-[13px] text-ink-3">{Math.round(s.volume * 100)}%</span></span>
           <input type="range" min={0} max={100} value={Math.round(s.volume * 100)} onChange={(e) => set({ volume: Number(e.target.value) / 100 })} className="h-7 w-full accent-work" />
         </label>
-        <Toggle label="Rung" hint={canVibrate() ? 'Khi hết giờ nghỉ' : 'Máy này không hỗ trợ rung'} checked={s.vibrate && canVibrate()} disabled={!canVibrate()} onChange={(v) => set({ vibrate: v })} />
+        <Toggle label="Rung" hint={canVibrate() ? 'Khi xong set và hết giờ nghỉ' : 'Máy này không hỗ trợ rung'} checked={s.vibrate && canVibrate()} disabled={!canVibrate()} onChange={(v) => set({ vibrate: v })} />
         <div className="p-3"><button className={ghost + ' w-full text-work'} onClick={test}><Icon name="sound" size={18} />Nghe thử</button></div>
       </div>
     </Section>

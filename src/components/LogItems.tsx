@@ -11,7 +11,7 @@ export function LogItems({ log, records }: { log: StrengthLog; records?: Set<str
           <li key={i.slot} className="flex items-center justify-between gap-3 border-b border-surface-2 px-4 py-3 text-sm last:border-0">
             <span className="flex flex-col">
               <span className="font-semibold">{nameVi(i.slug)}</span>
-              {records?.has(i.slug) && <span className="text-xs font-semibold text-work">Nặng nhất từ trước tới giờ</span>}
+              {records?.has(i.slug) && <span className="pop text-xs font-semibold text-work">Nặng nhất từ trước tới giờ</span>}
             </span>
             <span className="shrink-0 text-right text-ink-2">{amount(i.slug, i.done.map((d) => d.n).join(', '))}{kg && ` · ${kg} kg`}</span>
           </li>
