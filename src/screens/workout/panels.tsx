@@ -2,14 +2,15 @@ import { useState } from 'react';
 import { Stepper, ghost, primary } from '../../ui';
 import { useCountdown } from '../../hooks/useCountdown';
 import { unlockAudio } from '../../lib/audio';
-import { REST_SEC, amount, isWeighted, kgField, kgStep, sideNote, type Item } from '../../lib/plan';
+import { amount, isWeighted, kgField, kgStep, sideNote, type Item } from '../../lib/plan';
 import { nextEntry } from '../../lib/session';
+import { getData } from '../../lib/store';
 import { fmt } from '../../lib/timeline';
 
 // Phần dưới màn tập: mỗi lúc chỉ một bảng hiện ra. Bảng tự giữ số đang nhập, chỉ báo ra ngoài khi xong.
 
 export function RestPanel({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
-  const { left, extend } = useCountdown(REST_SEC, onDone);
+  const { left, extend } = useCountdown(getData().settings.restSec, onDone);
   return (
     <>
       <div className="flex items-center justify-between">

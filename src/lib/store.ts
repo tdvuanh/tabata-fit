@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { GROUPS, type WorkoutSet } from './timeline.ts';
-import type { Profile, StrengthLog } from './plan.ts';
+import { REST_SEC, type Profile, type StrengthLog } from './plan.ts';
 import type { Program } from './program.ts';
 import { getExercise } from './exercises.ts';
 import { LEVELS } from './level.ts';
@@ -30,8 +30,13 @@ export interface Settings {
   volume: number;
   vibrate: boolean;
   wakeLock: boolean;
+  /** Nghỉ giữa các set của buổi kháng lực. */
+  restSec: number;
+  /** Chỉ dùng cho hẹn giờ Tabata. */
   defaultPrepSec: number;
   remindBeforeMin: number;
+  /** Tên gọi hiện ở tab Tôi, để trống cũng được. */
+  userName: string;
   introDone: boolean;
   /** Hướng dẫn nào đã xem rồi, mỗi màn một cái, xem components/Tour.tsx. */
   tourPlan: boolean;
@@ -74,7 +79,7 @@ const seed = (): Data => ({
   logs: [],
   strength: [],
   programs: [],
-  settings: { beep: true, voice: true, voiceLang: 'vi-VN', volume: 0.8, vibrate: true, wakeLock: true, defaultPrepSec: 10, remindBeforeMin: 15, introDone: false, tourPlan: false, tourHome: false, tourSession: false, tourSend: false, setsTourDone: false },
+  settings: { beep: true, voice: true, voiceLang: 'vi-VN', volume: 0.8, vibrate: true, wakeLock: true, restSec: REST_SEC, defaultPrepSec: 10, remindBeforeMin: 15, userName: '', introDone: false, tourPlan: false, tourHome: false, tourSession: false, tourSend: false, setsTourDone: false },
 });
 
 function load(): Data {
@@ -162,6 +167,9 @@ export const actions = {
   /** Ghi sau mỗi set, nên thoát giữa chừng không mất phần đã tập. */
   saveStrength(l: StrengthLog) {
     commit({ ...data, strength: [...data.strength.filter((x) => x.id !== l.id), l].slice(-500) });
+  },
+  deleteStrength(id: string) {
+    commit({ ...data, strength: data.strength.filter((x) => x.id !== id) });
   },
   saveProgram(g: Program) {
     commit({ ...data, programs: data.programs.some((x) => x.id === g.id) ? data.programs.map((x) => (x.id === g.id ? g : x)) : [...data.programs, g] });

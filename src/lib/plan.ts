@@ -5,6 +5,7 @@ import { GUIDE } from './guide.ts';
 import { isAbove, levelOf, type Level } from './level.ts';
 
 export type Equip = 'band' | 'dumbbell';
+export const EQUIP_VI: Record<Equip, string> = { dumbbell: 'Tạ đơn', band: 'Dây kháng lực' };
 /** Giờ nhắc tập: days là thứ trong tuần, 1 là thứ hai. */
 export interface Reminder { days: number[]; time: string }
 /** program: giáo án đang theo, xem program.ts. level: hồ sơ lưu trước khi app hỏi mức thì không có. */
@@ -14,6 +15,7 @@ export interface SetDone { n: number; kg?: number }
 export interface Item { slot: string; slug: string; sets: number; target: number; kg?: number; why?: string; skipped?: boolean; done: SetDone[] }
 export interface StrengthLog { id: string; program?: string; day: string; startedAt: string; finishedAt?: string; items: Item[] }
 
+/** Thời gian nghỉ mặc định, người tập đổi được trong Cài đặt. */
 export const REST_SEC = 90;
 export const isTimed = (slug: string) => !!getExercise(slug)?.timed;
 // Máy chỉ đỡ người, hoặc tạ càng nặng thì bài càng dễ, nên không ghi kg và không tự tăng tạ.
@@ -148,7 +150,7 @@ export function nextItem(slot: string, p: Profile, logs: StrengthLog[], sets: nu
 export const currentItem = (l: StrengthLog) => l.items.findIndex((it) => !it.skipped && it.done.length < it.sets);
 export const setsDone = (l: StrengthLog) => l.items.reduce((n, it) => n + it.done.length, 0);
 /** Phút ước lượng: mỗi set chừng 40 giây cộng thời gian nghỉ, bài từng bên thì gấp đôi. */
-export const minutes = (items: Item[]) => Math.round(items.reduce((s, it) => s + it.sets * ((GUIDE[it.slug]?.side ? 80 : 40) + REST_SEC), 0) / 60);
+export const minutes = (items: Item[], restSec = REST_SEC) => Math.round(items.reduce((s, it) => s + it.sets * ((GUIDE[it.slug]?.side ? 80 : 40) + restSec), 0) / 60);
 
 /** Buổi dở dang trong 3 tiếng gần đây thì cho tập tiếp. */
 export function activeLog(logs: StrengthLog[], now = Date.now()): StrengthLog | undefined {

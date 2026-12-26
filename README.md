@@ -22,11 +22,17 @@ PWA cần HTTPS (localhost thì không cần). Muốn thử trên điện thoạ
 
 `#/plan` hỏi mức của người tập (Người mới, Trung cấp, Nâng cao), dụng cụ và số buổi, rồi `recommend` chọn giáo án và hiện ở `#/pick`. Số buổi mỗi mức (2-3, 3-4, 4-5) theo ACSM 2009. Người mới bắt đầu ở bậc `start`, mức trên vào thẳng bài đầu tiên đúng mức, và không ai gặp bài vượt mức mình chọn.
 
-`src/lib/plan.ts` chọn bài và mức tập theo mức và dụng cụ đó. Mỗi nhóm động tác là một bậc thang từ dễ tới khó (`SLOTS`). Làm đủ 12 lần ở mọi set thì buổi sau thêm 1 kg hoặc lên bài khó hơn, dưới 6 lần thì lùi lại. Giáo án toàn thân tập 2 set trong hai tuần đầu, sau đó 3 set, nghỉ 90 giây. Bài tự soạn giữ số set đã ghi, mức đã ghi làm mốc thấp nhất rồi tăng dần. Mức 8-12 lần, 2-3 buổi/tuần theo [ACSM 2009](https://pubmed.ncbi.nlm.nih.gov/19204579/).
+`src/lib/plan.ts` chọn bài và mức tập theo mức và dụng cụ đó. Mỗi nhóm động tác là một bậc thang từ dễ tới khó (`SLOTS`). Làm đủ 12 lần ở mọi set thì buổi sau thêm 1 kg hoặc lên bài khó hơn, dưới 6 lần thì lùi lại. Giáo án toàn thân tập 2 set trong hai tuần đầu, sau đó 3 set, nghỉ 90 giây (đổi được trong Cài đặt). Bài tự soạn giữ số set đã ghi, mức đã ghi làm mốc thấp nhất rồi tăng dần. Mức 8-12 lần, 2-3 buổi/tuần theo [ACSM 2009](https://pubmed.ncbi.nlm.nih.gov/19204579/).
 
 Tên và cách làm tiếng Việt của các bài này ở `src/lib/guide.ts`. Kết quả ghi vào `strength` trong localStorage sau mỗi set, nên thoát giữa chừng không mất.
 
 Trước bài đầu tiên có 5 phút khởi động (`src/lib/warmup.ts`, động tác 3D ở `src/body/warmup.ts`), bỏ qua được. Cuối buổi, `src/lib/report.ts` soạn tin tóm tắt để gửi qua bảng chia sẻ của máy. Giờ nhắc tập (`#/remind`) đi qua lịch điện thoại bằng file .ics hoặc link Google Calendar, app không tự đẩy thông báo.
+
+## Tab Tôi
+
+`#/me` gom hồ sơ, lịch sử và cài đặt. Hồ sơ (`#/profile`) là chính màn `#/plan` thêm ô tên gọi, nên chỉ có một chỗ giữ trình độ, dụng cụ, số buổi. `#/history` xem các buổi theo tháng, kể cả Tabata, gửi lại hoặc xoá được. `#/progress` là mức tạ từng bài. Các con số tính lại từ `strength` và `logs` ở `src/lib/history.ts`, không lưu riêng. App giữ 500 buổi gần nhất.
+
+`#/settings` chỉ còn âm thanh, lúc tập, sao lưu, cài app và giới thiệu, `#/settings/data` mở thẳng tới phần đó. Đếm chuẩn bị của Tabata nằm ở màn Tabata.
 
 ## Mô hình 3D
 

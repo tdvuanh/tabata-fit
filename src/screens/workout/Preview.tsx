@@ -3,7 +3,7 @@ import { ExerciseArt } from '../../components/ExerciseArt';
 import { unlockAudio } from '../../lib/audio';
 import { itemLine, minutes, nameVi, type Item, type Profile, type StrengthLog } from '../../lib/plan';
 import { buildWorkout, type Program } from '../../lib/program';
-import { actions, uid } from '../../lib/store';
+import { actions, getData, uid } from '../../lib/store';
 import { Footer, Screen, TopBar, ghost, primary } from '../../ui';
 import { Warmup } from './Warmup';
 
@@ -22,7 +22,7 @@ export function Preview({ program, profile, logs }: { program: Program; profile:
         <button className={ghost} onClick={() => { unlockAudio(); start(); }}>Đã khởi động, vào tập luôn</button>
       </Footer>}>
       <TopBar title={title ? `Buổi ${day}, ${title}` : `Buổi ${day}`} back="#/" />
-      <p className="text-sm leading-relaxed text-ink-2">Chừng {minutes(items)} phút. Trước đó có 5 phút khởi động, làm theo mô hình là được.</p>
+      <p className="text-sm leading-relaxed text-ink-2">Chừng {minutes(items, getData().settings.restSec)} phút. Trước đó có 5 phút khởi động, làm theo mô hình là được.</p>
       <ul className="flex flex-col gap-2">{items.map((it) => <PreviewItem key={it.slot} item={it} />)}</ul>
     </Screen>
   );

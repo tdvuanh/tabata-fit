@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { actions, useData } from '../lib/store';
 import { GROUPS, totalSec, fmt, type Group } from '../lib/timeline';
-import { Icon, Play, Screen, TopBar } from '../ui';
+import { Icon, Play, Screen, Stepper, TopBar } from '../ui';
 import { Tour } from '../components/Tour';
 
 const TOUR = [
@@ -56,6 +56,7 @@ export function Sets() {
           </article>
         ))}
       </div>
+      <Stepper label="Đếm chuẩn bị cho set mới" unit="s" value={data.settings.defaultPrepSec} step={5} max={60} onChange={(v) => actions.setSettings({ defaultPrepSec: v })} dot="var(--color-prep)" />
       <Tour name="setsTourDone" steps={TOUR} />
     </Screen>
   );

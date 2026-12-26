@@ -10,7 +10,7 @@ const TOUR = [
   { target: 'week', text: 'Tập xong ngày nào, ngày đó được tô màu. Bấm nút bên dưới để đặt giờ, điện thoại sẽ nhắc bạn tập.' },
   { target: 'nav-program', text: 'Giáo án: xem trước từng buổi, đổi giáo án khác hoặc tự soạn.' },
   { target: 'nav-explore', text: 'Khám phá: tìm bài tập, xem mô hình cơ thể 3D và tập Tabata.' },
-  { target: 'settings', text: 'Cài đặt: chỉnh âm thanh, cài app ra màn hình chính, sao lưu. Muốn xem lại hướng dẫn này cũng vào đây.' },
+  { target: 'nav-me', text: 'Tôi: xem các buổi đã tập, mức tạ từng bài, sửa hồ sơ và cài đặt app. Muốn xem lại hướng dẫn này cũng vào đây.' },
 ];
 const SAY: Record<Advice, string> = {
   train: 'Buổi tập hôm nay',
@@ -29,12 +29,9 @@ export function Home() {
 
   return (
     <Screen nav="home">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-[13px] text-ink-3">{new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit' })}</p>
-          <h1 className="text-[22px] font-bold">Hôm nay tập gì?</h1>
-        </div>
-        <a href="#/settings" data-tour="settings" aria-label="Cài đặt" className="flex size-11 items-center justify-center rounded-full bg-surface shadow-card"><Icon name="gear" /></a>
+      <div>
+        <p className="text-[13px] text-ink-3">{new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit' })}</p>
+        <h1 className="text-[22px] font-bold">Hôm nay tập gì?</h1>
       </div>
 
       {profile ? <TodayCard program={program} profile={profile} logs={strength} active={active} /> : (
@@ -56,7 +53,7 @@ export function Home() {
 
       {profile && (
         <div className="grid grid-cols-2 gap-2.5">
-          <a href="#/progress" className={ghost + ' h-13'}>Xem tiến độ</a>
+          <a href="#/history" className={ghost + ' h-13'}>Xem lịch sử</a>
           <a href={`#/program/${program.id}`} className={ghost + ' h-13'}>Xem giáo án</a>
         </div>
       )}
@@ -68,6 +65,7 @@ export function Home() {
 /** Buổi hôm nay của giáo án đang theo, hoặc buổi đang tập dở. */
 function TodayCard({ program, profile, logs, active }: { program: Program; profile: Profile; logs: StrengthLog[]; active?: StrengthLog }) {
   const { day, items } = active ?? buildWorkout(profile, logs, program);
+  const { settings } = useData();
   const title = program.days[day.charCodeAt(0) - 65]?.title;
   const { week, over } = progress(program, profile, logs);
   const { state } = advice({ days: perWeek(program, profile) }, logs);
@@ -78,7 +76,7 @@ function TodayCard({ program, profile, logs, active }: { program: Program; profi
         <p className="text-[13px] font-semibold text-work">{active ? 'Buổi đang tập dở' : SAY[state]}</p>
         <h2 className="tracking-tight text-[28px] leading-tight font-bold">{active || train ? 'Buổi' : 'Buổi tới:'} {day}{title && `, ${title.toLowerCase()}`}</h2>
         <p className="text-[13px] text-ink-3">{program.name}, {over ? 'đã xong giáo án' : `tuần ${week}/${program.weeks}`}</p>
-        <p className="text-[13px] text-ink-3">{items.length} bài · chừng {minutes(items)} phút</p>
+        <p className="text-[13px] text-ink-3">{items.length} bài · chừng {minutes(items, settings.restSec)} phút</p>
       </div>
       <p className="text-sm leading-relaxed text-ink-2">{items.map((i) => nameVi(i.slug)).join(', ')}</p>
       {active || train
