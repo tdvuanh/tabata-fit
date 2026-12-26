@@ -25,7 +25,8 @@ export function markOpen(today = new Date().toDateString()) {
 
 export function startAnalytics() {
   if (!import.meta.env.PROD) return;
-  inject({ disableAutoTrack: true }, import.meta.env.VITE_VERCEL_OBSERVABILITY_CLIENT_CONFIG);
+  // bỏ phần sau dấu #, không thì Vercel nhận cả tên màn và mã giáo án đang mở
+  inject({ disableAutoTrack: true, beforeSend: (e) => ({ ...e, url: e.url.split('#')[0] }) }, import.meta.env.VITE_VERCEL_OBSERVABILITY_CLIENT_CONFIG);
   markOpen();
   // app cài trên điện thoại thường mở lại từ nền chứ không tải lại trang
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') markOpen(); });
