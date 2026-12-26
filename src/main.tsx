@@ -4,6 +4,7 @@ import './index.css';
 import { App } from './App';
 import { preloadBody } from './hooks/useBodyViewer';
 import { startAnalytics } from './lib/analytics';
+import { startMemberReport } from './lib/member';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -12,6 +13,7 @@ createRoot(document.getElementById('root')!).render(
 );
 
 startAnalytics();
+startMemberReport();
 
 // buổi tập nào cũng dùng mô hình 3D, nên tải ngầm ngay khi trang đầu đã hiện xong
 addEventListener('load', preloadBody, { once: true });

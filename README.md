@@ -32,7 +32,7 @@ Trước bài đầu tiên có 5 phút khởi động (`src/lib/warmup.ts`, đ�
 
 `#/me` gom hồ sơ, lịch sử và cài đặt. Hồ sơ (`#/profile`) là chính màn `#/plan` thêm ô tên gọi, nên chỉ có một chỗ giữ trình độ, dụng cụ, số buổi. `#/history` xem các buổi theo tháng, kể cả Tabata, gửi lại hoặc xoá được. `#/progress` là mức tạ từng bài. Các con số tính lại từ `strength` và `logs` ở `src/lib/history.ts`, không lưu riêng. App giữ 500 buổi gần nhất.
 
-`#/settings` chỉ còn âm thanh, lúc tập, sao lưu, cài app và giới thiệu, `#/settings/data` mở thẳng tới phần đó. Đếm chuẩn bị của Tabata nằm ở màn Tabata.
+`#/settings` chỉ còn âm thanh, lúc tập, sao lưu, thông tin gửi đi, cài app và giới thiệu, `#/settings/data` mở thẳng tới phần đó. Đếm chuẩn bị của Tabata nằm ở màn Tabata.
 
 ## Thống kê người dùng
 
@@ -43,6 +43,12 @@ Trước bài đầu tiên có 5 phút khởi động (`src/lib/warmup.ts`, đ�
 - `/bat-dau-tap`, `/xong-buoi-tap`: buổi kháng lực và Tabata, không tính chạy thử set.
 
 Vercel đặt lại mã khách mỗi ngày, nên tổng Visitors ở đầu trang đếm một người nhiều lần nếu họ quay lại nhiều ngày. Gói Hobby có 50.000 lượt mỗi tháng cho cả tài khoản và chỉ xem được 1 tháng gần nhất, nên app không gửi từng màn. Mở app khi mất mạng thì không đếm được.
+
+## Link riêng của hội viên
+
+Chuyên gia lấy link `#/hv/<mã>` trong hồ sơ hội viên trên CRM Sức Sống Mới. Mở link thì app hỏi trước (`src/screens/MemberLink.tsx`), đồng ý mới lưu mã và báo. Từ đó mỗi ngày mở app, `src/lib/member.ts` gọi hàm `gymbub_ping` của CRM một lần, chỉ gửi mã. CRM ghi ngày gần nhất, không trả về tên hay thông tin nào. Không có link thì app không gọi CRM.
+
+Trên iPhone, app cài ra màn hình chính lưu tách với Safari, nên phải dán link vào Cài đặt, mục Thông tin gửi đi. Ngừng gửi cũng ở đó. Mã không vào file sao lưu.
 
 ## Mô hình 3D
 

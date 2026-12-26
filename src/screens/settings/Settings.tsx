@@ -3,6 +3,7 @@ import { Screen, TopBar } from '../../ui';
 import { AboutSettings } from './AboutSettings';
 import { BackupSettings } from './BackupSettings';
 import { InstallSettings } from './InstallSettings';
+import { PrivacySettings } from './PrivacySettings';
 import { SoundSettings } from './SoundSettings';
 import { WorkoutSettings } from './WorkoutSettings';
 
@@ -15,6 +16,7 @@ export function SettingsPage({ section }: { section?: string }) {
       <SoundSettings />
       <WorkoutSettings />
       <BackupSettings />
+      <PrivacySettings />
       <InstallSettings />
       <AboutSettings />
     </Screen>
