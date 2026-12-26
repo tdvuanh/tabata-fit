@@ -6,6 +6,7 @@ import { mark } from '../../lib/analytics';
 import { say } from '../../lib/audio';
 import { getExercise } from '../../lib/exercises';
 import { GUIDE } from '../../lib/guide';
+import { kgVi } from '../../lib/kg';
 import { amount, currentItem, isTimed, nameVi, neighbor, setsDone, sideNote, type Item, type Profile, type StrengthLog } from '../../lib/plan';
 import { addSet, closeSession, isOver, skipExercise, swapExercise } from '../../lib/session';
 import { actions, getData } from '../../lib/store';
@@ -14,7 +15,7 @@ import { HoldPanel, RepsPanel, RestPanel } from './panels';
 
 const TOUR = [
   { target: 'model', text: 'Làm theo mô hình này. Kéo ngang để xoay, cách làm từng bước ghi ngay bên dưới.' },
-  { target: 'weight', text: 'Lần đầu tập với tạ thì bấm dấu cộng để ghi quả tạ nặng mấy kg. Set sau app điền sẵn.' },
+  { target: 'weight', text: 'Lần đầu tập với tạ thì ghi quả tạ nặng mấy kg: bấm +5, +10, hoặc chạm vào số để gõ, 7,5 cũng được. Set sau app điền sẵn.' },
   { target: 'done', text: 'Tập đủ số lần ghi trên nút thì bấm vào đây. App lưu lại rồi đếm giờ nghỉ cho bạn.' },
   { target: 'hold', text: 'Vào tư thế xong thì bấm nút này. App đếm giờ, hết giờ tự lưu rồi cho bạn nghỉ.' },
   { target: 'edit', text: 'Làm được ít hơn hoặc nhiều hơn thì bấm đây để sửa số.' },
@@ -86,7 +87,7 @@ function Instructions({ item }: { item: Item }) {
     <>
       <div>
         <h1 className="text-[24px] leading-tight font-bold">{nameVi(item.slug)}</h1>
-        <p className="text-[15px] text-ink-2">Mục tiêu {amount(item.slug, item.target)}{sideNote(item.slug)}{item.kg ? `, ${item.kg} kg` : ''}</p>
+        <p className="text-[15px] text-ink-2">Mục tiêu {amount(item.slug, item.target)}{sideNote(item.slug)}{item.kg ? `, ${kgVi(item.kg)} kg` : ''}</p>
         {item.why && <p className="text-xs text-ink-3">{item.why}</p>}
       </div>
       <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm leading-relaxed text-ink-2">

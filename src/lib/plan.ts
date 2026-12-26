@@ -2,6 +2,7 @@
 // Mức 8-12 lần, 2-3 buổi/tuần, nghỉ 1-2 phút và tăng tạ khi vượt số lần: ACSM 2009, https://pubmed.ncbi.nlm.nih.gov/19204579/
 import { getExercise } from './exercises.ts';
 import { GUIDE } from './guide.ts';
+import { kgVi } from './kg.ts';
 import { isAbove, levelOf, type Level } from './level.ts';
 
 export type Equip = 'band' | 'dumbbell';
@@ -23,8 +24,10 @@ const NO_KG = new Set(['assisted-pull-up', 'assisted-chin-up', 'assisted-dip', '
 const GYM = ['Barbell', 'Machine', 'Cable'];
 const equipOf = (slug: string) => getExercise(slug)?.equipment ?? '';
 export const isWeighted = (slug: string) => ['Dumbbell', 'Kettlebell', ...GYM].includes(equipOf(slug)) && !NO_KG.has(slug);
-/** Đòn phải lắp bánh đều hai bên, cặp nhỏ nhất hay có là 1,25 kg; máy cũng tính theo nấc đó. */
-export const kgStep = (slug: string) => (GYM.includes(equipOf(slug)) ? 2.5 : 1);
+/** Đòn phải lắp bánh đều hai bên, cặp nhỏ nhất hay có là 1,25 kg; máy cũng tính theo nấc đó.
+ * Tạ đơn nhích 1 kg, trừ khi người tập từng ghi số lẻ như 7,5 kg: bộ tạ đó cách nhau 2,5 kg, không có quả 8,5 kg. */
+export const kgStep = (slug: string, logs: StrengthLog[]) =>
+  (GYM.includes(equipOf(slug)) || logs.some((l) => l.items.some((it) => equipOf(it.slug) === equipOf(slug) && it.done.some((d) => (d.kg ?? 0) % 5 === 2.5))) ? 2.5 : 1);
 /** Tên ô nhập và mức cao nhất của số kg. */
 export const kgField = (slug: string) => (equipOf(slug) === 'Barbell' ? { label: 'Cả đòn lẫn tạ', max: 300 } : GYM.includes(equipOf(slug)) ? { label: 'Mức tạ trên máy', max: 400 } : { label: 'Quả tạ nặng', max: 60 });
 export const nameVi = (slug: string) => GUIDE[slug]?.vi ?? getExercise(slug)?.name ?? slug;
@@ -32,7 +35,7 @@ const unit = (slug: string) => (isTimed(slug) ? 'giây' : 'lần');
 export const sideNote = (slug: string) => (GUIDE[slug]?.side ? ' mỗi bên' : '');
 /** "12 lần", "30 giây"; n có thể là danh sách như "12, 10". */
 export const amount = (slug: string, n: number | string) => `${n} ${unit(slug)}`;
-export const itemLine = (it: Item) => `${it.sets} set × ${amount(it.slug, it.target)}${sideNote(it.slug)}${it.kg ? ` · ${it.kg} kg` : ''}`;
+export const itemLine = (it: Item) => `${it.sets} set × ${amount(it.slug, it.target)}${sideNote(it.slug)}${it.kg ? ` · ${kgVi(it.kg)} kg` : ''}`;
 const range = (slug: string) => (isTimed(slug) ? { lo: 20, hi: 40, step: 5, max: 60, fail: 15 } : { lo: 8, hi: 12, step: 1, max: 20, fail: 6 });
 
 /** Bậc thang của một nhóm động tác, từ dễ tới khó, mức độ không giảm dần; người mới bắt đầu ở bậc `start`. */
@@ -129,16 +132,16 @@ export function nextItem(slot: string, p: Profile, logs: StrengthLog[], sets: nu
   const { slug } = last;
   const r = own ? rangeFrom(slug, own.target) : range(slug);
   const low = Math.min(...last.done.map((d) => d.n));
-  const kg = last.done.at(-1)!.kg, step = kgStep(slug);
+  const kg = last.done.at(-1)!.kg, step = kgStep(slug, logs);
   const at = (target: number, why: string, w = kg): Item => ({ slot, slug, sets, target, kg: w, why, done: [] });
   if (low < r.fail) {
-    if (kg && kg > step) return at(r.lo, `Buổi trước hơi nặng, hôm nay bớt ${step} kg`, kg - step);
+    if (kg && kg > step) return at(r.lo, `Buổi trước hơi nặng, hôm nay bớt ${kgVi(step)} kg`, kg - step);
     const down = neighbor(slot, slug, -1, p);
     return down ? fresh(slot, down, sets, 'Buổi trước hơi nặng, hôm nay lùi về bài dễ hơn') : at(r.lo, 'Làm lại mức cũ cho chắc');
   }
   if (last.skipped || last.done.length < last.sets) return at(Math.max(r.lo, last.target), 'Buổi trước chưa đủ set, làm lại mức cũ');
   if (low >= r.hi) {
-    if (isWeighted(slug)) return at(r.lo, `Buổi trước đủ ${r.hi} lần, hôm nay thêm ${step} kg`, (kg ?? 0) + step);
+    if (isWeighted(slug)) return at(r.lo, `Buổi trước đủ ${r.hi} lần, hôm nay thêm ${kgVi(step)} kg`, (kg ?? 0) + step);
     const up = neighbor(slot, slug, 1, p);
     if (up) return fresh(slot, up, sets, `Buổi trước đủ ${amount(slug, r.hi)}, hôm nay lên bài khó hơn`);
   }
