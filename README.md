@@ -48,7 +48,7 @@ Vercel đặt lại mã khách mỗi ngày, nên tổng Visitors ở đầu tran
 
 Lần mở đầu tiên đi qua phần giới thiệu, cách đưa app ra màn hình chính, rồi màn đăng nhập (`src/screens/Login.tsx`). Phải đăng nhập mới vào được app. Máy đã có hồ sơ hoặc buổi tập từ trước thì không bị chặn (`locked` trong `src/App.tsx`), đăng nhập lúc nào thì buổi tập trên máy gộp vào tài khoản lúc đó. Trên iPhone, app ở màn hình chính lưu tách với Safari nên bước cài đứng trước đăng nhập. Mở trong Zalo, Facebook thì app chỉ cách sang Safari hoặc Chrome (`src/screens/OpenOutside.tsx`), vì Google chặn đăng nhập ở đó.
 
-`#/account` đăng nhập bằng Google hoặc Apple. Mã gửi qua email đang ẩn cho tới khi nối SMTP riêng, xong thì đổi `EMAIL_READY` trong `src/lib/account.ts`. Tài khoản nằm chung Supabase với CRM Sức Sống Mới (`src/lib/crm.ts`). App hỏi `/auth/v1/settings` để biết đang bật cách nào, nên bật thêm Apple trong Supabase là nút tự hiện. Thư viện đăng nhập chỉ tải khi có người đăng nhập.
+`#/account` đăng nhập bằng Google, Apple hoặc mã gửi qua email. Thư gửi từ `mail.sucsongmoivinhnam.com` qua Resend, nối trong phần SMTP của Supabase. Tài khoản nằm chung Supabase với CRM Sức Sống Mới (`src/lib/crm.ts`). App hỏi `/auth/v1/settings` để biết đang bật cách nào, nên bật thêm Apple trong Supabase là nút tự hiện. Thư viện đăng nhập chỉ tải khi có người đăng nhập.
 
 App vẫn ghi vào localStorage trước. `src/lib/account.ts` gửi lên bảng `gymbub_data` sau mỗi lần đổi, `src/lib/sync.ts` ghép ba bên (bản đồng bộ trước, máy này, tài khoản) nên xoá ở máy này thì máy kia cũng mất, còn buổi mới của hai máy thì gộp. Chỉ chủ tài khoản đọc được `gymbub_data`; huấn luyện viên chỉ thấy `gymbub_accounts` (tên, email, ngày mở gần nhất). Đăng xuất thì buổi tập được xoá khỏi máy.
 

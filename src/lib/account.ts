@@ -48,14 +48,12 @@ const client = () => (started ??= import('./supabase').then(({ supabase }) => {
 
 /* ---------- đăng nhập ---------- */
 export type Method = 'google' | 'apple' | 'email';
-/** Chưa nối SMTP riêng thì Supabase không gửi mã cho người ngoài. Nối xong đổi thành true là ô email hiện lại. */
-const EMAIL_READY: boolean = false;
 /** Hỏi kho xem đang bật cách nào, nên bật Apple sau này không phải sửa app. */
 export async function signInMethods(): Promise<Method[]> {
   const r = await fetch(`${CRM_URL}/auth/v1/settings`, { headers: { apikey: CRM_KEY } });
   if (!r.ok) throw new Error(`settings ${r.status}`);
   const { external } = await r.json() as { external: Record<string, boolean> };
-  return (['google', 'apple', 'email'] as const).filter((m) => external[m] && (m !== 'email' || EMAIL_READY));
+  return (['google', 'apple', 'email'] as const).filter((m) => external[m]);
 }
 
 const ERRORS: Record<string, string> = {
