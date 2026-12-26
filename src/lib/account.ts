@@ -3,7 +3,7 @@ import type { AuthError, Provider } from '@supabase/supabase-js';
 import { CRM_KEY, CRM_URL } from './crm';
 import { memberCode } from './member';
 import { actions, getData, onData } from './store';
-import { mergeSync, pickSync, same, type SyncData } from './sync';
+import { hasData, mergeSync, pickSync, same, type SyncData } from './sync';
 
 export const SESSION_KEY = 'gymbub:tai-khoan';
 /** Bản của lần đồng bộ trước và chủ của nó, xem mergeSync. */
@@ -11,17 +11,33 @@ const BASE = 'gymbub:dong-bo';
 const OPENED = 'gymbub:ngay-dang-nhap';
 const WAIT = 3000;
 
-export interface Account { user?: { id: string; email: string }; sync: 'idle' | 'busy' | 'done' | 'failed'; error?: string }
+export interface Account {
+  user?: { id: string; email: string };
+  /** Vừa từ Google về, đang đổi mã lấy phiên. */
+  returning?: boolean;
+  sync: 'idle' | 'busy' | 'done' | 'failed'; error?: string;
+}
 let account: Account = { sync: 'idle' };
 const listeners = new Set<() => void>();
 const set = (p: Partial<Account>) => { account = { ...account, ...p }; listeners.forEach((l) => l()); };
 export const useAccount = () => useSyncExternalStore((l) => (listeners.add(l), () => listeners.delete(l)), () => account);
+
+const FAILED = 'Chưa đăng nhập được. Bạn thử lại nhé.';
+/** Biết ngay lúc mở app, chưa cần tải thư viện đăng nhập. */
+export const hasSession = () => {
+  try {
+    return !!localStorage.getItem(SESSION_KEY);
+  } catch {
+    return false; // máy chặn lưu trữ
+  }
+};
 
 /** Người không đăng nhập thì không phải tải thư viện này. */
 let started: Promise<typeof import('./supabase').supabase> | undefined;
 const client = () => (started ??= import('./supabase').then(({ supabase }) => {
   supabase.auth.onAuthStateChange((_, session) => {
     const u = session?.user;
+    if (account.returning) set({ returning: false, error: u ? undefined : FAILED });
     if (u?.id === account.user?.id) return;
     set({ user: u && { id: u.id, email: u.email ?? '' }, sync: 'idle', error: undefined });
     // supabase-js khoá phiên trong lúc gọi hàm này, gọi API ngay là treo
@@ -32,12 +48,14 @@ const client = () => (started ??= import('./supabase').then(({ supabase }) => {
 
 /* ---------- đăng nhập ---------- */
 export type Method = 'google' | 'apple' | 'email';
+/** Chưa nối SMTP riêng thì Supabase không gửi mã cho người ngoài. Nối xong đổi thành true là ô email hiện lại. */
+const EMAIL_READY: boolean = false;
 /** Hỏi kho xem đang bật cách nào, nên bật Apple sau này không phải sửa app. */
 export async function signInMethods(): Promise<Method[]> {
   const r = await fetch(`${CRM_URL}/auth/v1/settings`, { headers: { apikey: CRM_KEY } });
   if (!r.ok) throw new Error(`settings ${r.status}`);
   const { external } = await r.json() as { external: Record<string, boolean> };
-  return (['google', 'apple', 'email'] as const).filter((m) => external[m]);
+  return (['google', 'apple', 'email'] as const).filter((m) => external[m] && (m !== 'email' || EMAIL_READY));
 }
 
 const ERRORS: Record<string, string> = {
@@ -158,10 +176,12 @@ export function startAccount() {
   const back = query.has('code') || query.has('error');
   if (query.has('error')) {
     history.replaceState(null, '', location.pathname);
-    set({ error: 'Chưa đăng nhập được. Bạn thử lại, hoặc dùng email.' });
+    set({ error: FAILED });
   }
-  if (back) location.hash = '#/account';
-  if (query.has('code') || localStorage.getItem(SESSION_KEY)) void client().catch(() => set({ sync: 'failed' }));
+  // máy chưa có gì thì đang ở màn đăng nhập bắt buộc, xong là vào thẳng app
+  if (back) location.hash = hasData(getData()) ? '#/account' : '#/';
+  if (query.has('code')) set({ returning: true });
+  if (query.has('code') || hasSession()) void client().catch(() => set({ sync: 'failed', ...(account.returning && { returning: false, error: FAILED }) }));
 
   let timer = 0;
   onData(() => {

@@ -17,6 +17,12 @@ export const pickSync = (d: Data): SyncData => ({
   profile: d.profile, userName: d.settings.userName, strength: d.strength, logs: d.logs, programs: d.programs, sets: d.sets.filter((s) => !s.builtIn),
 });
 
+/** Máy có hồ sơ hoặc buổi tập, tức là đã dùng app rồi. */
+export const hasData = (d: Data) => {
+  const s = pickSync(d);
+  return !!s.profile || [s.strength, s.logs, s.programs, s.sets].some((l) => l.length > 0);
+};
+
 export const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Bên nào sửa so với lần đồng bộ trước thì lấy bên đó; cả hai cùng sửa thì lấy máy này, trừ khi máy này xoá. */

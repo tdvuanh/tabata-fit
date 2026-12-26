@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { deleteAccount, sendCode, signInMethods, signInWith, signOut, sync, useAccount, verifyCode, type Account, type Method } from '../lib/account';
-import { Screen, TopBar, field, ghost, primary } from '../ui';
+import { Screen, TopBar, field, ghost, inApp, primary } from '../ui';
 
 /* ---------- #/account: đăng nhập, hoặc xem tài khoản đang dùng ---------- */
 export function AccountPage() {
@@ -68,9 +68,8 @@ function DataNote() {
 }
 
 const PROVIDERS = [['google', 'Đăng nhập bằng Google'], ['apple', 'Đăng nhập bằng Apple']] as const;
-const inApp = /Zalo|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
 
-function SignIn({ initialError }: { initialError?: string }) {
+export function SignIn({ initialError }: { initialError?: string }) {
   const [methods, setMethods] = useState<Method[]>();
   const { busy, error, run } = useTask(initialError);
   const load = () => run(async () => {
@@ -83,18 +82,18 @@ function SignIn({ initialError }: { initialError?: string }) {
   useEffect(() => { if (!initialError) void load(); else void signInMethods().then(setMethods, () => {}); }, []);
   return (
     <>
-      <p className="text-base leading-relaxed text-ink-2">Đăng nhập để đổi máy không mất buổi tập. Không đăng nhập thì app vẫn dùng được đầy đủ.</p>
-      <DataNote />
+      <p className="text-base leading-relaxed text-ink-2">Buổi tập lưu vào tài khoản, đổi máy không mất.</p>
       {methods ? (
         <div className="flex flex-col gap-2.5">
           {PROVIDERS.filter(([id]) => methods.includes(id)).map(([id, label]) => (
             <button key={id} className={ghost + ' h-13 text-base'} disabled={busy} onClick={() => void run(() => signInWith(id))}>{label}</button>
           ))}
-          {inApp && methods.includes('google') && <p className="text-xs text-ink-3">Google không cho đăng nhập ngay trong Zalo hoặc Facebook. Bạn mở trang này bằng Safari hoặc Chrome, hoặc dùng email.</p>}
+          {inApp && methods.includes('google') && <p className="text-xs text-ink-3">Google không cho đăng nhập ngay trong Zalo hoặc Facebook. Bạn mở trang này bằng Safari hoặc Chrome.</p>}
           {methods.includes('email') && <EmailForm />}
         </div>
       ) : error ? <button className={ghost} disabled={busy} onClick={() => void load()}>Thử lại</button> : <p className="text-sm text-ink-3">Đang tải…</p>}
       <ErrorText text={error} />
+      <DataNote />
     </>
   );
 }

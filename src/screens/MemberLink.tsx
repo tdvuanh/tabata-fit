@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { sync } from '../lib/account';
 import { linkMember, parseCode } from '../lib/member';
 import { Screen, ghost, isIOS, primary, standalone } from '../ui';
 
@@ -14,7 +15,10 @@ export function MemberLink({ code: raw }: { code?: string }) {
     if (!code) return;
     setBusy(true);
     try {
-      if (await linkMember(code)) return leave();
+      if (await linkMember(code)) {
+        void sync(); // đăng nhập từ trước thì gắn luôn tài khoản với hội viên
+        return leave();
+      }
       setError('Link này không còn dùng được. Bạn xin chuyên gia gửi link mới nhé.');
     } catch {
       setError('Chưa nối được. Bạn kiểm tra mạng rồi bấm lại.');
@@ -27,14 +31,14 @@ export function MemberLink({ code: raw }: { code?: string }) {
       <p className="text-base leading-relaxed text-ink-2">Link này do câu lạc bộ Sức Sống Mới gửi riêng cho bạn.</p>
       <Info title="Chuyên gia sẽ thấy">Ngày gần nhất bạn mở GymBub.</Info>
       <Info title="Chuyên gia không thấy">Hồ sơ, bài tập, số kg và lịch sử tập.</Info>
-      <p className="text-sm leading-relaxed text-ink-2">Không đồng ý thì app vẫn dùng được đầy đủ. Đồng ý rồi vẫn ngừng được trong Cài đặt.</p>
+      <p className="text-sm leading-relaxed text-ink-2">Không đồng ý thì app vẫn đủ mọi tính năng. Đồng ý rồi vẫn ngừng được trong Cài đặt.</p>
       {isIOS && !standalone && (
         <p className="text-sm leading-relaxed text-ink-2">Bạn đã cài GymBub ra màn hình chính? Chép link này, mở app đó, vào Cài đặt, mục Thông tin gửi đi rồi dán vào.</p>
       )}
       {error && <p role="alert" className="text-sm font-semibold text-prep">{error}</p>}
       <div className="flex flex-col gap-2.5">
         {code && <button className={primary + ' disabled:opacity-50'} disabled={busy} onClick={accept}>{busy ? 'Đang nối…' : 'Đồng ý'}</button>}
-        <button className={ghost + ' h-13'} disabled={busy} onClick={leave}>{code ? 'Không, vào app luôn' : 'Vào app'}</button>
+        <button className={ghost + ' h-13'} disabled={busy} onClick={leave}>{code ? 'Không đồng ý' : 'Vào app'}</button>
       </div>
     </Screen>
   );

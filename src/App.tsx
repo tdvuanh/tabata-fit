@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
-import { useRoute } from './ui';
+import { inApp, standalone, useRoute } from './ui';
 import { useData } from './lib/store';
+import { hasSession, useAccount } from './lib/account';
+import { hasData } from './lib/sync';
 import { Intro } from './screens/Intro';
 import { Home } from './screens/Home';
 import { Run } from './screens/Run';
@@ -14,6 +16,8 @@ import { Remind } from './screens/Remind';
 import { SettingsPage } from './screens/settings/Settings';
 import { MemberLink } from './screens/MemberLink';
 import { AccountPage } from './screens/Account';
+import { Login } from './screens/Login';
+import { OpenOutside } from './screens/OpenOutside';
 import { Me } from './screens/Me';
 import { History } from './screens/history/History';
 import { LiftDetail, Lifts } from './screens/history/Lifts';
@@ -27,7 +31,10 @@ import { Workout } from './screens/workout/Workout';
 
 export function App() {
   const [page, id] = useRoute();
-  const { profile, settings } = useData();
+  const data = useData();
+  const account = useAccount();
+  // máy đã có buổi tập từ trước khi bắt đăng nhập thì vẫn vào được như cũ
+  const locked = !account.user && !hasSession() && !hasData(data);
   const reg = useRef<ServiceWorkerRegistration>(undefined);
   const [latest, setLatest] = useState<string>();
   const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({ onRegisteredSW: (_, r) => { reg.current = r; } });
@@ -49,11 +56,15 @@ export function App() {
   // SW mới cài xong (needRefresh) mới kích hoạt được; không có SW thì reload là đủ
   const ready = needRefresh || !navigator.serviceWorker?.controller;
   const view =
-    page === 'run' && id ? <Run key={id} setId={id} />
+    locked && inApp ? <OpenOutside />
+    : page === 'hv' ? <MemberLink key={id} code={id} />
+    // mở từ màn hình chính là đã xem giới thiệu bên trình duyệt; vừa từ Google về cũng vậy
+    : page === 'intro' || (locked && !data.settings.introDone && !standalone && !account.returning) ? <Intro />
+    : locked ? <Login />
+    : page === 'run' && id ? <Run key={id} setId={id} />
     : page === 'edit' ? <Builder key={id ?? 'new'} setId={id} />
     : page === 'sets' ? <Sets />
     : page === 'library' ? (id ? <ExerciseDetail key={id} slug={id} /> : <Library />)
-    : page === 'intro' || (!page && !profile && !settings.introDone) ? <Intro />
     : page === 'explore' ? <Explore />
     : page === 'remind' ? <Remind />
     : page === 'body' ? <BodyPage />
@@ -67,7 +78,6 @@ export function App() {
     : page === 'me' ? <Me />
     : page === 'profile' ? <PlanPage edit />
     : page === 'account' ? <AccountPage />
-    : page === 'hv' ? <MemberLink key={id} code={id} />
     : page === 'settings' ? <SettingsPage section={id} />
     : <Home />;
   return (
