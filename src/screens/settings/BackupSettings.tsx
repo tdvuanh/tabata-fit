@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useAccount } from '../../lib/account';
 import { backupStatus } from '../../lib/backup';
 import { actions, useData } from '../../lib/store';
 import { ghost } from '../../ui';
@@ -12,6 +13,7 @@ const exportBackup = () => {
 
 export function BackupSettings() {
   const status = backupStatus(useData().settings.lastBackupAt);
+  const { user } = useAccount();
   const file = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState('');
   const importBackup = async (f?: File) => {
@@ -28,7 +30,7 @@ export function BackupSettings() {
   return (
     <Section id="data" title="Dữ liệu">
       <div className="flex flex-col gap-3 rounded-2xl bg-surface shadow-card p-4">
-        <p className="text-[13px] leading-relaxed text-ink-2">Hồ sơ, lịch sử tập và giáo án của bạn chỉ lưu trên máy này. Xoá dữ liệu trình duyệt là mất, nên thỉnh thoảng sao lưu.</p>
+        <p className="text-[13px] leading-relaxed text-ink-2">{user ? 'Hồ sơ, lịch sử tập và giáo án của bạn lưu trên máy này và trong tài khoản.' : 'Hồ sơ, lịch sử tập và giáo án của bạn chỉ lưu trên máy này. Xoá dữ liệu trình duyệt là mất, nên đăng nhập hoặc thỉnh thoảng sao lưu.'}</p>
         <div className="flex gap-2">
           <button className={ghost + ' flex-1'} onClick={exportBackup}>Xuất bản sao lưu</button>
           <button className={ghost + ' flex-1'} onClick={() => file.current?.click()}>Nhập lại</button>

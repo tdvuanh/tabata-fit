@@ -39,6 +39,7 @@ export function Intro() {
           {SLIDES.map((s, i) => <span key={s.title} className={`h-2 rounded-full transition-all ${i === index ? 'w-6 bg-work' : 'w-2 bg-line'}`} />)}
         </div>
         <button className={primary} onClick={next}>{!last ? 'Tiếp' : profile ? 'Vào app' : 'Bắt đầu'}</button>
+        {last && !profile && <button className="-mt-3 h-11 text-sm font-semibold text-ink-2" onClick={() => finish('#/account')}>Tôi có tài khoản rồi</button>}
       </div>
     </div>
   );

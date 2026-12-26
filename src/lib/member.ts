@@ -1,6 +1,4 @@
-// Khoá công khai của CRM Sức Sống Mới, nằm sẵn trong web khoá học và app Club. Quyền do CRM chặn.
-const URL_PING = 'https://gkbhrhnnghcwycjeosth.supabase.co/rest/v1/rpc/gymbub_ping';
-const PUBLIC_KEY = 'sb_publishable_n1NMpT_br9MhQppQo3-u-A_K7a1QcKW';
+import { CRM_KEY, CRM_URL } from './crm.ts';
 
 // để ngoài tabata:v1 nên không vào file sao lưu: nhập bản sao lưu của người khác không thành ra báo hộ họ
 const CODE = 'gymbub:ma-hoi-vien';
@@ -20,9 +18,9 @@ export const memberCode = () => read(CODE);
 
 /** Chỉ gửi mã; CRM tự ghi ngày hôm nay và trả về mã còn dùng được không. */
 async function ping(code: string): Promise<boolean> {
-  const r = await fetch(URL_PING, {
+  const r = await fetch(`${CRM_URL}/rest/v1/rpc/gymbub_ping`, {
     method: 'POST',
-    headers: { apikey: PUBLIC_KEY, 'Content-Type': 'application/json' },
+    headers: { apikey: CRM_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({ p_code: code }),
     signal: AbortSignal.timeout(10_000),
   });

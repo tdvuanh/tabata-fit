@@ -44,9 +44,17 @@ Trước bài đầu tiên có 5 phút khởi động (`src/lib/warmup.ts`, đ�
 
 Vercel đặt lại mã khách mỗi ngày, nên tổng Visitors ở đầu trang đếm một người nhiều lần nếu họ quay lại nhiều ngày. Gói Hobby có 50.000 lượt mỗi tháng cho cả tài khoản và chỉ xem được 1 tháng gần nhất, nên app không gửi từng màn. Mở app khi mất mạng thì không đếm được.
 
+## Tài khoản
+
+`#/account` đăng nhập bằng Google, Apple hoặc mã gửi qua email, không bắt buộc. Tài khoản nằm chung Supabase với CRM Sức Sống Mới (`src/lib/crm.ts`). App hỏi `/auth/v1/settings` để biết đang bật cách nào, nên bật thêm Apple trong Supabase là nút tự hiện. Thư viện đăng nhập chỉ tải khi có người đăng nhập.
+
+App vẫn ghi vào localStorage trước. `src/lib/account.ts` gửi lên bảng `gymbub_data` sau mỗi lần đổi, `src/lib/sync.ts` ghép ba bên (bản đồng bộ trước, máy này, tài khoản) nên xoá ở máy này thì máy kia cũng mất, còn buổi mới của hai máy thì gộp. Chỉ chủ tài khoản đọc được `gymbub_data`; huấn luyện viên chỉ thấy `gymbub_accounts` (tên, email, ngày mở gần nhất). Đăng xuất thì buổi tập được xoá khỏi máy.
+
+Cài đặt trong Supabase: thêm `https://gymbub.vercel.app/**` vào Redirect URLs, bật Google, nối SMTP riêng, và hai mẫu thư Confirm signup, Magic Link phải có `{{ .Token }}`. Chạy thử với kho khác thì đặt `VITE_CRM_URL`.
+
 ## Link riêng của hội viên
 
-Chuyên gia lấy link `#/hv/<mã>` trong hồ sơ hội viên trên CRM Sức Sống Mới. Mở link thì app hỏi trước (`src/screens/MemberLink.tsx`), đồng ý mới lưu mã và báo. Từ đó mỗi ngày mở app, `src/lib/member.ts` gọi hàm `gymbub_ping` của CRM một lần, chỉ gửi mã. CRM ghi ngày gần nhất, không trả về tên hay thông tin nào. Không có link thì app không gọi CRM.
+Chuyên gia lấy link `#/hv/<mã>` trong hồ sơ hội viên trên CRM Sức Sống Mới. Mở link thì app hỏi trước (`src/screens/MemberLink.tsx`), đồng ý mới lưu mã và báo. Từ đó mỗi ngày mở app, `src/lib/member.ts` gọi hàm `gymbub_ping` của CRM một lần, chỉ gửi mã. CRM ghi ngày gần nhất, không trả về tên hay thông tin nào. Không có link và không đăng nhập thì app không gọi CRM.
 
 Trên iPhone, app cài ra màn hình chính lưu tách với Safari, nên phải dán link vào Cài đặt, mục Thông tin gửi đi. Ngừng gửi cũng ở đó. Mã không vào file sao lưu.
 

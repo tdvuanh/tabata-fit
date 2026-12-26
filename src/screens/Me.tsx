@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { LinkRow, listCard } from '../components/LinkRow';
 import { Stat } from '../components/Stat';
+import { useAccount } from '../lib/account';
 import { backupStatus } from '../lib/backup';
 import { bestSet, doneLogs, recordsOf, shortDate, weekStreak } from '../lib/history';
 import { LEVELS } from '../lib/level';
@@ -14,6 +15,7 @@ export function Me() {
   const { profile, strength, logs, settings } = useData();
   const done = doneLogs(strength);
   const dates = [...done, ...logs].map((l) => l.startedAt).sort();
+  const { user } = useAccount();
   const backup = backupStatus(settings.lastBackupAt);
   const name = settings.userName.trim();
   const since = dates.length ? `tập từ ${new Date(dates[0]).toLocaleDateString('vi-VN')}` : 'chưa có buổi nào';
@@ -49,8 +51,9 @@ export function Me() {
       )}
 
       <Section title="Ứng dụng">
+        <LinkRow href="#/account" icon="me" label="Tài khoản" hint={user ? user.email : 'Đăng nhập để đổi máy không mất buổi tập'} />
         <LinkRow href="#/settings" icon="sound" label="Âm thanh và màn hình" />
-        <LinkRow href="#/settings/data" icon="save" label="Sao lưu dữ liệu" hint={backup.text} warn={backup.old} />
+        <LinkRow href="#/settings/data" icon="save" label="Sao lưu dữ liệu" hint={backup.text} warn={backup.old && !user} />
         {!standalone && <LinkRow href="#/settings/install" icon="phone" label="Cài ra màn hình chính" />}
         <LinkRow href="#/settings/about" icon="book" label="Giới thiệu và hướng dẫn" />
       </Section>
