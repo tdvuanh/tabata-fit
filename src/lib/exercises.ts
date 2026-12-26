@@ -1,6 +1,7 @@
 import list from './exercises.json' with { type: 'json' };
 import type { Group } from './timeline.ts';
 import { GUIDE } from './guide.ts';
+import { levelOf, type Level } from './level.ts';
 
 /** Bài tập trong thư viện, nhập từ bryllim/workout-guide bằng scripts/import-exercises.mjs. */
 export interface Exercise {
@@ -54,12 +55,13 @@ export function findExercise(move: string): Exercise | undefined {
   return byName.get(k) ?? bySlug.get(k.replace(/ /g, '-')) ?? (ALIAS[k] ? bySlug.get(ALIAS[k]) : undefined);
 }
 
-export function searchExercises(q: string, f: { group?: Group; noEquip?: boolean } = {}): Exercise[] {
+export function searchExercises(q: string, f: { group?: Group; level?: Level; noEquip?: boolean } = {}): Exercise[] {
   // Từ gõ có dấu thì so cả dấu, không thì "tạ đòn" ra luôn tạ đơn.
   const words = q.normalize('NFC').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   const alias = ALIAS[norm(q)];
   return EXERCISES.filter((e) => {
     if (f.group && e.group !== f.group) return false;
+    if (f.level && levelOf(e.slug) !== f.level) return false;
     if (f.noEquip && e.equipment !== 'Bodyweight') return false;
     if (!words.length || e.slug === alias) return true;
     const text = [e.name, GUIDE[e.slug]?.vi ?? '', muscleVi(e.muscle), ...e.secondary.map(muscleVi), equipVi(e.equipment), e.muscle, e.equipment].join(' ').toLowerCase();

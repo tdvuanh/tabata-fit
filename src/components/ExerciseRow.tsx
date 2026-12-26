@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { GUIDE } from '../lib/guide';
+import { LEVELS, levelOf } from '../lib/level';
 import { equipVi, muscleVi, type Exercise } from '../lib/exercises';
 import { Icon } from '../ui';
 import { ExerciseArt } from './ExerciseArt';
@@ -14,7 +15,7 @@ export function ExerciseRow({ e, onClick, right }: { e: Exercise; onClick: () =>
         <ExerciseArt slug={e.slug} play={false} className="size-15 shrink-0 rounded-xl bg-leaf text-ink" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate font-semibold">{vi ?? e.name}</span>
-          <span className="truncate text-xs text-ink-3">{vi ? `${e.name} · ` : ''}{sub(e)}</span>
+          <span className="truncate text-xs text-ink-3"><span className="font-semibold text-ink-2">{LEVELS[levelOf(e.slug)]}</span> · {vi ? `${e.name} · ` : ''}{sub(e)}</span>
         </span>
         {right || <span className="rotate-180 text-ink-3"><Icon name="back" size={18} /></span>}
       </button>
