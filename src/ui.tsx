@@ -89,8 +89,9 @@ export function TopBar({ title, back, prev, right }: { title: string; back: stri
   );
 }
 
-export function Stepper({ label, value, onChange, step = 1, min = 0, max = 600, unit = '', dot }: {
-  label: string; value: number; onChange: (v: number) => void; step?: number; min?: number; max?: number; unit?: string; dot: string;
+/** display: thay chỗ hiện số, ví dụ bằng ô gõ được. children: hàng thêm bên dưới. */
+export function Stepper({ label, value, onChange, step = 1, min = 0, max = 600, unit = '', dot, display, children }: {
+  label: string; value: number; onChange: (v: number) => void; step?: number; min?: number; max?: number; unit?: string; dot: string; display?: ReactNode; children?: ReactNode;
 }) {
   const btn = 'size-11 rounded-xl bg-surface-2 text-xl disabled:opacity-30';
   return (
@@ -98,9 +99,10 @@ export function Stepper({ label, value, onChange, step = 1, min = 0, max = 600, 
       <span className="flex items-center gap-1.5 text-xs text-ink-3"><span className="size-2 rounded-full" style={{ background: dot }} />{label}</span>
       <div className="flex items-center justify-between">
         <button type="button" className={btn} aria-label={`Giảm ${label}`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}>−</button>
-        <span className="tracking-tight text-2xl font-bold" aria-live="polite">{value}{unit}</span>
+        {display ?? <span className="tracking-tight text-2xl font-bold" aria-live="polite">{value}{unit}</span>}
         <button type="button" className={btn} aria-label={`Tăng ${label}`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))}>+</button>
       </div>
+      {children}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { LinkRow, listCard } from '../../components/LinkRow';
 import { Stat } from '../../components/Stat';
 import { TrendChart } from '../../components/TrendChart';
 import { liftsOf, shortDate, type Lift } from '../../lib/history';
+import { kgVi } from '../../lib/kg';
 import { amount, isTimed, nameVi } from '../../lib/plan';
 import { useData } from '../../lib/store';
 import { Screen, TopBar, ghost } from '../../ui';
@@ -32,8 +33,8 @@ export function Lifts() {
             {list.map(({ slug, lifts, unit, value }) => {
               const last = lifts.at(-1)!;
               return <LinkRow key={slug} href={`#/progress/${slug}`} label={nameVi(slug)}
-                value={<span className="text-[17px] font-bold whitespace-nowrap text-ink">{value(last)} {unit}</span>}
-                hint={lifts.length > 1 ? `Bắt đầu ${value(lifts[0])} ${unit}, gần nhất ${shortDate(last.at)}` : `Mới tập một buổi, ${shortDate(last.at)}`} />;
+                value={<span className="text-[17px] font-bold whitespace-nowrap text-ink">{kgVi(value(last))} {unit}</span>}
+                hint={lifts.length > 1 ? `Bắt đầu ${kgVi(value(lifts[0]))} ${unit}, gần nhất ${shortDate(last.at)}` : `Mới tập một buổi, ${shortDate(last.at)}`} />;
             })}
           </div>
         </section>
@@ -54,8 +55,8 @@ export function LiftDetail({ slug }: { slug: string }) {
     <Screen>
       <TopBar title={nameVi(slug)} back="#/progress" />
       <div className="grid shrink-0 grid-cols-2 gap-2.5">
-        <Stat value={`${value(top)} ${unit}`} label={weighted ? `nặng nhất, ${amount(slug, top.best.n)}` : 'nhiều nhất một set'} />
-        <Stat value={`${diff > 0 ? '+' : ''}${diff} ${unit}`} label={`sau ${lifts.length} buổi`} />
+        <Stat value={`${kgVi(value(top))} ${unit}`} label={weighted ? `nặng nhất, ${amount(slug, top.best.n)}` : 'nhiều nhất một set'} />
+        <Stat value={`${diff > 0 ? '+' : ''}${kgVi(diff)} ${unit}`} label={`sau ${lifts.length} buổi`} />
       </div>
       {lifts.length > 1 && (
         <section className="flex shrink-0 flex-col gap-2 rounded-2xl bg-surface shadow-card p-3.5">
@@ -70,7 +71,7 @@ export function LiftDetail({ slug }: { slug: string }) {
             <li key={l.logId} className="flex gap-3 border-b border-surface-2 px-4 py-3 text-sm last:border-0">
               <span className="flex-1 font-semibold">{shortDate(l.at)}</span>
               <span className="text-right text-ink-2">{amount(slug, l.sets.map((d) => d.n).join(', '))}</span>
-              {weighted && <span className="w-16 shrink-0 text-right font-bold">{l.best.kg ? `${l.best.kg} kg` : 'chưa ghi'}</span>}
+              {weighted && <span className="w-16 shrink-0 text-right font-bold">{l.best.kg ? `${kgVi(l.best.kg)} kg` : 'chưa ghi'}</span>}
             </li>
           ))}
         </ul>

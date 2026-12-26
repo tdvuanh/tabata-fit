@@ -42,6 +42,9 @@ test('đủ 12 lần thì lên bài khó hơn, có tạ thì thêm 1 kg', () => 
   assert.deepEqual([w.slug, w.kg, w.target], ['goblet-squat', 7, 8]);
   const bar = nextItem('own', db, [did([{ slug: 'bench-press', done: reps([12, 12], 30) }])], 2, { slug: 'bench-press', target: 8 });
   assert.equal(bar.kg, 32.5, 'tạ đòn tăng theo cặp bánh 1,25 kg');
+  const rack = [did([{ slug: 'goblet-squat', done: reps([12, 12], 7.5) }]), B];
+  assert.deepEqual([pick(db, rack, 'squat').kg, pick(db, rack, 'squat').why], [10, 'Buổi trước đủ 12 lần, hôm nay thêm 2,5 kg']);
+  assert.equal(pick(db, [...rack, did([{ slug: 'goblet-squat', done: reps([12, 12], 10) }]), B], 'squat').kg, 12.5, 'bộ tạ cách nhau 2,5 kg thì từ 10 lên 12,5');
   const help = nextItem('own', db, [did([{ slug: 'assisted-pull-up', done: reps([12, 12]) }])], 2, { slug: 'assisted-pull-up', target: 8 });
   assert.equal(help.kg, undefined, 'máy đỡ người thì thêm tạ là dễ hơn, không tự tăng');
 });

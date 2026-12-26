@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { KgStepper } from '../../components/KgStepper';
 import { Stepper, ghost, primary } from '../../ui';
 import { useCountdown } from '../../hooks/useCountdown';
 import { unlockAudio } from '../../lib/audio';
+import { kgVi } from '../../lib/kg';
 import { amount, isWeighted, kgField, kgStep, sideNote, type Item } from '../../lib/plan';
 import { nextEntry } from '../../lib/session';
 import { getData } from '../../lib/store';
@@ -31,12 +33,12 @@ export function RepsPanel({ item, onSave }: { item: Item; onSave: (n: number, kg
   return (
     <>
       {editing && (
-        <div data-tour={weighted ? 'weight' : undefined} className={weighted ? 'grid grid-cols-2 gap-2.5' : ''}>
+        <div data-tour={weighted ? 'weight' : undefined} className="flex flex-col gap-2.5">
           <Stepper label={`Số lần làm được${sideNote(item.slug)}`} value={entry.n} min={1} max={50} onChange={(n) => setEntry({ ...entry, n })} dot="var(--color-work)" />
-          {weighted && <Stepper {...kgField(item.slug)} unit="kg" value={entry.kg} step={kgStep(item.slug)} onChange={(kg) => setEntry({ ...entry, kg })} dot="var(--color-ink)" />}
+          {weighted && <KgStepper {...kgField(item.slug)} value={entry.kg} step={kgStep(item.slug, getData().strength)} onChange={(kg) => setEntry({ ...entry, kg })} />}
         </div>
       )}
-      <button data-tour="done" className={primary} onClick={() => { unlockAudio(); onSave(entry.n, entry.kg); }}>Xong {amount(item.slug, entry.n)}{sideNote(item.slug)}{weighted && entry.kg > 0 && `, ${entry.kg} kg`}</button>
+      <button data-tour="done" className={primary} onClick={() => { unlockAudio(); onSave(entry.n, entry.kg); }}>Xong {amount(item.slug, entry.n)}{sideNote(item.slug)}{weighted && entry.kg > 0 && `, ${kgVi(entry.kg)} kg`}</button>
       {!editing && <button data-tour="edit" className={ghost} onClick={() => setEditing(true)}>{weighted ? 'Sửa số lần, số kg' : 'Làm được số khác'}</button>}
     </>
   );

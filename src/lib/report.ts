@@ -1,3 +1,4 @@
+import { kgVi } from './kg.ts';
 import { amount, nameVi, setsDone, sideNote, type StrengthLog } from './plan.ts';
 
 /** Số phút từ lúc bắt đầu tới lúc xong buổi. */
@@ -12,9 +13,9 @@ export function reportText(log: StrengthLog, program?: string): string {
     if (!it.done.length) return `- ${nameVi(it.slug)}: bỏ qua`;
     // số kg đổi giữa các set thì ghi theo từng set
     const kg = [...new Set(it.done.map((d) => d.kg ?? 0))];
-    const sets = kg.length > 1 ? it.done.map((d) => `${d.n}${d.kg ? ` (${d.kg} kg)` : ''}`) : it.done.map((d) => d.n);
+    const sets = kg.length > 1 ? it.done.map((d) => `${d.n}${d.kg ? ` (${kgVi(d.kg)} kg)` : ''}`) : it.done.map((d) => d.n);
     const short = it.done.length < it.sets ? `, thiếu ${it.sets - it.done.length} set` : '';
-    return `- ${nameVi(it.slug)}: ${amount(it.slug, sets.join(', '))}${sideNote(it.slug)}${kg.length === 1 && kg[0] ? `, ${kg[0]} kg` : ''}${short}`;
+    return `- ${nameVi(it.slug)}: ${amount(it.slug, sets.join(', '))}${sideNote(it.slug)}${kg.length === 1 && kg[0] ? `, ${kgVi(kg[0])} kg` : ''}${short}`;
   });
   return [`Kết quả tập ${date}`, `${program ? `${program}, buổi` : 'Buổi'} ${log.day}: ${setsLine(log)}`, ...lines].join('\n');
 }

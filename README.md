@@ -22,7 +22,7 @@ PWA cần HTTPS (localhost thì không cần). Muốn thử trên điện thoạ
 
 `#/plan` hỏi mức của người tập (Người mới, Trung cấp, Nâng cao), dụng cụ và số buổi, rồi `recommend` chọn giáo án và hiện ở `#/pick`. Số buổi mỗi mức (2-3, 3-4, 4-5) theo ACSM 2009. Người mới bắt đầu ở bậc `start`, mức trên vào thẳng bài đầu tiên đúng mức, và không ai gặp bài vượt mức mình chọn.
 
-`src/lib/plan.ts` chọn bài và mức tập theo mức và dụng cụ đó. Mỗi nhóm động tác là một bậc thang từ dễ tới khó (`SLOTS`). Làm đủ 12 lần ở mọi set thì buổi sau thêm 1 kg hoặc lên bài khó hơn, dưới 6 lần thì lùi lại. Giáo án toàn thân tập 2 set trong hai tuần đầu, sau đó 3 set, nghỉ 90 giây (đổi được trong Cài đặt). Bài tự soạn giữ số set đã ghi, mức đã ghi làm mốc thấp nhất rồi tăng dần. Mức 8-12 lần, 2-3 buổi/tuần theo [ACSM 2009](https://pubmed.ncbi.nlm.nih.gov/19204579/).
+`src/lib/plan.ts` chọn bài và mức tập theo mức và dụng cụ đó. Mỗi nhóm động tác là một bậc thang từ dễ tới khó (`SLOTS`). Làm đủ 12 lần ở mọi set thì buổi sau thêm 1 kg (2,5 kg với tạ đòn, máy, cáp và bộ tạ đơn có quả lẻ như 7,5 kg) hoặc lên bài khó hơn, dưới 6 lần thì lùi lại. Giáo án toàn thân tập 2 set trong hai tuần đầu, sau đó 3 set, nghỉ 90 giây (đổi được trong Cài đặt). Bài tự soạn giữ số set đã ghi, mức đã ghi làm mốc thấp nhất rồi tăng dần. Mức 8-12 lần, 2-3 buổi/tuần theo [ACSM 2009](https://pubmed.ncbi.nlm.nih.gov/19204579/).
 
 Tên và cách làm tiếng Việt của các bài này ở `src/lib/guide.ts`. Kết quả ghi vào `strength` trong localStorage sau mỗi set, nên thoát giữa chừng không mất.
 
