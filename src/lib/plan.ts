@@ -2,12 +2,13 @@
 // Mức 8-12 lần, 2-3 buổi/tuần, nghỉ 1-2 phút và tăng tạ khi vượt số lần: ACSM 2009, https://pubmed.ncbi.nlm.nih.gov/19204579/
 import { getExercise } from './exercises.ts';
 import { GUIDE } from './guide.ts';
+import { isAbove, levelOf, type Level } from './level.ts';
 
 export type Equip = 'band' | 'dumbbell';
 /** Giờ nhắc tập: days là thứ trong tuần, 1 là thứ hai. */
 export interface Reminder { days: number[]; time: string }
-/** program: giáo án đang theo, xem program.ts. */
-export interface Profile { equip: Equip[]; days: number; program?: string; remind?: Reminder }
+/** program: giáo án đang theo, xem program.ts. level: hồ sơ lưu trước khi app hỏi mức thì không có. */
+export interface Profile { level?: Level; equip: Equip[]; days: number; program?: string; remind?: Reminder }
 /** n là số lần, hoặc số giây với bài giữ tư thế. */
 export interface SetDone { n: number; kg?: number }
 export interface Item { slot: string; slug: string; sets: number; target: number; kg?: number; why?: string; skipped?: boolean; done: SetDone[] }
@@ -32,11 +33,11 @@ export const amount = (slug: string, n: number | string) => `${n} ${unit(slug)}`
 export const itemLine = (it: Item) => `${it.sets} set × ${amount(it.slug, it.target)}${sideNote(it.slug)}${it.kg ? ` · ${it.kg} kg` : ''}`;
 const range = (slug: string) => (isTimed(slug) ? { lo: 20, hi: 40, step: 5, max: 60, fail: 15 } : { lo: 8, hi: 12, step: 1, max: 20, fail: 6 });
 
-/** Bậc thang của một nhóm động tác, từ dễ tới khó; người mới bắt đầu ở bậc `start`. */
+/** Bậc thang của một nhóm động tác, từ dễ tới khó, mức độ không giảm dần; người mới bắt đầu ở bậc `start`. */
 interface Ladder { need?: Equip; start: number; slugs: string[] }
-const PUSH: Ladder = { start: 1, slugs: ['wall-push-up', 'incline-push-up', 'knee-push-up', 'push-up', 'diamond-push-up'] };
-const PRESS: Ladder = { need: 'dumbbell', start: 0, slugs: ['seated-dumbbell-press', 'standing-dumbbell-press'] };
-const PIKE: Ladder = { start: 0, slugs: ['pike-push-up'] };
+const PUSH: Ladder = { start: 1, slugs: ['wall-push-up', 'incline-push-up', 'knee-push-up', 'push-up', 'diamond-push-up', 'archer-push-up'] };
+const PRESS: Ladder = { need: 'dumbbell', start: 0, slugs: ['seated-dumbbell-press', 'standing-dumbbell-press', 'arnold-press'] };
+const PIKE: Ladder = { start: 0, slugs: ['pike-push-up', 'feet-elevated-pike-push-up'] };
 const ROW: Ladder[] = [
   { need: 'dumbbell', start: 1, slugs: ['reverse-snow-angel', 'one-arm-dumbbell-row'] },
   { need: 'band', start: 1, slugs: ['reverse-snow-angel', 'banded-row'] },
@@ -47,15 +48,15 @@ const SLOTS: Record<string, Ladder[]> = {
   squat: [
     { need: 'dumbbell', start: 1, slugs: ['bodyweight-squat', 'goblet-squat'] },
     { need: 'band', start: 0, slugs: ['bodyweight-squat', 'banded-squat'] },
-    { start: 1, slugs: ['wall-sit', 'bodyweight-squat', 'lateral-lunge', 'cossack-squat'] },
+    { start: 1, slugs: ['wall-sit', 'bodyweight-squat', 'lateral-lunge', 'cossack-squat', 'assisted-pistol-squat', 'pistol-squat'] },
   ],
   push: [PUSH],
   row: ROW,
   hinge: [
-    { need: 'dumbbell', start: 0, slugs: ['glute-bridge', 'dumbbell-romanian-deadlift'] },
-    { start: 0, slugs: ['glute-bridge', 'glute-bridge-march', 'single-leg-glute-bridge'] },
+    { need: 'dumbbell', start: 0, slugs: ['glute-bridge', 'dumbbell-romanian-deadlift', 'single-leg-romanian-deadlift'] },
+    { start: 0, slugs: ['glute-bridge', 'glute-bridge-march', 'single-leg-glute-bridge', 'lying-hamstring-walkout'] },
   ],
-  coreA: [{ start: 1, slugs: ['bird-dog', 'plank', 'plank-shoulder-tap'] }],
+  coreA: [{ start: 1, slugs: ['bird-dog', 'plank', 'plank-shoulder-tap', 'hollow-body-hold'] }],
   lunge: [
     { need: 'dumbbell', start: 1, slugs: ['bodyweight-squat', 'split-squat', 'reverse-lunge', 'bulgarian-split-squat'] },
     { start: 1, slugs: ['bodyweight-squat', 'forward-lunge', 'cossack-squat'] },
@@ -71,24 +72,36 @@ const SLOTS: Record<string, Ladder[]> = {
     { need: 'band', start: 0, slugs: ['clamshell', 'banded-clamshell', 'banded-lateral-walk'] },
     { start: 0, slugs: ['clamshell', 'side-lying-hip-abduction', 'fire-hydrant'] },
   ],
-  coreB: [{ start: 1, slugs: ['bird-dog', 'dead-bug', 'reverse-crunch'] }],
+  coreB: [{ start: 1, slugs: ['bird-dog', 'dead-bug', 'reverse-crunch', 'v-up'] }],
   // Bài phụ của các giáo án chia nhóm cơ. Không có tạ thì vài nhóm dùng chung bậc thang với nhóm chính, bài trùng tự bỏ.
-  shoulder: [PRESS, PIKE],
+  shoulder: [PRESS, PIKE, PUSH],
   chest: [{ need: 'dumbbell', start: 0, slugs: ['dumbbell-bench-press'] }, PUSH],
-  side: [{ need: 'dumbbell', start: 0, slugs: ['lateral-raise'] }, PIKE],
+  side: [{ need: 'dumbbell', start: 0, slugs: ['lateral-raise'] }, PIKE, PUSH],
   rear: [
     { need: 'band', start: 0, slugs: ['banded-face-pull'] },
     { need: 'dumbbell', start: 0, slugs: ['bent-over-rear-delt-raise'] },
     { start: 0, slugs: ['prone-y-raise'] },
   ],
-  triceps: [{ need: 'dumbbell', start: 1, slugs: ['tricep-kickback', 'dumbbell-overhead-tricep-extension'] }, { start: 0, slugs: ['chair-dip'] }],
+  triceps: [{ need: 'dumbbell', start: 1, slugs: ['tricep-kickback', 'dumbbell-overhead-tricep-extension', 'dumbbell-skull-crusher'] }, { start: 0, slugs: ['chair-dip'] }],
   biceps: [{ need: 'dumbbell', start: 0, slugs: ['bicep-curl'] }, ...ROW.slice(1)],
   hammer: [{ need: 'dumbbell', start: 0, slugs: ['hammer-curl'] }, ...ROW.slice(1)],
   calf: [{ start: 0, slugs: ['calf-raise', 'single-leg-calf-raise'] }],
 };
 export const PLAN_SLUGS = [...new Set(Object.values(SLOTS).flat().flatMap((l) => l.slugs))];
 
-const ladder = (slot: string, p: Profile) => SLOTS[slot]?.find((l) => !l.need || p.equip.includes(l.need));
+/** Bậc thang theo dụng cụ, bỏ các bài trên mức của người tập. Người chưa khai mức thì không gặp bài nâng cao. */
+function ladder(slot: string, p: Profile): Ladder | undefined {
+  const cap = p.level ?? 'intermediate';
+  for (const l of SLOTS[slot] ?? []) {
+    if (l.need && !p.equip.includes(l.need)) continue;
+    const slugs = l.slugs.filter((s) => !isAbove(levelOf(s), cap));
+    if (!slugs.length) continue;
+    if (!p.level || p.level === 'beginner') return { ...l, slugs };
+    // đã tập rồi thì vào thẳng bài đầu tiên đúng mức, nhóm không có bài mức đó thì lấy bài khó nhất
+    const own = slugs.findIndex((s) => levelOf(s) === p.level);
+    return { ...l, slugs, start: own < 0 ? slugs.length - 1 : own };
+  }
+}
 
 /** Bài dễ hơn (-1) hoặc khó hơn (+1) cùng nhóm, theo dụng cụ đang có. */
 export function neighbor(slot: string, slug: string, dir: 1 | -1, p: Profile): string | undefined {

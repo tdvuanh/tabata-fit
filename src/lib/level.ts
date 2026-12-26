@@ -58,3 +58,7 @@ export const LISTED = [SOURCE, CHANGED, OWN].flatMap((o) => (Object.keys(LEVELS)
 const LEVEL = new Map(LISTED);
 
 export const levelOf = (slug: string) => LEVEL.get(slug)!;
+
+const ORDER = Object.keys(LEVELS) as Level[];
+export const isAbove = (a: Level, b: Level) => ORDER.indexOf(a) > ORDER.indexOf(b);
+export const nextLevel = (l: Level): Level | undefined => ORDER[ORDER.indexOf(l) + 1];

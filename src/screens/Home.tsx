@@ -40,7 +40,7 @@ export function Home() {
       {profile ? <TodayCard program={program} profile={profile} logs={strength} active={active} /> : (
         <section data-tour="today" className="flex flex-col gap-3.5 rounded-3xl bg-surface shadow-card p-5">
           <h2 className="tracking-tight text-[28px] leading-tight font-bold">Tập kháng lực tại nhà</h2>
-          <p className="text-sm leading-relaxed text-ink-2">Dành cho người mới. Trả lời hai câu, app lên giáo án 8 tuần cho bạn, có mô hình 3D làm mẫu từng bài.{data.logs.length > 0 && ' Hẹn giờ Tabata và các set của bạn giờ nằm trong Khám phá.'}</p>
+          <p className="text-sm leading-relaxed text-ink-2">Chưa tập bao giờ cũng được. Trả lời ba câu, app lên giáo án 8 tuần đúng mức của bạn, có mô hình 3D làm mẫu từng bài.{data.logs.length > 0 && ' Hẹn giờ Tabata và các set của bạn giờ nằm trong Khám phá.'}</p>
           <a href="#/plan" className={primary}>Bắt đầu</a>
         </section>
       )}
